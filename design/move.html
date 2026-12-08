@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ย้ายของ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .pick-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .pick-row:last-child { border-bottom: 0; }
+  .pick-row.is-picked { background: #FBFCFE; box-shadow: inset 3px 0 0 var(--brand-orange); }
+  .pick-row .name { font-weight: 600; }
+  .pick-row .avail { font-size: var(--fs-xs); color: var(--ink-2); }
+  .pick-row .err { font-size: var(--fs-xs); color: var(--danger-fg); display: none; }
+  .pick-row.is-error .err { display: block; }
+  .pick-row.is-error .stepper { border-color: var(--danger-fg); }
+  .sum-list { list-style: none; margin: 0; padding: 0; }
+  .sum-list li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .route { display: flex; align-items: center; gap: 8px; font-weight: 600; flex-wrap: wrap; }
+  .route svg { width: 18px; height: 18px; color: var(--brand-orange); }
+</style>
+</head>
+<body data-page="move" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar" data-states="normal,loading,error"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>ย้ายของ</h1>
+          <p class="desc">ย้ายระหว่างสำนักงาน · ให้ของโรงเรียน · เปลี่ยนหุ่นเสียให้โรงเรียน</p>
+        </div>
+      </div>
+
+      <div class="alert alert-info viewer-note" style="margin-bottom:16px"><span data-icon="info"></span><div>บัญชีนี้ดูได้อย่างเดียว บันทึกการย้ายของไม่ได้</div></div>
+
+      <div class="alert alert-ok" id="done" hidden role="status" style="margin-bottom:16px">
+        <span data-icon="check"></span>
+        <div class="grow" id="done-text"></div>
+        <a class="btn btn-sm" href="history.html">ดูในประวัติ</a>
+      </div>
+
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px">
+        <span data-icon="alert"></span>
+        <div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — ยังไม่มีการย้ายของใดๆ ข้อมูลที่กรอกไว้ยังอยู่ ลองกดบันทึกอีกครั้ง</div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="ประเภทการย้าย">
+        <button role="tab" id="t-move" aria-controls="p-move" aria-selected="true" data-icon="swap">ย้ายระหว่างสำนักงาน</button>
+        <button role="tab" id="t-give" aria-controls="p-give" data-icon="gift">ให้ของโรงเรียน</button>
+        <button role="tab" id="t-swap" aria-controls="p-swap" data-icon="wrench">เปลี่ยนหุ่นเสีย</button>
+      </div>
+
+      <!-- ================= ย้ายระหว่างสำนักงาน ================= -->
+      <section id="p-move" role="tabpanel" aria-labelledby="t-move">
+        <div class="grid grid-main-side">
+          <div class="stack">
+            <div class="card card-body">
+              <div class="form-row">
+                <div class="field"><label for="m-from">จากสำนักงาน <span class="req">*</span></label>
+                  <select class="input" id="m-from"><option value="cm">สำนักงานเชียงใหม่</option><option value="kk">สำนักงานขอนแก่น</option><option value="bkk">สำนักงานกรุงเทพ</option><option value="hy">สำนักงานหาดใหญ่</option></select></div>
+                <div class="field" id="f-to"><label for="m-to">ไปสำนักงาน <span class="req">*</span></label>
+                  <select class="input" id="m-to"><option value="">— เลือก —</option><option value="cm">สำนักงานเชียงใหม่</option><option value="kk" selected>สำนักงานขอนแก่น</option><option value="bkk">สำนักงานกรุงเทพ</option><option value="hy">สำนักงานหาดใหญ่</option></select>
+                  <span class="err">ต้องเป็นคนละสำนักงานกับต้นทาง</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>เลือกของที่จะย้าย</h2>
+              </div>
+              <div data-show-state="loading" class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div>
+              <div id="move-items" data-show-state="normal error"></div>
+              <div class="card-foot small muted">ใส่จำนวนเฉพาะรายการที่จะย้าย · ย้ายได้เฉพาะของที่ "พร้อมใช้" (ไม่รวมของเสียและของที่ไปทดสอบอยู่)</div>
+            </div>
+
+            <div class="card card-body">
+              <div class="field"><label for="m-note">หมายเหตุ (ไม่บังคับ)</label><textarea class="input" id="m-note" placeholder="เช่น ส่งทางรถบริษัท รอบวันศุกร์"></textarea></div>
+            </div>
+          </div>
+
+          <aside class="card sticky-mobile side-sticky need-edit">
+            <div class="card-head hide-sm"><h2>สรุปการย้าย</h2></div>
+            <div class="card-body">
+              <div class="route hide-sm" id="move-route"></div>
+              <ul class="sum-list hide-sm" id="move-sum" style="margin-top:10px"></ul>
+              <div class="action-bar" style="margin-top:12px;justify-content:space-between">
+                <span class="small"><strong id="move-count">0</strong> รายการ · <strong id="move-qty">0</strong> ชิ้น</span>
+                <button class="btn btn-primary" id="move-save" type="button" disabled>บันทึกการย้าย</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= ให้ของโรงเรียน ================= -->
+      <section id="p-give" role="tabpanel" aria-labelledby="t-give" hidden>
+        <div class="alert alert-warn" style="margin-bottom:16px"><span data-icon="alert"></span><div>ของที่ให้จะกลายเป็น <strong>ของโรงเรียนถาวร</strong> — ตัดออกจากสต็อกสำนักงาน และไปนับเป็น "ของที่โรงเรียนมีแล้ว" ตอนคำนวณไปทดสอบครั้งหน้า</div></div>
+        <div class="grid grid-main-side">
+          <div class="stack">
+            <div class="card card-body">
+              <div class="form-row">
+                <div class="field"><label for="g-from">ของออกจากสำนักงาน <span class="req">*</span></label>
+                  <select class="input" id="g-from"><option value="cm">สำนักงานเชียงใหม่</option><option value="kk">สำนักงานขอนแก่น</option><option value="bkk">สำนักงานกรุงเทพ</option><option value="hy">สำนักงานหาดใหญ่</option></select></div>
+                <div class="field"><label for="g-school">ให้โรงเรียน <span class="req">*</span></label>
+                  <div class="input-with-icon"><span data-icon="search"></span><input class="input" id="g-school" list="schools" placeholder="พิมพ์ชื่อโรงเรียน" value="โรงเรียนบ้านดอนแก้ว"></div>
+                  <span class="hint">มีอยู่แล้ว: หุ่น R1 15 · สนาม 15</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>ของที่ให้</h2>
+              </div>
+              <div id="give-items"></div>
+            </div>
+            <div class="card card-body"><div class="field"><label for="g-note">หมายเหตุ (ไม่บังคับ)</label><textarea class="input" id="g-note" placeholder="เช่น ให้สำหรับเทอม 2/2569"></textarea></div></div>
+          </div>
+          <aside class="card sticky-mobile side-sticky need-edit">
+            <div class="card-head hide-sm"><h2>สรุปการให้</h2></div>
+            <div class="card-body">
+              <ul class="sum-list hide-sm" id="give-sum"></ul>
+              <div class="action-bar" style="margin-top:12px;justify-content:space-between">
+                <span class="small"><strong id="give-count">0</strong> รายการ · <strong id="give-qty">0</strong> ชิ้น</span>
+                <button class="btn btn-primary" id="give-save" type="button" disabled>บันทึกการให้</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= เปลี่ยนหุ่นเสีย ================= -->
+      <section id="p-swap" role="tabpanel" aria-labelledby="t-swap" hidden>
+        <div class="grid grid-main-side">
+          <div class="stack">
+            <div class="card card-body stack">
+              <div class="form-row">
+                <div class="field"><label for="s-school">โรงเรียน <span class="req">*</span></label>
+                  <div class="input-with-icon"><span data-icon="search"></span><input class="input" id="s-school" list="schools" value="โรงเรียนบ้านหนองบัว"></div>
+                  <span class="hint">โรงเรียนมีหุ่น R1 อยู่ 20 ตัว</span></div>
+                <div class="field"><label for="s-from">ของใหม่ออกจากสำนักงาน <span class="req">*</span></label>
+                  <select class="input" id="s-from"><option value="cm">สำนักงานเชียงใหม่ (พร้อมใช้ 44)</option><option value="kk">สำนักงานขอนแก่น (พร้อมใช้ 18)</option></select></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="s-item">อุปกรณ์ที่เสีย <span class="req">*</span></label>
+                  <select class="input" id="s-item"><option>หุ่นยนต์ รุ่น R1</option><option>แบตเตอรี่สำรอง</option><option>ชุดเซนเซอร์เสริม</option></select>
+                  <span class="hint">แสดงเฉพาะของชนิด "ยืมแล้วกลับ"</span></div>
+                <div class="field"><label for="s-qty">จำนวนที่เปลี่ยน <span class="req">*</span></label>
+                  <div class="stepper"><button type="button" data-step="-" aria-label="ลด">−</button><input id="s-qty" inputmode="numeric" value="2"><button type="button" data-step="+" aria-label="เพิ่ม">+</button></div></div>
+              </div>
+              <div class="field">
+                <span class="label">ตัวที่เสียทำอย่างไร <span class="req">*</span></span>
+                <div class="choice choice-2" role="radiogroup">
+                  <label><input type="radio" name="broken" value="back" checked><span><span class="t">เอากลับมาซ่อมที่สำนักงาน</span><span class="d">เข้าสต็อกสำนักงานเป็น "เสีย" — รอซ่อม</span></span></label>
+                  <label><input type="radio" name="broken" value="drop"><span><span class="t">ไม่เอากลับ</span><span class="d">ซ่อมไม่ได้ / ทิ้ง — ตัดออกจากระบบ</span></span></label>
+                </div>
+              </div>
+              <div class="field"><label for="s-note">อาการเสีย / หมายเหตุ</label><textarea class="input" id="s-note" placeholder="เช่น มอเตอร์ล้อซ้ายไม่หมุน 2 ตัว"></textarea></div>
+            </div>
+          </div>
+          <aside class="card need-edit">
+            <div class="card-head"><h2>ผลที่จะเกิด</h2></div>
+            <div class="card-body">
+              <ul class="sum-list" id="swap-sum"></ul>
+              <button class="btn btn-primary btn-block" id="swap-save" type="button" style="margin-top:12px">บันทึกการเปลี่ยน</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <datalist id="schools">
+        <option value="โรงเรียนบ้านหนองบัว"><option value="โรงเรียนวัดศรีสุข"><option value="โรงเรียนอนุบาลเมืองใหม่"><option value="โรงเรียนเทศบาล 3"><option value="โรงเรียนบ้านดอนแก้ว"><option value="โรงเรียนสายน้ำผึ้ง">
+      </datalist>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<dialog class="dlg" id="confirm" aria-labelledby="confirm-title" closedby="any">
+  <div class="dlg-head"><h1 id="confirm-title">ยืนยันการย้ายของ</h1></div>
+  <div class="dlg-body" id="confirm-body"></div>
+  <form method="dialog" class="dlg-foot">
+    <button class="btn" value="cancel" autofocus>กลับไปแก้</button>
+    <button class="btn btn-primary" value="ok">ยืนยัน บันทึก</button>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+  const OFF = { cm: 'เชียงใหม่', kk: 'ขอนแก่น', bkk: 'กรุงเทพ', hy: 'หาดใหญ่' };
+  // พร้อมใช้ (= ทั้งหมด − เสีย − ไปทดสอบอยู่)
+  const ITEMS = [
+    { id: 'r1', name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', ready: { cm: 44, kk: 18, bkk: 31, hy: 30 } },
+    { id: 'fld', name: 'สนามฝึก', unit: 'แผ่น', ready: { cm: 17, kk: 5, bkk: 16, hy: 19 } },
+    { id: 'bat', name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', ready: { cm: 59, kk: 20, bkk: 38, hy: 33 } },
+    { id: 'sen', name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', ready: { cm: 15, kk: 9, bkk: 12, hy: 0 } },
+    { id: 'bk1', name: 'คู่มือนักเรียน', unit: 'เล่ม', give: true, ready: { cm: 200, kk: 58, bkk: 310, hy: 90 } },
+  ];
+  const state = { move: { q: { r1: 10, bat: 10 } }, give: { q: { bk1: 35 } } };
+
+  function renderPick(kind, office) {
+    const box = document.getElementById(kind + '-items'), st = state[kind];
+    box.innerHTML = ITEMS.map(i => {
+      const q = st.q[i.id] || 0, max = i.ready[office], err = q > max;
+      return `<div class="pick-row ${q ? 'is-picked' : ''} ${err ? 'is-error' : ''}" data-id="${i.id}">
+        <div><div class="name">${i.name} ${i.give ? '<span class="badge b-outline">ให้แล้วไม่กลับ</span>' : ''}</div>
+          <div class="avail">พร้อมใช้ที่${OFF[office]} <strong class="tnum">${max}</strong> ${i.unit}</div>
+          <div class="err">เกินจำนวนที่พร้อมใช้ (มี ${max})</div></div>
+        <div class="stepper"><button type="button" data-step="-" aria-label="ลด ${i.name}">−</button><input inputmode="numeric" aria-label="จำนวน ${i.name}" value="${q}"><button type="button" data-step="+" aria-label="เพิ่ม ${i.name}">+</button></div>
+      </div>`; }).join('');
+    initSteppers(box);
+    box.querySelectorAll('.pick-row input').forEach(inp => inp.addEventListener('input', () => {
+      st.q[inp.closest('.pick-row').dataset.id] = parseInt(inp.value, 10) || 0; update(kind);
+      const row = inp.closest('.pick-row'), it = ITEMS.find(x => x.id === row.dataset.id), v = st.q[it.id];
+      row.classList.toggle('is-picked', v > 0); row.classList.toggle('is-error', v > it.ready[office]);
+    }));
+  }
+  function update(kind) {
+    const office = document.getElementById(kind === 'move' ? 'm-from' : 'g-from').value, st = state[kind];
+    const picked = ITEMS.filter(i => st.q[i.id] > 0);
+    const err = picked.some(i => st.q[i.id] > i.ready[office]);
+    document.getElementById(kind + '-sum').innerHTML = picked.length ? picked.map(i => `<li><span>${i.name}</span><strong class="tnum">${st.q[i.id]} ${i.unit}</strong></li>`).join('') : '<li class="muted">ยังไม่ได้เลือกของ</li>';
+    document.getElementById(kind + '-count').textContent = picked.length;
+    document.getElementById(kind + '-qty').textContent = picked.reduce((s, i) => s + st.q[i.id], 0);
+    let bad = err || !picked.length;
+    if (kind === 'move') {
+      const to = document.getElementById('m-to').value, same = to === office;
+      document.getElementById('f-to').classList.toggle('has-error', same);
+      bad = bad || same || !to;
+      document.getElementById('move-route').innerHTML = `${OFF[office]} ${icon('arrow')} ${to ? OFF[to] : '<span class="muted">เลือกปลายทาง</span>'}`;
+    }
+    document.getElementById(kind + '-save').disabled = bad;
+  }
+  function wire(kind, sel) {
+    document.getElementById(sel).addEventListener('change', () => { renderPick(kind, document.getElementById(sel).value); update(kind); });
+    renderPick(kind, document.getElementById(sel).value); update(kind);
+  }
+  wire('move', 'm-from'); wire('give', 'g-from');
+  document.getElementById('m-to').addEventListener('change', () => update('move'));
+
+  // เปลี่ยนหุ่นเสีย — สรุปผล
+  function swapSum() {
+    const q = parseInt(document.getElementById('s-qty').value, 10) || 0;
+    const back = document.querySelector('[name=broken]:checked').value === 'back';
+    const item = document.getElementById('s-item').value, off = document.getElementById('s-from').selectedOptions[0].text.split(' (')[0];
+    document.getElementById('swap-sum').innerHTML = `
+      <li><span>${off} — ${item} พร้อมใช้</span><strong class="n-danger">−${q}</strong></li>
+      <li><span>โรงเรียนได้ของใหม่</span><strong>${q} (จำนวนรวมเท่าเดิม)</strong></li>
+      <li><span>${back ? off + ' — ของเสีย รอซ่อม' : 'ตัวเสีย'}</span><strong class="${back ? 'n-warn' : 'muted'}">${back ? '+' + q : 'ตัดออกจากระบบ'}</strong></li>`;
+  }
+  document.querySelectorAll('#p-swap input, #p-swap select').forEach(el => el.addEventListener('input', swapSum));
+  document.querySelectorAll('[name=broken]').forEach(el => el.addEventListener('change', swapSum));
+  swapSum();
+
+  // ยืนยัน
+  const dlg = document.getElementById('confirm');
+  let pending = '';
+  function ask(title, html, done) { document.getElementById('confirm-title').textContent = title; document.getElementById('confirm-body').innerHTML = html; pending = done; dlg.returnValue = ''; dlg.showModal(); }
+  document.getElementById('move-save').addEventListener('click', () => {
+    const f = document.getElementById('m-from').value, t = document.getElementById('m-to').value;
+    ask('ยืนยันการย้ายของ', `<div class="route" style="margin-bottom:10px">${OFF[f]} ${icon('arrow')} ${OFF[t]}</div><ul class="sum-list">${document.getElementById('move-sum').innerHTML}</ul><p class="small muted" style="margin-top:10px">บันทึกในชื่อ <strong>ต้นกล้า</strong> · ของจะถูกหักจาก${OFF[f]}และเพิ่มที่${OFF[t]}ทันที</p>`, `ย้ายของจาก${OFF[f]}ไป${OFF[t]} เรียบร้อย (${document.getElementById('move-qty').textContent} ชิ้น)`);
+  });
+  document.getElementById('give-save').addEventListener('click', () => {
+    const s = document.getElementById('g-school').value;
+    ask('ยืนยันให้ของโรงเรียน', `<p style="margin-bottom:8px">ให้ <strong>${s}</strong> เป็นของโรงเรียนถาวร</p><ul class="sum-list">${document.getElementById('give-sum').innerHTML}</ul><p class="small muted" style="margin-top:10px">ย้อนกลับไม่ได้จากหน้านี้ ถ้าบันทึกผิดต้องให้แอดมินแก้</p>`, `บันทึกให้ของ${s} เรียบร้อย`);
+  });
+  document.getElementById('swap-save').addEventListener('click', () => {
+    ask('ยืนยันการเปลี่ยนหุ่นเสีย', `<p style="margin-bottom:8px"><strong>${document.getElementById('s-school').value}</strong></p><ul class="sum-list">${document.getElementById('swap-sum').innerHTML}</ul>`, 'บันทึกการเปลี่ยนหุ่นเสียเรียบร้อย');
+  });
+  dlg.addEventListener('close', () => {
+    if (dlg.returnValue === 'ok') {
+      document.getElementById('done-text').textContent = pending; document.getElementById('done').hidden = false;
+      toast('บันทึกแล้ว'); scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    dlg.returnValue = '';
+  });
+</script>
+</body>
+</html>

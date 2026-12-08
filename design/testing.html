@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ไปทดสอบ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="testing" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>ไปทดสอบ</h1>
+          <p class="desc">นัดพาของไปทดสอบที่โรงเรียน → วันออกเดินทางติ๊กของที่พาไปจริง → กลับมาบันทึกของกลับ</p>
+        </div>
+        <div class="actions need-edit"><a class="btn btn-primary" href="testing-new.html" data-icon="plus">นัดไปทดสอบ</a></div>
+      </div>
+
+      <div class="filters">
+        <div class="field"><label for="f-office">สำนักงาน</label>
+          <select class="input" id="f-office"><option>ทุกสำนักงาน</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
+        <div class="field grow"><label for="f-q">ค้นหาโรงเรียน</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="f-q" type="search" placeholder="ชื่อโรงเรียน"></div></div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="สถานะนัด" id="status-tabs">
+        <button role="tab" aria-controls="trips" data-s="open" aria-selected="true">ยังไม่จบ <span class="count" id="c-open"></span></button>
+        <button role="tab" aria-controls="trips" data-s="booked">นัดแล้ว <span class="count" id="c-booked"></span></button>
+        <button role="tab" aria-controls="trips" data-s="out">ออกไปแล้ว <span class="count" id="c-out"></span></button>
+        <button role="tab" aria-controls="trips" data-s="back">กลับแล้ว <span class="count" id="c-back"></span></button>
+      </div>
+
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>โหลดรายการนัดไม่สำเร็จ</strong><br>ตรวจอินเทอร์เน็ตแล้วลองใหม่</div><button class="btn btn-sm" data-icon="refresh" type="button">ลองอีกครั้ง</button></div>
+
+      <div class="card" data-show-state="loading"><div class="card-body"><div class="skel w-50"></div><div class="skel"></div><div class="skel w-70"></div></div><div class="card-body" style="border-top:1px solid var(--line)"><div class="skel w-50"></div><div class="skel"></div></div></div>
+
+      <div class="card" data-show-state="empty"><div class="empty"><span data-icon="calendar"></span><h3>ยังไม่มีนัดไปทดสอบ</h3><p>กด "นัดไปทดสอบ" เลือกโรงเรียน แล้วเว็บจะคำนวณให้ว่าต้องพาของไปเท่าไร</p><a class="btn btn-primary need-edit" href="testing-new.html" data-icon="plus">นัดไปทดสอบ</a></div></div>
+
+      <div class="card" id="trips" role="tabpanel" data-show-state="normal"></div>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<!-- ===== เช็กลิสต์ "พาไปจริง" (ใช้ในคลัง บนมือถือ) ===== -->
+<dialog class="dlg wide" id="dlg-out" aria-labelledby="out-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="out-title">พาไปจริง</h1></div>
+  <form method="dialog">
+    <div class="dlg-body">
+      <p id="out-school" style="font-weight:600"></p>
+      <p class="small muted" style="margin-bottom:10px">ติ๊กของที่ยกขึ้นรถแล้ว · จำนวนใส่ไว้ตามที่คำนวณตอนนัด แก้ได้ถ้าพาไปไม่เท่า</p>
+      <div class="alert alert-warn" style="margin-bottom:10px"><span data-icon="alert"></span><div><strong>เมื่อกดแล้ว จะตัดจากสต็อกสำนักงานทันที</strong> (ย้ายไปเป็น "ไปทดสอบอยู่") — ตอนกลับค่อยกด "หุ่นกลับครบ" หรือ "ไม่ครบ"</div></div>
+      <div id="out-list" class="check-list"></div>
+    </div>
+    <div class="dlg-foot" style="justify-content:space-between">
+      <span class="small" id="out-count"></span>
+      <span style="display:flex;gap:8px"><button class="btn" value="cancel" formnovalidate>ยังไม่ออก</button><button class="btn btn-primary" value="ok" id="out-ok">ออกไปทดสอบแล้ว</button></span>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== หุ่นกลับครบ ===== -->
+<dialog class="dlg" id="dlg-ok" aria-labelledby="ok-title" closedby="any">
+  <div class="dlg-head"><h1 id="ok-title">หุ่นกลับครบ?</h1></div>
+  <form method="dialog">
+    <div class="dlg-body">
+      <p id="ok-school" style="font-weight:600;margin-bottom:6px"></p>
+      <p class="small muted" style="margin-bottom:8px">ของทั้งหมดที่พาไปจะถูก <strong>บวกกลับเข้าสต็อกสำนักงาน</strong>:</p>
+      <ul class="list" id="ok-list" style="border:1px solid var(--line);border-radius:var(--radius)"></ul>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" autofocus>ยกเลิก</button><button class="btn btn-ok" value="ok">ยืนยัน หุ่นกลับครบ</button></div>
+  </form>
+</dialog>
+
+<!-- ===== กลับไม่ครบ ===== -->
+<dialog class="dlg wide" id="dlg-back" aria-labelledby="back-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="back-title">บันทึกของกลับ — ไม่ครบ</h1></div>
+  <form method="dialog" id="back-form">
+    <div class="dlg-body">
+      <p id="back-school" style="font-weight:600;margin-bottom:6px"></p>
+      <p class="small muted" style="margin-bottom:10px">กรอกจำนวนที่ <strong>หาย</strong> และ <strong>เสีย</strong> ต่อรายการ — ที่เหลือนับว่ากลับมาดี (ของเสียกลับเข้าสำนักงานเป็น "เสีย", ของหายตัดออก)</p>
+      <div id="back-list" class="check-list"></div>
+      <div class="field" style="margin-top:12px"><label for="back-note">หมายเหตุ</label><textarea class="input" id="back-note" placeholder="เช่น หุ่น 1 ตัวหายระหว่างกิจกรรม"></textarea></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok">บันทึกของกลับ</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+  const TRIPS = [
+    { id: 1, school: 'โรงเรียนบ้านหนองบัว', office: 'เชียงใหม่', who: 'น้ำฝน', status: 'out', d: '4', m: 'ธ.ค.', dueText: 'ควรกลับ 6 ธ.ค.', late: 2, kids: 32, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 12], ['สนามฝึก', 'แผ่น', 22]] },
+    { id: 2, school: 'โรงเรียนวัดศรีสุข', office: 'ขอนแก่น', who: 'ภูมิ', status: 'out', d: '8', m: 'ธ.ค.', dueText: 'ควรกลับ 9 ธ.ค.', kids: 33, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 25], ['สนามฝึก', 'แผ่น', 25], ['แบตเตอรี่สำรอง', 'ก้อน', 25]] },
+    { id: 3, school: 'โรงเรียนบ้านแม่ริม', office: 'เชียงใหม่', who: 'น้ำฝน', status: 'booked', d: '8', m: 'ธ.ค.', dueText: 'นัดวันนี้ 13:00', today: true, kids: 58, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 30], ['สนามฝึก', 'แผ่น', 30], ['แบตเตอรี่สำรอง', 'ก้อน', 30], ['ชุดเซนเซอร์เสริม', 'ชุด', 4]] },
+    { id: 4, school: 'โรงเรียนเทศบาล 3', office: 'หาดใหญ่', who: 'อาร์ม', status: 'booked', d: '12', m: 'ธ.ค.', dueText: 'นัด 12 ธ.ค. 13:00', kids: 40, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 10], ['สนามฝึก', 'แผ่น', 10]] },
+    { id: 5, school: 'โรงเรียนสายน้ำผึ้ง', office: 'กรุงเทพ', who: 'แพรวา', status: 'back', d: '7', m: 'ธ.ค.', dueText: 'กลับ 7 ธ.ค.', kids: 28, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 28], ['สนามฝึก', 'แผ่น', 14]], result: 'ok' },
+    { id: 6, school: 'โรงเรียนบ้านป่าตึง', office: 'เชียงใหม่', who: 'น้ำฝน', status: 'back', d: '3', m: 'ธ.ค.', dueText: 'กลับ 3 ธ.ค.', kids: 20, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 20], ['สนามฝึก', 'แผ่น', 20]], result: 'หาย 1 · เสีย 2' },
+  ];
+  const STATUS = { booked: ['นัดแล้ว', 'b-info'], out: ['ออกไปแล้ว', 'b-warn'], back: ['กลับแล้ว', 'b-ok'] };
+  const short = n => n.replace('หุ่นยนต์ รุ่น ', 'หุ่น ').replace('สำรอง', '').replace('ชุดเซนเซอร์เสริม', 'เซนเซอร์');
+  let tab = 'open', current = null;
+
+  function render() {
+    const counts = { open: 0, booked: 0, out: 0, back: 0 };
+    TRIPS.forEach(t => { counts[t.status]++; if (t.status !== 'back') counts.open++; });
+    Object.keys(counts).forEach(k => document.getElementById('c-' + k).textContent = counts[k]);
+    const list = TRIPS.filter(t => tab === 'open' ? t.status !== 'back' : t.status === tab);
+    document.getElementById('trips').innerHTML = list.length ? list.map(t => {
+      const [sl, sc] = STATUS[t.status];
+      let act = '';
+      if (t.status === 'booked') act = `<button class="btn btn-primary need-edit" data-act="out" data-id="${t.id}" type="button">${icon('truck')}เช็กของ / ออกเดินทาง</button><button class="btn btn-ghost btn-sm need-edit" type="button" onclick="toast('แบบนี้ยังไม่ได้ทำหน้าแก้นัด')">แก้นัด / ยกเลิก</button>`;
+      if (t.status === 'out') act = `<button class="btn btn-ok need-edit" data-act="ok" data-id="${t.id}" type="button">${icon('check')}หุ่นกลับครบ</button><button class="btn btn-danger need-edit" data-act="partial" data-id="${t.id}" type="button">ไม่ครบ</button>`;
+      if (t.status === 'back') act = t.result === 'ok' ? '<span class="badge b-ok" style="justify-content:center;padding:8px">กลับครบ</span>' : `<span class="badge b-danger" style="justify-content:center;padding:8px">ไม่ครบ: ${t.result}</span>`;
+      return `<div class="trip ${t.late ? 'is-late' : ''}">
+        <div class="trip-date"><div class="d">${t.d}</div><div class="m">${t.m}</div></div>
+        <div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="title">${t.school}</span><span class="badge ${sc}">${sl}</span>${t.late ? `<span class="badge b-danger">เกินกำหนด ${t.late} วัน</span>` : ''}${t.today ? '<span class="badge b-orange">ออกวันนี้</span>' : ''}</div>
+          <div class="meta"><span>สำนักงาน${t.office}</span><span>เด็ก ${t.kids} คน</span><span>${t.dueText}</span><span>ผู้รับผิดชอบ: ${t.who}</span></div>
+          <div class="items">${t.items.map(([n, u, q]) => `<span class="chip">${short(n)} <b>${q}</b></span>`).join('')}</div>
+        </div>
+        <div class="trip-actions">${act}</div>
+      </div>`; }).join('') : `<div class="empty"><span>${icon('check')}</span><h3>ไม่มีรายการในสถานะนี้</h3></div>`;
+  }
+  document.getElementById('status-tabs').addEventListener('tabchange', e => { tab = e.detail.dataset.s; render(); });
+
+  // ----- เช็กลิสต์พาไปจริง -----
+  const stepper = (val, label) => `<div class="stepper stepper-lg"><button type="button" data-step="-" aria-label="ลด ${label}">−</button><input inputmode="numeric" value="${val}" aria-label="${label}"><button type="button" data-step="+" aria-label="เพิ่ม ${label}">+</button></div>`;
+  function outCount() {
+    const rows = [...document.querySelectorAll('#out-list .check-row')];
+    const on = rows.filter(r => r.querySelector('[type=checkbox]').checked);
+    document.getElementById('out-count').innerHTML = `ติ๊กแล้ว <strong>${on.length}/${rows.length}</strong>`;
+    document.getElementById('out-ok').disabled = !on.length;
+    rows.forEach(r => r.classList.toggle('is-done', r.querySelector('[type=checkbox]').checked));
+  }
+  document.getElementById('out-list').addEventListener('change', outCount);
+  document.getElementById('out-list').addEventListener('input', e => {
+    const r = e.target.closest('.check-row'); if (!r || e.target.type === 'checkbox') return;
+    const v = parseInt(e.target.value, 10) || 0, plan = +r.dataset.plan;
+    r.querySelector('.diff-note').textContent = v === plan ? '' : (v < plan ? `น้อยกว่าที่คำนวณ ${plan - v}` : `มากกว่าที่คำนวณ ${v - plan}`);
+  });
+
+  // ----- กลับไม่ครบ -----
+  document.getElementById('back-list').addEventListener('input', e => {
+    const r = e.target.closest('.check-row'); if (!r) return;
+    const [l, b] = [...r.querySelectorAll('input')].map(i => parseInt(i.value, 10) || 0), q = +r.dataset.plan, good = q - l - b;
+    const g = r.querySelector('.good'); g.textContent = `กลับมาดี ${good}`; g.className = 'good small ' + (good < 0 ? 'n-danger' : 'n-ok');
+  });
+
+  document.getElementById('trips').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    current = TRIPS.find(t => t.id == b.dataset.id);
+    if (b.dataset.act === 'out') {
+      document.getElementById('out-school').textContent = `${current.school} · ออกจากสำนักงาน${current.office}`;
+      document.getElementById('out-list').innerHTML = current.items.map(([n, u, q]) => `
+        <div class="check-row" data-plan="${q}">
+          <label class="check-tick"><input type="checkbox" aria-label="ยกขึ้นรถแล้ว ${n}"><span><strong>${n}</strong><span class="xs muted">คำนวณไว้ ${q} ${u}</span><span class="xs n-warn diff-note"></span></span></label>
+          ${stepper(q, 'จำนวนที่พาไปจริง ' + n)}
+        </div>`).join('');
+      initSteppers(document.getElementById('out-list'));
+      outCount();
+      document.getElementById('dlg-out').showModal();
+    }
+    if (b.dataset.act === 'ok') {
+      document.getElementById('ok-school').textContent = `${current.school} → สำนักงาน${current.office}`;
+      document.getElementById('ok-list').innerHTML = current.items.map(([n, u, q]) => `<li><span class="grow">${n}</span><strong class="n-ok">+${q} ${u}</strong></li>`).join('');
+      document.getElementById('dlg-ok').showModal();
+    }
+    if (b.dataset.act === 'partial') {
+      document.getElementById('back-school').textContent = `${current.school} → สำนักงาน${current.office}`;
+      document.getElementById('back-list').innerHTML = current.items.map(([n, u, q]) => `
+        <div class="check-row back-row" data-plan="${q}">
+          <div><strong>${n}</strong><div class="xs muted">พาไป ${q} ${u}</div><div class="good small n-ok">กลับมาดี ${q}</div></div>
+          <div class="back-inputs">
+            <label class="field"><span class="label xs">หาย</span>${stepper(0, 'หาย ' + n)}</label>
+            <label class="field"><span class="label xs">เสีย</span>${stepper(0, 'เสีย ' + n)}</label>
+          </div>
+        </div>`).join('');
+      initSteppers(document.getElementById('back-list'));
+      document.getElementById('dlg-back').showModal();
+    }
+  });
+  document.getElementById('dlg-out').addEventListener('close', e => {
+    if (e.target.returnValue === 'ok') {
+      current.items = [...document.querySelectorAll('#out-list .check-row')].map((r, i) => [current.items[i][0], current.items[i][1], r.querySelector('[type=checkbox]').checked ? (parseInt(r.querySelector('.stepper input').value, 10) || 0) : 0]).filter(x => x[2] > 0);
+      current.status = 'out'; current.today = false; current.dueText = 'ออกไปวันนี้ · ควรกลับวันนี้'; render();
+      toast(`ออกไปทดสอบแล้ว — ตัดของจากสต็อกสำนักงาน${current.office}แล้ว`);
+    }
+    e.target.returnValue = '';
+  });
+  document.getElementById('dlg-ok').addEventListener('close', e => {
+    if (e.target.returnValue === 'ok') { current.status = 'back'; current.result = 'ok'; current.late = 0; current.dueText = 'กลับวันนี้'; render(); toast(`หุ่นกลับครบ — บวกของกลับเข้าสำนักงาน${current.office}แล้ว`); }
+    e.target.returnValue = '';
+  });
+  document.getElementById('dlg-back').addEventListener('close', e => {
+    if (e.target.returnValue === 'ok') {
+      let l = 0, b = 0; document.querySelectorAll('#back-list .check-row').forEach(r => { const v = [...r.querySelectorAll('input')].map(i => parseInt(i.value, 10) || 0); l += v[0]; b += v[1]; });
+      current.status = 'back'; current.late = 0; current.dueText = 'กลับวันนี้'; current.result = `หาย ${l} · เสีย ${b}`; render(); toast(`บันทึกของกลับ (ไม่ครบ) — ${current.school}`);
+    }
+    e.target.returnValue = '';
+  });
+  render();
+</script>
+</body>
+</html>

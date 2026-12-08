@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3F5AA8">
+<title>ตรวจนับ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .count-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .ccard { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: var(--radius-lg); padding: 12px 14px; box-shadow: var(--shadow); }
+  .ccard.is-ok { border-left-color: var(--ok-fg); }
+  .ccard.is-diff { border-left-color: #D98E04; }
+  .ccard.is-bad { border-left-color: var(--danger-fg); }
+  .ccard-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .ccard-head h2 { font-size: var(--fs-md); }
+  .ccard-head .state { margin-left: auto; }
+  .sysline { font-size: var(--fs-sm); color: var(--ink-2); margin-bottom: 10px; }
+  .sysline strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .crow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .crow .lbl { font-weight: 600; }
+  .crow .lbl small { display: block; font-weight: 400; color: var(--ink-2); font-size: var(--fs-xs); }
+  .big-stepper { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
+  .big-stepper button { font: inherit; width: 52px; min-height: 52px; border: 0; background: #F1F3F6; font-size: 24px; cursor: pointer; color: var(--ink); }
+  .big-stepper button:active { background: #E2E6EC; }
+  .big-stepper input { width: 76px; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); text-align: center; font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .big-stepper input::placeholder { color: #B5BBC5; font-weight: 400; }
+  .big-stepper input:focus { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
+  .ccard-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); min-height: 40px; }
+  .ccard-foot .diff { font-weight: 600; font-size: var(--fs-sm); }
+  .ccard-foot .btn { margin-left: auto; }
+  .save-bar { position: sticky; bottom: 0; z-index: 15; margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 10px 14px; box-shadow: 0 -4px 12px rgba(16,24,40,.08); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .progress { flex: 1 1 160px; }
+  .progress .bar { height: 8px; background: #E8EBF0; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .progress .bar i { display: block; height: 100%; background: var(--ok-fg); width: 0; transition: width .2s; }
+  .install { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--brand-orange); border-radius: var(--radius-lg); padding: 10px 12px; margin-bottom: 12px; }
+  .install img { width: 40px; height: 40px; object-fit: cover; object-position: left center; border-radius: 8px; }
+  .offline-bar { display: flex; align-items: center; gap: 10px; background: #1F2937; color: #fff; padding: 10px 14px; border-radius: var(--radius); margin-bottom: 12px; font-size: var(--fs-sm); }
+  .offline-bar svg { width: 18px; height: 18px; color: #FBBF24; flex: none; }
+  @media (max-width: 860px) {
+    .count-grid { grid-template-columns: 1fr; }
+    .save-bar { bottom: calc(62px + env(safe-area-inset-bottom)); }
+    .save-bar { padding: 8px 10px; gap: 10px; flex-wrap: nowrap; }
+    .save-bar .progress { flex: 1 1 auto; min-width: 0; }
+    .save-bar .btn { flex: none; padding: 8px 14px; }
+  }
+</style>
+</head>
+<body data-page="count" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar" data-states="normal,offline,empty,loading,error"></div>
+
+      <!-- ตัวอย่างแถบชวนติดตั้งแอป (PWA) — แสดงเฉพาะมือถือ ครั้งแรกที่เข้า -->
+      <div class="install show-sm" id="install">
+        <img src="assets/school-robotics-logo.webp" alt="">
+        <div style="flex:1"><strong>ติดตั้งแอปบนมือถือ</strong><div class="xs muted">เปิดหน้าตรวจนับได้จากหน้าจอโทรศัพท์ทันที</div></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="toast('เว็บจริงจะเปิดหน้าต่างติดตั้งของมือถือ')">ติดตั้ง</button>
+        <button class="btn btn-ghost icon-btn" type="button" aria-label="ปิด" onclick="this.parentElement.hidden = true" data-icon="x"></button>
+      </div>
+
+      <div class="offline-bar" role="status" data-show-state="offline"><span data-icon="alert"></span><div><strong>ไม่มีเน็ต</strong> — นับต่อได้ตามปกติ จะบันทึกเมื่อกลับมาออนไลน์</div></div>
+
+      <div class="page-head">
+        <div><h1>ตรวจนับ</h1><p class="desc">นับของที่อยู่ในสำนักงานจริง กรอก "ทั้งหมด" กับ "เสีย" ต่อรายการ</p></div>
+      </div>
+
+      <div class="alert alert-info viewer-note" style="margin-bottom:12px"><span data-icon="info"></span><div>บัญชีนี้ดูได้อย่างเดียว บันทึกผลตรวจนับไม่ได้</div></div>
+      <div class="alert alert-ok" id="done" hidden role="status" style="margin-bottom:12px"><span data-icon="check"></span><div class="grow" id="done-text">บันทึกผลตรวจนับแล้ว — ตัวเลขในระบบถูกปรับตามที่นับได้</div><a class="btn btn-sm" href="history.html">ดูในประวัติ</a></div>
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:12px"><span data-icon="alert"></span><div class="grow"><strong>บันทึกไม่สำเร็จ</strong> ตัวเลขที่นับยังอยู่ครบ ลองกดบันทึกอีกครั้ง</div></div>
+
+      <div class="filters">
+        <div class="field"><label for="office">สำนักงานที่ตรวจนับ</label>
+          <select class="input" id="office"><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
+        <div class="small muted" style="padding-bottom:8px">ตรวจนับล่าสุด: 5 ธ.ค. 2569 โดย น้ำฝน</div>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:12px"><span data-icon="info"></span><div>นับเฉพาะของที่ <strong>อยู่ในสำนักงานตอนนี้</strong> · "ทั้งหมด" รวมของเสียด้วย · ของที่ไปทดสอบอยู่ไม่ต้องนับ</div></div>
+
+      <div class="count-grid" data-show-state="loading"><div class="ccard"><div class="skel w-50"></div><div class="skel"></div><div class="skel h-lg"></div></div><div class="ccard"><div class="skel w-50"></div><div class="skel"></div><div class="skel h-lg"></div></div></div>
+      <div class="card" data-show-state="empty"><div class="empty"><span data-icon="box"></span><h3>สำนักงานนี้ยังไม่มีรายการอุปกรณ์</h3><p>ให้แอดมินเพิ่มรายการอุปกรณ์ก่อน แล้วค่อยกลับมาตรวจนับ</p></div></div>
+
+      <div data-show-state="normal offline error">
+        <div class="count-grid" id="cards"></div>
+        <div class="save-bar need-edit">
+          <div class="progress"><div class="small">นับแล้ว <strong id="p-n">0/0</strong> · ต่างจากระบบ <strong id="p-d">0</strong></div><div class="bar"><i id="p-bar"></i></div></div>
+          <button class="btn btn-primary btn-lg" type="button" id="save">บันทึก</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<dialog class="dlg" id="confirm" aria-labelledby="c-title" closedby="any">
+  <div class="dlg-head"><h1 id="c-title">ยืนยันผลตรวจนับ</h1></div>
+  <form method="dialog">
+    <div class="dlg-body">
+      <p style="margin-bottom:8px" id="c-intro"></p>
+      <ul class="list" id="c-list" style="border:1px solid var(--line);border-radius:var(--radius)"></ul>
+      <div class="field" style="margin-top:12px"><label for="c-note">เหตุผลที่ต่าง (ถ้ารู้)</label><textarea class="input" id="c-note" placeholder="เช่น แบตเตอรี่เสื่อม 3 ก้อน, หาไม่เจอ 1 ตัว"></textarea></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" autofocus>กลับไปนับต่อ</button><button class="btn btn-primary" value="ok" id="c-ok">ยืนยัน บันทึก</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+  // ระบบ: [ทั้งหมดในสำนักงาน (ไม่รวมที่ไปทดสอบ), เสีย]
+  const ROWS = [
+    { name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', sys: [48, 4], out: 12, c: ['47', '5'] },
+    { name: 'สนามฝึก', unit: 'แผ่น', sys: [18, 1], out: 22, c: ['18', '1'] },
+    { name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', sys: [68, 9], out: 12, c: ['68', '12'] },
+    { name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', sys: [15, 0], out: 0, c: ['', ''] },
+    { name: 'สายชาร์จ USB', unit: 'เส้น', sys: [40, 2], out: 0, c: ['', ''] },
+    { name: 'คู่มือนักเรียน', unit: 'เล่ม', sys: [200, 0], out: 0, c: ['', ''] },
+  ];
+  const fmt = n => n > 0 ? '+' + n : String(n);
+  const counted = r => r.c[0] !== '' || r.c[1] !== '';
+  function status(r) {
+    if (!counted(r)) return ['', '<span class="badge b-muted">ยังไม่นับ</span>', ''];
+    const t = +r.c[0] || 0, b = +r.c[1] || 0;
+    if (b > t) return ['is-bad', '<span class="badge b-danger">ตรวจอีกครั้ง</span>', '<span class="diff n-danger">เสียมากกว่าทั้งหมด?</span>'];
+    const dt = t - r.sys[0], db = b - r.sys[1];
+    if (!dt && !db) return ['is-ok', '<span class="badge b-ok">ตรงกับระบบ</span>', '<span class="diff n-ok">ไม่ต่าง</span>'];
+    const parts = []; if (dt) parts.push(`ทั้งหมด ${fmt(dt)}`); if (db) parts.push(`เสีย ${fmt(db)}`);
+    return ['is-diff', '<span class="badge b-warn">ต่างจากระบบ</span>', `<span class="diff ${dt < 0 ? 'n-danger' : 'n-warn'}">ต่าง: ${parts.join(' · ')}</span>`];
+  }
+  const big = (i, k, val, ph, label) => `<div class="big-stepper"><button type="button" data-i="${i}" data-k="${k}" data-d="-1" aria-label="ลด ${label}">−</button><input inputmode="numeric" pattern="[0-9]*" data-i="${i}" data-k="${k}" value="${val}" placeholder="${ph}" aria-label="${label}"><button type="button" data-i="${i}" data-k="${k}" data-d="1" aria-label="เพิ่ม ${label}">+</button></div>`;
+  function card(r, i) {
+    const [cls, badge, diff] = status(r);
+    return `<article class="ccard ${cls}" data-i="${i}">
+      <div class="ccard-head"><h2>${r.name} <span class="muted xs">(${r.unit})</span></h2><span class="state">${badge}</span></div>
+      <div class="sysline">ในระบบ: ทั้งหมด <strong>${r.sys[0]}</strong> · เสีย <strong>${r.sys[1]}</strong>${r.out ? ` · ไปทดสอบอยู่ ${r.out} (ไม่ต้องนับ)` : ''}</div>
+      <div class="crow"><span class="lbl">ทั้งหมด<small>รวมของเสีย</small></span>${big(i, 0, r.c[0], r.sys[0], 'นับได้ทั้งหมด ' + r.name)}</div>
+      <div class="crow"><span class="lbl">เสีย</span>${big(i, 1, r.c[1], r.sys[1], 'นับได้เสีย ' + r.name)}</div>
+      <div class="ccard-foot">${diff}${counted(r) ? '' : `<button class="btn btn-sm need-edit" type="button" data-same="${i}">${icon('check')}ตรงกับระบบ</button>`}</div>
+    </article>`;
+  }
+  function render() { document.getElementById('cards').innerHTML = ROWS.map(card).join(''); progress(); }
+  function refresh(i) { const el = document.querySelector(`.ccard[data-i="${i}"]`); const f = document.activeElement; const k = f?.dataset?.k; el.outerHTML = card(ROWS[i], i); if (k != null && f.tagName === 'INPUT') { const n = document.querySelector(`input[data-i="${i}"][data-k="${k}"]`); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } progress(); }
+  function progress() {
+    const n = ROWS.filter(counted).length, d = ROWS.filter(r => counted(r) && status(r)[0] !== 'is-ok').length;
+    document.getElementById('p-n').textContent = `${n}/${ROWS.length}`; document.getElementById('p-d').textContent = d;
+    document.getElementById('p-bar').style.width = (n / ROWS.length * 100) + '%';
+  }
+  const cards = document.getElementById('cards');
+  cards.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.same != null) { const r = ROWS[b.dataset.same]; r.c = [String(r.sys[0]), String(r.sys[1])]; refresh(b.dataset.same); return; }
+    if (b.dataset.d) { const r = ROWS[b.dataset.i], k = b.dataset.k; const cur = r.c[k] === '' ? r.sys[k] : +r.c[k]; r.c[k] = String(Math.max(0, cur + +b.dataset.d)); if (r.c[1 - k] === '') r.c[1 - k] = String(r.sys[1 - k]); refresh(b.dataset.i); }
+  });
+  cards.addEventListener('input', e => { const t = e.target; if (t.dataset.i == null) return; ROWS[t.dataset.i].c[t.dataset.k] = t.value.replace(/\D/g, ''); refresh(t.dataset.i); });
+
+  const dlg = document.getElementById('confirm');
+  document.getElementById('save').addEventListener('click', () => {
+    const c = ROWS.filter(counted); if (!c.length) { toast('ยังไม่ได้กรอกตัวเลขที่นับ'); return; }
+    const diff = c.filter(r => status(r)[0] !== 'is-ok');
+    document.getElementById('c-intro').innerHTML = `สำนักงานเชียงใหม่ · นับแล้ว ${c.length}/${ROWS.length} รายการ · ระบบจะปรับตัวเลขตามที่นับได้ <strong>${diff.length}</strong> รายการ:`;
+    document.getElementById('c-list').innerHTML = diff.length ? diff.map(r => `<li><span class="grow">${r.name}</span><span class="small">ทั้งหมด ${r.sys[0]} → <strong>${+r.c[0] || 0}</strong> · เสีย ${r.sys[1]} → <strong>${+r.c[1] || 0}</strong></span></li>`).join('') : '<li>ทุกรายการที่นับตรงกับระบบ</li>';
+    document.getElementById('c-ok').textContent = document.body.dataset.state === 'offline' ? 'เก็บไว้ในเครื่องก่อน' : 'ยืนยัน บันทึก';
+    dlg.showModal();
+  });
+  dlg.addEventListener('close', () => {
+    if (dlg.returnValue === 'ok') {
+      const off = document.body.dataset.state === 'offline';
+      document.getElementById('done-text').textContent = off ? 'เก็บผลตรวจนับไว้ในเครื่องแล้ว — จะส่งขึ้นระบบอัตโนมัติเมื่อกลับมาออนไลน์' : 'บันทึกผลตรวจนับสำนักงานเชียงใหม่แล้ว — ตัวเลขในระบบถูกปรับตามที่นับได้';
+      document.getElementById('done').hidden = false; toast(off ? 'เก็บไว้ในเครื่องแล้ว' : 'บันทึกผลตรวจนับแล้ว'); scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    dlg.returnValue = '';
+  });
+  new MutationObserver(() => { document.getElementById('save').textContent = document.body.dataset.state === 'offline' ? 'บันทึก (ส่งทีหลัง)' : 'บันทึก'; }).observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+  render();
+</script>
+</body>
+</html>

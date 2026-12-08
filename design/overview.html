@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ภาพรวม — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="overview" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar"></div>
+
+      <div class="page-head">
+        <div>
+          <h1>ภาพรวม</h1>
+          <p class="desc">ข้อมูล ณ วันนี้ 8 ธ.ค. 2569 · 14:20 น.</p>
+        </div>
+        <div class="actions need-edit">
+          <a class="btn" href="move.html" data-icon="swap">ย้ายของ</a>
+          <a class="btn btn-primary" href="testing-new.html" data-icon="plus">นัดไปทดสอบ</a>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="field">
+          <label for="office">สำนักงาน</label>
+          <select class="input" id="office">
+            <option value="all">ทุกสำนักงาน (4)</option>
+            <option value="cm">สำนักงานเชียงใหม่</option>
+            <option value="kk">สำนักงานขอนแก่น</option>
+            <option value="bkk">สำนักงานกรุงเทพ</option>
+            <option value="hy">สำนักงานหาดใหญ่</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ===== ผิดพลาด ===== -->
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px">
+        <span data-icon="alert"></span>
+        <div class="grow"><strong>โหลดข้อมูลไม่สำเร็จ</strong><br>อาจเป็นเพราะอินเทอร์เน็ตหลุด ตัวเลขด้านล่างอาจไม่ใช่ล่าสุด</div>
+        <button class="btn btn-sm" type="button" data-icon="refresh">ลองอีกครั้ง</button>
+      </div>
+
+      <!-- ===== กำลังโหลด ===== -->
+      <div data-show-state="loading">
+        <div class="stats">
+          <div class="stat"><div class="skel w-50"></div><div class="skel h-lg w-30"></div></div>
+          <div class="stat"><div class="skel w-50"></div><div class="skel h-lg w-30"></div></div>
+          <div class="stat"><div class="skel w-50"></div><div class="skel h-lg w-30"></div></div>
+          <div class="stat"><div class="skel w-50"></div><div class="skel h-lg w-30"></div></div>
+        </div>
+        <div class="card card-body"><div class="skel w-30"></div><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div>
+      </div>
+
+      <!-- ===== ยังไม่มีข้อมูล ===== -->
+      <div class="card" data-show-state="empty">
+        <div class="empty">
+          <span data-icon="box"></span>
+          <h3>ยังไม่มีอุปกรณ์ในระบบ</h3>
+          <p>เริ่มจากเพิ่มรายการอุปกรณ์ (เช่น หุ่นยนต์ สนาม แบตเตอรี่) แล้วตรวจนับของในแต่ละสำนักงาน</p>
+          <a class="btn btn-primary admin-only" href="items.html" data-icon="plus">เพิ่มรายการอุปกรณ์</a>
+          <a class="btn need-edit" href="count.html">ไปหน้าตรวจนับ</a>
+        </div>
+      </div>
+
+      <!-- ===== ปกติ ===== -->
+      <div data-show-state="normal error">
+        <div class="stats" id="stats"></div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <h2 id="stock-title">จำนวนของแต่ละรายการ</h2>
+            <span class="right small muted hide-sm" id="stock-legend">ตัวเลขใหญ่ = ทั้งหมด · <span class="n-danger">เสีย</span> · <span class="n-warn">ไปทดสอบอยู่</span></span>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="stock-title">
+            <table class="t stack-sm" id="stock-table"></table>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <section class="card">
+            <div class="card-head">
+              <h2>ไปทดสอบ ยังไม่กลับ</h2><span class="badge b-warn">3</span>
+              <a class="right small" href="testing.html">ดูทั้งหมด</a>
+            </div>
+            <ul class="list">
+              <li class="row-danger">
+                <div class="grow">
+                  <div class="title">โรงเรียนบ้านหนองบัว <span class="badge b-danger">เกินกำหนด 2 วัน</span></div>
+                  <div class="meta">สำนักงานเชียงใหม่ · ออกไป 4 ธ.ค. · ควรกลับ 6 ธ.ค. · น้ำฝน</div>
+                  <div class="items" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="chip">หุ่น R1 <b>12</b></span><span class="chip">สนาม <b>22</b></span></div>
+                </div>
+              </li>
+              <li>
+                <div class="grow">
+                  <div class="title">โรงเรียนวัดศรีสุข</div>
+                  <div class="meta">สำนักงานขอนแก่น · ออกไป 8 ธ.ค. · ควรกลับ 9 ธ.ค. · ภูมิ</div>
+                  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="chip">หุ่น R1 <b>25</b></span><span class="chip">สนาม <b>25</b></span></div>
+                </div>
+              </li>
+              <li>
+                <div class="grow">
+                  <div class="title">โรงเรียนอนุบาลเมืองใหม่</div>
+                  <div class="meta">สำนักงานกรุงเทพ · ออกไป 8 ธ.ค. · ควรกลับ 8 ธ.ค. · แพรวา</div>
+                  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><span class="chip">หุ่น R1 <b>18</b></span><span class="chip">สนาม <b>6</b></span><span class="chip">แบตเตอรี่ <b>18</b></span></div>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>ของที่โรงเรียนถืออยู่</h2>
+              <a class="right small" href="directory.html">ดูโรงเรียนทั้งหมด</a>
+            </div>
+            <div class="table-wrap">
+              <table class="t stack-sm">
+                <thead><tr><th>โรงเรียน</th><th>หุ่น R1</th><th>สนาม</th><th>แบตเตอรี่</th></tr></thead>
+                <tbody>
+                  <tr><th>โรงเรียนบ้านหนองบัว<span class="cell-sub">เชียงใหม่</span></th><td class="num" data-label="หุ่น R1">20</td><td class="num" data-label="สนาม">10</td><td class="num" data-label="แบตเตอรี่">20</td></tr>
+                  <tr><th>โรงเรียนวัดศรีสุข<span class="cell-sub">ขอนแก่น</span></th><td class="num" data-label="หุ่น R1">8</td><td class="num" data-label="สนาม">8</td><td class="num" data-label="แบตเตอรี่">8</td></tr>
+                  <tr><th>โรงเรียนเทศบาล 3<span class="cell-sub">หาดใหญ่</span></th><td class="num" data-label="หุ่น R1">30</td><td class="num" data-label="สนาม">30</td><td class="num n-zero" data-label="แบตเตอรี่">–</td></tr>
+                  <tr><th>โรงเรียนบ้านดอนแก้ว<span class="cell-sub">เชียงใหม่</span></th><td class="num" data-label="หุ่น R1">15</td><td class="num" data-label="สนาม">15</td><td class="num n-zero" data-label="แบตเตอรี่">–</td></tr>
+                </tbody>
+                <tfoot><tr><th>รวม 38 โรงเรียน</th><td class="num" data-label="หุ่น R1">412</td><td class="num" data-label="สนาม">356</td><td class="num" data-label="แบตเตอรี่">340</td></tr></tfoot>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="card" style="margin-top:16px">
+          <div class="card-head"><h2>กิจกรรมล่าสุด</h2><a class="right small" href="history.html">ดูประวัติทั้งหมด</a></div>
+          <ul class="list">
+            <li><span class="feed-icon b-warn" data-icon="truck"></span><div class="grow"><div><strong>ภูมิ</strong> บันทึก <strong>ออกไปทดสอบแล้ว</strong> — โรงเรียนวัดศรีสุข · หุ่น R1 25, สนาม 25</div><div class="meta">วันนี้ 09:12 · สำนักงานขอนแก่น</div></div></li>
+            <li><span class="feed-icon b-info" data-icon="swap"></span><div class="grow"><div><strong>น้ำฝน</strong> <strong>ย้ายของ</strong> เชียงใหม่ → ขอนแก่น · หุ่น R1 10, แบตเตอรี่ 10</div><div class="meta">เมื่อวาน 16:40</div></div></li>
+            <li><span class="feed-icon b-ok" data-icon="check"></span><div class="grow"><div><strong>แพรวา</strong> บันทึก <strong>หุ่นกลับครบ</strong> — โรงเรียนสายน้ำผึ้ง</div><div class="meta">เมื่อวาน 15:05 · สำนักงานกรุงเทพ</div></div></li>
+            <li><span class="feed-icon b-orange" data-icon="gift"></span><div class="grow"><div><strong>ต้นกล้า</strong> <strong>ให้ของโรงเรียน</strong> — โรงเรียนวัดศรีสุข · คู่มือนักเรียน 33 เล่ม</div><div class="meta">6 ธ.ค. 11:20 · สำนักงานขอนแก่น</div></div></li>
+            <li><span class="feed-icon b-muted" data-icon="clipboard"></span><div class="grow"><div><strong>น้ำฝน</strong> <strong>ตรวจนับ</strong> สำนักงานเชียงใหม่ — ต่างจากระบบ 2 รายการ</div><div class="meta">5 ธ.ค. 17:30</div></div></li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<script src="app.js"></script>
+<script>
+  // ข้อมูลตัวอย่าง (สมมติ)
+  const OFFICES = { cm: 'เชียงใหม่', kk: 'ขอนแก่น', bkk: 'กรุงเทพ', hy: 'หาดใหญ่' };
+  const ITEMS = [
+    { name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', d: { cm: [60, 4, 12], kk: [45, 2, 25], bkk: [52, 3, 18], hy: [30, 0, 0] } },
+    { name: 'สนามฝึก', unit: 'แผ่น', d: { cm: [40, 1, 22], kk: [30, 0, 25], bkk: [24, 2, 6], hy: [20, 1, 0] } },
+    { name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', d: { cm: [80, 9, 12], kk: [50, 5, 25], bkk: [60, 4, 18], hy: [35, 2, 0] } },
+    { name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', d: { cm: [15, 0, 0], kk: [10, 1, 0], bkk: [12, 0, 0], hy: [0, 0, 0] } },
+    { name: 'คู่มือนักเรียน', unit: 'เล่ม', give: true, d: { cm: [200, 0, 0], kk: [58, 0, 0], bkk: [310, 0, 0], hy: [90, 0, 0] } },
+  ];
+  let office = 'all';
+
+  function cell(v, label) {
+    const [t, b, x] = v;
+    const sub = [b ? `<span class="n-danger">เสีย ${b}</span>` : '', x ? `<span class="n-warn">ทดสอบ ${x}</span>` : ''].filter(Boolean).join(' · ');
+    return `<td class="num" data-label="${label}"><span><strong>${t}</strong>${sub ? `<span class="cell-sub">${sub}</span>` : ''}</span></td>`;
+  }
+  function render() {
+    const rows = ITEMS;
+    const keys = office === 'all' ? Object.keys(OFFICES) : [office];
+    let tot = [0, 0, 0];
+    rows.forEach(i => keys.forEach(k => i.d[k].forEach((v, n) => tot[n] += v)));
+    const held = 1122;
+    document.getElementById('stats').innerHTML = `
+      <div class="stat is-blue"><div class="label">ของในสำนักงานทั้งหมด</div><div class="value">${tot[0].toLocaleString()}</div><div class="sub">${rows.length} รายการ</div></div>
+      <div class="stat is-danger"><div class="label">เสีย / รอซ่อม</div><div class="value">${tot[1]}</div><div class="sub">ยังนับรวมในทั้งหมด</div></div>
+      <div class="stat is-warn"><div class="label">ไปทดสอบอยู่</div><div class="value">${tot[2]}</div><div class="sub">3 นัด · เกินกำหนด 1</div></div>
+      <div class="stat is-orange"><div class="label">โรงเรียนถืออยู่</div><div class="value">${held.toLocaleString()}</div><div class="sub">38 โรงเรียน</div></div>`;
+
+    const t = document.getElementById('stock-table');
+    if (office === 'all') {
+      document.getElementById('stock-title').textContent = 'จำนวนของแต่ละรายการ แยกตามสำนักงาน';
+      document.getElementById('stock-legend').hidden = false;
+      t.innerHTML = `<thead><tr><th>รายการ</th>${keys.map(k => `<th class="num">${OFFICES[k]}</th>`).join('')}<th class="num">รวม</th></tr></thead>
+        <tbody>${rows.map(i => {
+          const sum = [0, 0, 0]; keys.forEach(k => i.d[k].forEach((v, n) => sum[n] += v));
+          return `<tr><th>${i.name} <span class="muted xs">(${i.unit})</span>${i.give ? '<span class="cell-sub" style="margin-top:3px"><span class="badge b-outline">ให้แล้วไม่กลับ</span></span>' : ''}</th>${keys.map(k => cell(i.d[k], OFFICES[k])).join('')}${cell(sum, 'รวม')}</tr>`;
+        }).join('')}</tbody>`;
+    } else {
+      document.getElementById('stock-title').textContent = 'จำนวนของแต่ละรายการ — สำนักงาน' + OFFICES[office];
+      document.getElementById('stock-legend').hidden = true;
+      t.innerHTML = `<thead><tr><th>รายการ</th><th class="num">ทั้งหมด</th><th class="num">พร้อมใช้</th><th class="num">เสีย</th><th class="num">ไปทดสอบอยู่</th></tr></thead>
+        <tbody>${rows.map(i => { const [a, b, x] = i.d[office]; const ready = a - b - x;
+          return `<tr><th>${i.name} <span class="muted xs">(${i.unit})</span></th><td class="num" data-label="ทั้งหมด"><strong>${a}</strong></td><td class="num ${ready <= 5 ? 'n-warn' : ''}" data-label="พร้อมใช้">${ready}</td><td class="num ${b ? 'n-danger' : 'n-zero'}" data-label="เสีย">${b || '–'}</td><td class="num ${x ? 'n-warn' : 'n-zero'}" data-label="ไปทดสอบอยู่">${x || '–'}</td></tr>`; }).join('')}</tbody>`;
+    }
+  }
+  document.getElementById('office').addEventListener('change', e => { office = e.target.value; render(); });
+  render();
+</script>
+</body>
+</html>

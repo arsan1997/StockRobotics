@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประวัติ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="history" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar"></div>
+
+      <div class="page-head">
+        <div><h1>ประวัติ</h1><p class="desc">ทุกการบันทึกในระบบ พร้อมชื่อคนบันทึก — แก้ไขหรือลบไม่ได้</p></div>
+        <div class="actions"><button class="btn" type="button" data-icon="download" onclick="toast('แบบนี้ยังไม่ได้ทำไฟล์ดาวน์โหลด')">ดาวน์โหลด Excel</button></div>
+      </div>
+
+      <div class="card card-body" style="margin-bottom:16px">
+        <div class="filters" style="margin:0">
+          <div class="field"><label for="d1">ตั้งแต่วันที่</label><input class="input" type="date" id="d1" value="2026-12-01"></div>
+          <div class="field"><label for="d2">ถึงวันที่</label><input class="input" type="date" id="d2" value="2026-12-08"></div>
+          <div class="field"><label for="fo">สำนักงาน</label><select class="input" id="fo"><option>ทุกสำนักงาน</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
+          <div class="field"><label for="ft">ประเภท</label><select class="input" id="ft"><option value="">ทุกประเภท</option><option>ย้ายของ</option><option>ให้โรงเรียน</option><option>เปลี่ยนหุ่นเสีย</option><option>ออกไปทดสอบ</option><option>หุ่นกลับครบ</option><option>กลับไม่ครบ</option><option>ตรวจนับ</option><option>แก้รายการอุปกรณ์</option></select></div>
+          <div class="field grow"><label for="q">ค้นหา</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="q" type="search" placeholder="ชื่อโรงเรียน, อุปกรณ์, คนบันทึก"></div></div>
+        </div>
+      </div>
+
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>โหลดประวัติไม่สำเร็จ</strong> ลองใหม่อีกครั้ง</div><button class="btn btn-sm" type="button" data-icon="refresh">ลองอีกครั้ง</button></div>
+      <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div></div>
+      <div class="card" data-show-state="empty"><div class="empty"><span data-icon="history"></span><h3>ไม่พบรายการในช่วงที่เลือก</h3><p>ลองขยายช่วงวันที่ หรือเปลี่ยนตัวกรอง</p><button class="btn" type="button">ล้างตัวกรอง</button></div></div>
+
+      <div class="card" data-show-state="normal">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="ตารางประวัติ">
+          <table class="t stack-sm">
+            <thead><tr><th>วันเวลา</th><th>ประเภท</th><th>รายละเอียด</th><th>สำนักงาน / ปลายทาง</th><th>ใครบันทึก</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="card-foot"><span class="small muted">แสดง 1–12 จาก 248 รายการ</span><div style="margin-left:auto;display:flex;gap:6px"><button class="btn btn-sm" type="button" disabled>ก่อนหน้า</button><button class="btn btn-sm" type="button">ถัดไป</button></div></div>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+<script src="app.js"></script>
+<script>
+  const T = {
+    'ย้ายของ': 'b-info', 'ให้โรงเรียน': 'b-orange', 'เปลี่ยนหุ่นเสีย': 'b-danger', 'ออกไปทดสอบ': 'b-warn',
+    'หุ่นกลับครบ': 'b-ok', 'กลับไม่ครบ': 'b-danger', 'ตรวจนับ': 'b-muted', 'แก้รายการอุปกรณ์': 'b-outline', 'นัดไปทดสอบ': 'b-info',
+  };
+  const DATA = [
+    ['8 ธ.ค. 2569', '09:12', 'ออกไปทดสอบ', 'หุ่น R1 25 · สนาม 25 · แบตเตอรี่ 25', 'ขอนแก่น → โรงเรียนวัดศรีสุข', 'ภูมิ'],
+    ['8 ธ.ค. 2569', '08:40', 'ออกไปทดสอบ', 'หุ่น R1 18 · สนาม 6 · แบตเตอรี่ 18', 'กรุงเทพ → โรงเรียนอนุบาลเมืองใหม่', 'แพรวา'],
+    ['7 ธ.ค. 2569', '16:40', 'ย้ายของ', 'หุ่น R1 10 · แบตเตอรี่ 10', 'เชียงใหม่ → ขอนแก่น', 'น้ำฝน'],
+    ['7 ธ.ค. 2569', '15:05', 'หุ่นกลับครบ', 'หุ่น R1 28 · สนาม 14', 'โรงเรียนสายน้ำผึ้ง → กรุงเทพ', 'แพรวา'],
+    ['7 ธ.ค. 2569', '10:30', 'นัดไปทดสอบ', 'นัด 12 ธ.ค. · หุ่น R1 10 · สนาม 10', 'หาดใหญ่ → โรงเรียนเทศบาล 3', 'อาร์ม'],
+    ['6 ธ.ค. 2569', '11:20', 'ให้โรงเรียน', 'คู่มือนักเรียน 33 เล่ม', 'ขอนแก่น → โรงเรียนวัดศรีสุข', 'ต้นกล้า'],
+    ['5 ธ.ค. 2569', '17:30', 'ตรวจนับ', 'ต่างจากระบบ 2 รายการ: หุ่น R1 −1, แบตเตอรี่ เสีย +3', 'เชียงใหม่', 'น้ำฝน'],
+    ['5 ธ.ค. 2569', '14:10', 'เปลี่ยนหุ่นเสีย', 'หุ่น R1 2 ตัว · เอาตัวเสียกลับมาซ่อม', 'เชียงใหม่ ↔ โรงเรียนบ้านหนองบัว', 'น้ำฝน'],
+    ['4 ธ.ค. 2569', '08:15', 'ออกไปทดสอบ', 'หุ่น R1 12 · สนาม 22', 'เชียงใหม่ → โรงเรียนบ้านหนองบัว', 'น้ำฝน'],
+    ['3 ธ.ค. 2569', '16:00', 'กลับไม่ครบ', 'หุ่น R1: หาย 1 · เสีย 2', 'โรงเรียนบ้านป่าตึง → เชียงใหม่', 'น้ำฝน'],
+    ['2 ธ.ค. 2569', '13:45', 'แก้รายการอุปกรณ์', 'อัตรา "สนามฝึก" เปลี่ยนจาก 1 ต่อหุ่น 4 ตัว เป็น 1 ต่อหุ่น 1 ตัว', '—', 'ต้นกล้า'],
+    ['1 ธ.ค. 2569', '09:00', 'ย้ายของ', 'สนามฝึก 8 แผ่น', 'กรุงเทพ → หาดใหญ่', 'แพรวา'],
+  ];
+    function render() {
+    const ft = document.getElementById('ft').value;
+    document.getElementById('rows').innerHTML = DATA.filter(r => !ft || r[2] === ft).map(r => `<tr>
+      <td class="nowrap" data-label="วันเวลา">${r[0]}<span class="cell-sub">${r[1]} น.</span></td>
+      <td data-label="ประเภท"><span class="badge ${T[r[2]]}">${r[2]}</span></td>
+      <td data-label="รายละเอียด" style="max-width:340px">${r[3]}</td>
+      <td data-label="สำนักงาน / ปลายทาง">${r[4]}</td>
+      <td data-label="ใครบันทึก"><strong>${r[5]}</strong></td></tr>`).join('') || '<tr><td colspan="5" class="no-label"><div class="empty" style="padding:20px">ไม่พบรายการตามตัวกรอง</div></td></tr>';
+  }
+  document.getElementById('ft').addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>

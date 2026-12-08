@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เข้าสู่ระบบ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="normal">
+<div class="login-page">
+  <aside class="login-side">
+    <div>
+      <div style="font-size:13px;letter-spacing:.08em;color:#C9D2EC;margin-bottom:12px">STOCK HUB</div>
+      <h2>คลังอุปกรณ์กลาง ของทีม School Robotics</h2>
+    </div>
+    <ul>
+      <li>ดูของทุกสำนักงานได้ในหน้าเดียว</li>
+      <li>นัดไปทดสอบ เว็บคำนวณให้ว่าต้องพาของไปเท่าไร</li>
+      <li>บันทึกทุกครั้งว่าใครย้ายของ ใครตรวจนับ</li>
+    </ul>
+    <div style="font-size:12px;color:#C9D2EC;position:relative;z-index:1">ใช้ภายในองค์กรเท่านั้น</div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-box">
+      <div id="demo-bar" data-states="normal,loading,error"></div>
+      <img src="assets/school-robotics-logo.webp" alt="School Robotics">
+      <h1>เข้าสู่ระบบ</h1>
+      <p class="muted" style="margin-bottom:20px">คลังอุปกรณ์กลาง (Stock Hub)</p>
+
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px">
+        <span data-icon="alert"></span>
+        <div class="grow"><strong>เข้าสู่ระบบไม่ได้</strong><br>ไอดีหรือรหัสผ่านไม่ถูกต้อง ลองอีกครั้ง หรือติดต่อแอดมิน</div>
+      </div>
+      <div class="alert alert-warn" role="alert" id="disabled-msg" hidden style="margin-bottom:16px">
+        <span data-icon="lock"></span>
+        <div class="grow">บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อแอดมิน</div>
+      </div>
+
+      <form id="login-form" class="stack" novalidate>
+        <div class="field" id="f-id">
+          <label for="uid">ไอดี</label>
+          <input class="input" id="uid" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="เช่น namfon.cm" required>
+          <span class="err">กรุณากรอกไอดี</span>
+        </div>
+        <div class="field" id="f-pw">
+          <label for="pw">รหัสผ่าน</label>
+          <div style="position:relative">
+            <input class="input" id="pw" name="password" type="password" autocomplete="current-password" required style="padding-right:44px">
+            <button type="button" class="btn btn-ghost icon-btn" id="pw-toggle" aria-label="แสดงรหัสผ่าน" aria-pressed="false" style="position:absolute;right:2px;top:50%;translate:0 -50%;min-height:40px;min-width:40px" data-icon="eye"></button>
+          </div>
+          <span class="err">กรุณากรอกรหัสผ่าน</span>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" id="login-btn" type="submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <p class="small muted" style="margin-top:20px">
+        ยังไม่มีบัญชี หรือลืมรหัสผ่าน? ติดต่อแอดมินของทีมให้สร้างบัญชีหรือรีเซ็ตรหัสผ่านให้
+      </p>
+      <p class="xs muted" style="margin-top:24px">แบบนี้กดปุ่มเข้าสู่ระบบแล้วจะไปหน้า "ภาพรวม" · ลองพิมพ์ไอดี <code>closed</code> เพื่อดูข้อความบัญชีถูกปิด</p>
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+<script>
+  const pw = document.getElementById('pw'), tg = document.getElementById('pw-toggle');
+  tg.addEventListener('click', () => {
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    tg.setAttribute('aria-pressed', show);
+    tg.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+    tg.innerHTML = icon(show ? 'eyeoff' : 'eye');
+  });
+  document.getElementById('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const id = document.getElementById('uid'), ok1 = id.value.trim() !== '', ok2 = pw.value !== '';
+    document.getElementById('f-id').classList.toggle('has-error', !ok1);
+    document.getElementById('f-pw').classList.toggle('has-error', !ok2);
+    if (!ok1) return id.focus();
+    if (!ok2) return pw.focus();
+    if (id.value.trim() === 'closed') { document.getElementById('disabled-msg').hidden = false; return; }
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> กำลังเข้าสู่ระบบ…';
+    setTimeout(() => location.href = 'overview.html', 900);
+  });
+  // สถานะ "กำลังโหลด" ในแถบดูแบบ
+  new MutationObserver(() => {
+    const btn = document.getElementById('login-btn'), loading = document.body.dataset.state === 'loading';
+    btn.disabled = loading; btn.innerHTML = loading ? '<span class="spinner"></span> กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ';
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+</script>
+</body>
+</html>

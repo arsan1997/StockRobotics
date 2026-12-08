@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นัดไปทดสอบ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .school-opt { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .school-opt:last-child { border-bottom: 0; }
+  .school-opt:hover { background: #FAFBFC; }
+  .school-opt:has(input:checked) { background: var(--brand-blue-tint); box-shadow: inset 3px 0 0 var(--brand-orange); }
+  .school-opt input { width: 20px; height: 20px; accent-color: var(--brand-blue); }
+  .kids { text-align: right; font-variant-numeric: tabular-nums; }
+  .kids strong { font-size: var(--fs-lg); display: block; line-height: 1.1; }
+  .formula { font-size: var(--fs-xs); color: var(--ink-2); display: block; font-weight: 400; }
+  .formula.n-ok { color: var(--ok-fg); font-weight: 600; } .formula.n-danger { color: var(--danger-fg); font-weight: 600; }
+  .bring { font-size: var(--fs-lg); font-weight: 700; color: var(--primary); }
+  .room { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); min-height: var(--tap); cursor: pointer; }
+  .room:last-child { border-bottom: 0; }
+  .room input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--brand-blue); }
+  .room .n { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .room:has(input:not(:checked)) { color: var(--ink-2); background: #FAFAFB; }
+  .room.is-max .n::after { content: " · ห้องใหญ่สุด"; font-size: var(--fs-xs); color: var(--brand-orange); font-weight: 600; }
+  .total-box { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; padding: 12px 16px; background: #F8F9FB; border-bottom: 1px solid var(--line); }
+  .total-box .big { font-size: var(--fs-num); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .base-box { padding: 12px 16px; border-top: 1px solid var(--line); background: var(--brand-blue-tint); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .base-box .big { font-size: 22px; font-weight: 700; color: var(--brand-blue-dark); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-page="testing" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" style="max-width:1080px">
+      <div id="demo-bar" data-states="normal,error"></div>
+
+      <p class="small" style="margin-bottom:6px"><a href="testing.html">← กลับไปรายการนัด</a></p>
+      <div class="page-head"><div><h1>นัดไปทดสอบ</h1><p class="desc">เลือกโรงเรียน → เลือกห้องและดูว่าต้องพาไปเท่าไร → นัดวัน</p></div></div>
+
+      <ol class="steps" id="steps">
+        <li class="now">เลือกโรงเรียน</li>
+        <li>ห้อง + ต้องพาไปเท่าไร</li>
+        <li>นัดวัน</li>
+      </ol>
+
+      <!-- ===== ขั้น 1 ===== -->
+      <section id="s1">
+        <div class="filters">
+          <div class="field grow"><label for="q">ค้นหาโรงเรียน</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="q" type="search" placeholder="พิมพ์ชื่อโรงเรียน"></div></div>
+          <div class="field"><label for="off">สำนักงาน</label><select class="input" id="off"><option>ทุกสำนักงานที่ฉันดูแล</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option></select></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>โรงเรียน</h2><span class="right xs muted">จำนวนเด็กจากระบบ edu · ดึงล่าสุด วันนี้ 06:00</span></div>
+          <div role="radiogroup" aria-label="เลือกโรงเรียน" id="school-list"></div>
+        </div>
+        <div class="action-bar sticky-mobile" style="margin-top:16px"><button class="btn btn-primary btn-lg" type="button" data-go="2">ถัดไป: เลือกห้อง + ดูของที่ต้องพา</button></div>
+      </section>
+
+      <!-- ===== ขั้น 2 ===== -->
+      <section id="s2" hidden>
+        <div class="alert alert-warn" data-show-state="error" style="margin-bottom:12px"><span data-icon="alert"></span><div><strong>ยังไม่มีจำนวนเด็กจากระบบ edu</strong> สำหรับบางห้อง — กรอกจำนวนเด็กเองในช่องของห้องนั้น (ระบบจะจำไว้ว่ากรอกเอง)</div></div>
+
+        <div class="grid grid-2" style="align-items:start">
+          <!-- ห้องเรียน -->
+          <div class="card">
+            <div class="card-head"><h2>ห้องที่ไปทดสอบ</h2><span class="right xs muted">ติ๊กออกได้ถ้าบางห้องไม่ไป</span></div>
+            <div class="total-box">
+              <div><div class="xs muted">โรงเรียน</div><strong id="sch-name"></strong><div class="xs muted" id="sch-off"></div></div>
+              <div style="margin-left:auto;text-align:right"><div class="xs muted">เด็กทั้งโรงเรียน</div><span class="big" id="sch-total"></span> <span class="small muted">คน · <span id="sch-rooms"></span> ห้อง</span></div>
+            </div>
+            <div id="rooms"></div>
+            <div style="padding:12px 16px;border-top:1px solid var(--line)">
+              <div class="label small" style="font-weight:500;margin-bottom:6px">วิธีทดสอบ <span class="badge b-warn">รอผู้ใช้ยืนยัน</span></div>
+              <div class="choice">
+                <label><input type="radio" name="mode" value="all" checked><span><span class="t">ทุกห้องพร้อมกัน (รวมทุกห้อง)</span><span class="d">ต้องใช้ของตามจำนวนเด็กรวมของห้องที่เลือก</span></span></label>
+                <label><input type="radio" name="mode" value="one"><span><span class="t">ทดสอบทีละห้อง (ใช้ห้องที่เด็กมากที่สุด)</span><span class="d">ใช้ของชุดเดียววนไปทีละห้อง — พาไปเท่าห้องใหญ่สุด</span></span></label>
+              </div>
+            </div>
+            <div class="base-box"><span class="small">คำนวณจากเด็ก</span><span class="big" id="base">0</span><span class="small">คน</span><span class="xs muted" id="base-why"></span></div>
+          </div>
+
+          <!-- คำนวณ -->
+          <div class="stack">
+            <div class="alert alert-danger" id="short" hidden><span data-icon="alert"></span><div class="grow" id="short-text"></div><a class="btn btn-sm" href="move.html">ย้ายของมาเพิ่ม</a></div>
+            <div class="card">
+              <div class="card-head"><h2>ต้องพาจากสำนักงาน</h2></div>
+              <div class="table-wrap">
+                <table class="t stack-sm" id="calc">
+                  <thead><tr><th>รายการ</th><th class="num">ต้องใช้</th><th class="num">โรงเรียนมีแล้ว</th><th class="num">ต้องพาไป</th><th class="num">สำนักงานมีอยู่</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="card-foot xs muted">อัตรา: หุ่น 1 ตัว/เด็ก 1 คน · สนาม 1 แผ่น/หุ่น 1 ตัว · แบตเตอรี่ 1 ก้อน/หุ่น 1 ตัว (แอดมินแก้ได้ในหน้า "จัดการอุปกรณ์") · ช่อง "ต้องพาไป" แก้เองได้</div>
+            </div>
+          </div>
+        </div>
+        <div class="action-bar sticky-mobile" style="margin-top:16px"><button class="btn btn-lg" type="button" data-go="1">ย้อนกลับ</button><button class="btn btn-primary btn-lg" type="button" data-go="3">ถัดไป: นัดวัน</button></div>
+      </section>
+
+      <!-- ===== ขั้น 3 ===== -->
+      <section id="s3" hidden>
+        <div class="grid grid-main-side">
+          <div class="card card-body stack">
+            <div class="form-row">
+              <div class="field"><label for="d1">วันไปทดสอบ <span class="req">*</span></label><input class="input" id="d1" type="date" value="2026-12-15"></div>
+              <div class="field"><label for="t1">เวลา</label><input class="input" id="t1" type="time" value="09:00"></div>
+              <div class="field"><label for="d2">วันที่ของควรกลับ <span class="req">*</span></label><input class="input" id="d2" type="date" value="2026-12-15"><span class="hint">ใช้เตือนถ้าของยังไม่กลับ</span></div>
+            </div>
+            <div class="field"><label for="who">ผู้รับผิดชอบ <span class="req">*</span></label><select class="input" id="who"><option>ต้นกล้า (ฉัน)</option><option>น้ำฝน</option><option>ภูมิ</option></select></div>
+            <div class="field"><label for="note">หมายเหตุ</label><textarea class="input" id="note" placeholder="เช่น ติดต่อครูสมใจ ห้องคอมชั้น 2"></textarea></div>
+          </div>
+          <aside class="card">
+            <div class="card-head"><h2>สรุปนัด</h2></div>
+            <div class="card-body">
+              <p><strong id="sum-school"></strong></p>
+              <p class="small muted" style="margin-bottom:8px" id="sum-meta"></p>
+              <ul class="list" id="sum-items" style="margin:0 -16px"></ul>
+              <p class="xs muted" style="margin-top:10px">สถานะหลังบันทึก: <span class="badge b-info">นัดแล้ว</span> — ยังไม่ตัดของจากสต็อก จนกว่าวันออกเดินทางจะติ๊กของ "พาไปจริง" แล้วกด "ออกไปทดสอบแล้ว"</p>
+            </div>
+          </aside>
+        </div>
+        <div class="action-bar sticky-mobile" style="margin-top:16px"><button class="btn btn-lg" type="button" data-go="2">ย้อนกลับ</button><button class="btn btn-primary btn-lg" type="button" id="save">บันทึกนัด</button></div>
+      </section>
+
+      <!-- ===== สำเร็จ ===== -->
+      <section id="s4" hidden>
+        <div class="card"><div class="empty">
+          <span data-icon="check" style="color:var(--ok-fg)"></span>
+          <h3>บันทึกนัดแล้ว</h3>
+          <p id="done-text"></p>
+          <p class="small" style="margin-top:6px">วันออกเดินทาง: เปิดหน้า "ไปทดสอบ" → กด <strong>เช็กของ / ออกเดินทาง</strong> เพื่อติ๊กของที่พาไปจริง</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="testing.html">ไปที่รายการนัด</a><a class="btn" href="testing-new.html">นัดโรงเรียนอื่น</a></div>
+        </div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<script src="app.js"></script>
+<script>
+  // ข้อมูลสมมติ — ห้องและจำนวนเด็กมาจาก edu
+  const SCHOOLS = [
+    { name: 'โรงเรียนบ้านแม่ริม', office: 'เชียงใหม่', rooms: [['ป.4/1', 20], ['ป.4/2', 18], ['ป.5/1', 20]], has: { r1: 28, fld: 30, bat: 20 } },
+    { name: 'โรงเรียนบ้านหนองบัว', office: 'เชียงใหม่', rooms: [['ป.5/1', 16], ['ป.5/2', 16]], has: { r1: 20, fld: 10, bat: 26 } },
+    { name: 'โรงเรียนวัดศรีสุข', office: 'ขอนแก่น', rooms: [['ป.4/1', 17], ['ป.6/1', 16]], has: { r1: 8, fld: 8, bat: 8 } },
+    { name: 'โรงเรียนบ้านป่าตึง', office: 'เชียงใหม่', rooms: [['ป.4/1', 12], ['ป.4/2', null]], has: { r1: 0, fld: 0, bat: 0 } },
+  ];
+  const READY = { เชียงใหม่: { r1: 44, fld: 17, bat: 59 }, ขอนแก่น: { r1: 18, fld: 5, bat: 20 } };
+  const ITEMS = [
+    { id: 'r1', name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', rate: 1, per: 'kid', perLabel: 'ต่อเด็ก 1 คน' },
+    { id: 'fld', name: 'สนามฝึก', unit: 'แผ่น', rate: 1, per: 'r1', perLabel: 'ต่อหุ่น 1 ตัว' },
+    { id: 'bat', name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', rate: 1, per: 'r1', perLabel: 'ต่อหุ่น 1 ตัว' },
+  ];
+  let sch = SCHOOLS[0], picked = [], override = {}, manual = {};
+  const kidsOf = (i) => manual[i] ?? sch.rooms[i][1] ?? 0;
+  const total = s => s.rooms.reduce((a, r) => a + (r[1] || 0), 0);
+
+  document.getElementById('school-list').innerHTML = SCHOOLS.map((s, i) => {
+    const missing = s.rooms.some(r => r[1] == null);
+    return `<label class="school-opt"><input type="radio" name="school" value="${i}"${i === 0 ? ' checked' : ''}><span><strong>${s.name}</strong><span class="cell-sub">สำนักงาน${s.office} · ${s.rooms.length} ห้อง (${s.rooms.map(r => r[0]).join(', ')}) · ปี 2569 เทอม 2</span></span><span class="kids"><strong>${total(s)}</strong><span class="xs ${missing ? 'n-warn' : 'muted'}">${missing ? 'บางห้องไม่มีจำนวน' : 'คน'}</span></span></label>`;
+  }).join('');
+  document.getElementById('school-list').addEventListener('change', e => { sch = SCHOOLS[+e.target.value]; picked = sch.rooms.map(() => true); override = {}; manual = {}; });
+  picked = sch.rooms.map(() => true);
+
+  function renderRooms() {
+    const editable = document.body.dataset.state === 'error' || sch.rooms.some(r => r[1] == null);
+    const max = Math.max(...sch.rooms.map((r, i) => kidsOf(i)));
+    document.getElementById('sch-name').textContent = sch.name;
+    document.getElementById('sch-off').textContent = 'ของออกจากสำนักงาน' + sch.office;
+    document.getElementById('sch-total').textContent = sch.rooms.reduce((a, r, i) => a + kidsOf(i), 0);
+    document.getElementById('sch-rooms').textContent = sch.rooms.length;
+    document.getElementById('rooms').innerHTML = sch.rooms.map(([n, k], i) => `
+      <label class="room ${kidsOf(i) === max && max ? 'is-max' : ''}"><input type="checkbox" data-room="${i}"${picked[i] ? ' checked' : ''}>
+        <span>ห้อง <strong>${n}</strong></span>
+        ${editable && (k == null || document.body.dataset.state === 'error') ? `<span class="n"><input class="input input-num" data-kids="${i}" inputmode="numeric" value="${manual[i] ?? k ?? ''}" placeholder="กรอก" aria-label="จำนวนเด็กห้อง ${n}"> คน</span>` : `<span class="n">${k} คน</span>`}
+      </label>`).join('');
+  }
+  function calc() {
+    const mode = document.querySelector('[name=mode]:checked').value;
+    const chosen = sch.rooms.map((r, i) => i).filter(i => picked[i]);
+    const kidsList = chosen.map(kidsOf);
+    const base = mode === 'all' ? kidsList.reduce((a, b) => a + b, 0) : Math.max(0, ...kidsList);
+    document.getElementById('base').textContent = base;
+    document.getElementById('base-why').textContent = mode === 'all' ? `รวม ${chosen.length} ห้องที่เลือก` : 'ห้องที่เด็กมากที่สุดในห้องที่เลือก';
+    const need = {}, shortList = [], ready = READY[sch.office];
+    document.querySelector('#calc tbody').innerHTML = ITEMS.map(r => {
+      const b = r.per === 'kid' ? base : need[r.per];
+      need[r.id] = Math.ceil(b * r.rate);
+      const has = sch.has[r.id], auto = Math.max(0, need[r.id] - has), bring = override[r.id] ?? auto, short = bring > ready[r.id];
+      r.bring = bring;
+      if (short) shortList.push(`${r.name} ขาด ${bring - ready[r.id]} ${r.unit}`);
+      return `<tr class="${short ? 'row-danger' : ''}" data-id="${r.id}">
+        <th>${r.name}<span class="formula">${r.rate} ${r.unit} ${r.perLabel}</span></th>
+        <td class="num" data-label="ต้องใช้"><strong>${need[r.id]}</strong></td>
+        <td class="num" data-label="โรงเรียนมีแล้ว">−${has}</td>
+        <td class="num" data-label="ต้องพาไป"><input class="input input-num bring" inputmode="numeric" value="${bring}" aria-label="ต้องพาไป ${r.name}">${override[r.id] != null && override[r.id] !== auto ? `<span class="formula">คำนวณได้ ${auto} (แก้เอง)</span>` : ''}</td>
+        <td class="num" data-label="สำนักงานมีอยู่"><span class="${short ? 'n-danger' : ''}">${ready[r.id]}</span>${short ? '<span class="formula n-danger">ไม่พอ</span>' : '<span class="formula n-ok">พอ</span>'}</td>
+      </tr>`; }).join('');
+    document.getElementById('short').hidden = !shortList.length;
+    document.getElementById('short-text').innerHTML = `<strong>ของในสำนักงาน${sch.office}ไม่พอ:</strong> ${shortList.join(', ')} — ย้ายของมาจากสำนักงานอื่นก่อน หรือลดจำนวนที่พาไป`;
+    document.getElementById('sum-school').textContent = sch.name;
+    document.getElementById('sum-meta').textContent = `${chosen.length} ห้อง · คำนวณจากเด็ก ${base} คน · ออกจากสำนักงาน${sch.office}`;
+    document.getElementById('sum-items').innerHTML = ITEMS.map(r => `<li><span class="grow">${r.name}</span><strong class="tnum">${r.bring} ${r.unit}</strong></li>`).join('');
+  }
+  document.getElementById('rooms').addEventListener('change', e => { if (e.target.dataset.room != null) { picked[+e.target.dataset.room] = e.target.checked; override = {}; calc(); } });
+  document.getElementById('rooms').addEventListener('input', e => { if (e.target.dataset.kids != null) { manual[+e.target.dataset.kids] = parseInt(e.target.value, 10) || 0; override = {}; calc(); document.getElementById('sch-total').textContent = sch.rooms.reduce((a, r, i) => a + kidsOf(i), 0); } });
+  document.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', () => { override = {}; calc(); }));
+  document.getElementById('calc').addEventListener('change', e => { const tr = e.target.closest('tr'); override[tr.dataset.id] = parseInt(e.target.value, 10) || 0; calc(); });
+  new MutationObserver(() => { renderRooms(); calc(); }).observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+
+  function go(n) {
+    if (n === 2) { renderRooms(); calc(); }
+    [1, 2, 3, 4].forEach(i => document.getElementById('s' + i).hidden = i !== n);
+    document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i + 1 < n ? 'done' : i + 1 === n ? 'now' : ''; });
+    scrollTo({ top: 0 });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+  document.getElementById('save').addEventListener('click', () => { document.getElementById('done-text').textContent = `${sch.name} · 15 ธ.ค. 2569 09:00 · ผู้รับผิดชอบ ต้นกล้า`; go(4); toast('บันทึกนัดไปทดสอบแล้ว'); });
+</script>
+</body>
+</html>

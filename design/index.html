@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบหน้าจอ — คลังอุปกรณ์กลาง (Stock Hub)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hub { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+  .hub-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 3px solid var(--brand-orange); margin-bottom: 20px; }
+  .hub-head img { height: 48px; width: auto; }
+  .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .screen { display: flex; gap: 12px; padding: 14px 16px; text-decoration: none; color: var(--ink); }
+  .screen:hover { border-color: var(--brand-blue); color: var(--ink); }
+  .screen .no { font-weight: 700; color: var(--brand-orange); font-size: var(--fs-lg); min-width: 24px; font-variant-numeric: tabular-nums; }
+  .screen h2 { font-size: var(--fs-md); color: var(--brand-blue); }
+  .screen p { font-size: var(--fs-sm); color: var(--ink-2); margin-top: 2px; }
+  .sec-title { font-size: var(--fs-md); margin: 24px 0 10px; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sw { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); }
+  .sw i { width: 28px; height: 28px; border-radius: var(--radius); border: 1px solid rgba(0,0,0,.08); display: block; }
+</style>
+</head>
+<body>
+<div class="hub">
+  <div class="hub-head">
+    <img src="assets/school-robotics-logo.webp" alt="School Robotics">
+    <div>
+      <h1 style="font-size:var(--fs-xl)">แบบหน้าจอ — คลังอุปกรณ์กลาง (Stock Hub)</h1>
+      <p class="muted">แบบตัวอย่างเพื่อดูหน้าตาและลองกด · ข้อมูลทั้งหมดเป็นข้อมูลสมมติ · ยังไม่เชื่อมฐานข้อมูล</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info" style="margin-bottom:16px"><span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+    <div>วิธีดู: ทุกหน้ามีแถบสีม่วงด้านบน <strong>"ดูแบบ"</strong> — กดสลับสถานะ (ปกติ / ยังไม่มีข้อมูล / กำลังโหลด / ผิดพลาด) (ในหน้าตรวจนับมี "ไม่มีเน็ต" ด้วย) และสลับ "ดูในฐานะ" แอดมิน / เจ้าหน้าที่ / ดูอย่างเดียว เพื่อดูว่าเมนูและปุ่มเปลี่ยนไปอย่างไร (แถบนี้ไม่มีในเว็บจริง) · ลองย่อหน้าต่างให้แคบเพื่อดูแบบมือถือ</div>
+  </div>
+
+  <h2 class="sec-title">หน้าหลัก</h2>
+  <div class="screens">
+    <a class="card screen" href="login.html"><span class="no">1</span><div><h2>เข้าสู่ระบบ</h2><p>ช่อง "ไอดี" + "รหัสผ่าน" ไม่มีปุ่มสมัคร (แอดมินสร้างบัญชีให้) · มีข้อความผิดพลาด / บัญชีถูกปิด</p></div></a>
+    <a class="card screen" href="overview.html"><span class="no">2</span><div><h2>ภาพรวม</h2><p>ตัวเลขสรุป + ตารางของแต่ละรายการต่อสำนักงาน (ทั้งหมด / เสีย / ไปทดสอบอยู่) เลือกดูทีละสำนักงานได้ · นัดที่ยังไม่กลับ · ของที่โรงเรียนถือ · กิจกรรมล่าสุด</p></div></a>
+    <a class="card screen" href="move.html"><span class="no">3</span><div><h2>ย้ายของ (3 แท็บ)</h2><p>ย้ายระหว่างสำนักงาน (หลายรายการพร้อมจำนวน) · ให้ของโรงเรียน · เปลี่ยนหุ่นเสีย (เลือกเอาตัวเสียกลับมาซ่อมหรือไม่)</p></div></a>
+    <a class="card screen" href="testing.html"><span class="no">4</span><div><h2>ไปทดสอบ — รายการนัด + เช็กลิสต์ "พาไปจริง"</h2><p>แยกสถานะ นัดแล้ว / ออกไปแล้ว / กลับแล้ว · วันออกเดินทางกด "เช็กของ / ออกเดินทาง" ติ๊กของ + แก้จำนวนจริง → "ออกไปทดสอบแล้ว" (ตัดสต็อกทันที) · กลับมากด "หุ่นกลับครบ" หรือ "ไม่ครบ" (กรอกหาย/เสีย)</p></div></a>
+    <a class="card screen" href="testing-new.html"><span class="no">5</span><div><h2>นัดไปทดสอบ (3 ขั้น)</h2><p>เลือกโรงเรียน → เห็นจำนวนเด็กทั้งโรงเรียนและรายห้อง เลือกห้องที่ไป → เว็บคำนวณ "ต้องใช้ − โรงเรียนมีแล้ว = ต้องพาไป" เทียบของที่สำนักงานมี (เตือนถ้าไม่พอ) → นัดวัน</p></div></a>
+    <a class="card screen" href="count.html"><span class="no">6</span><div><h2>ตรวจนับ</h2><p>ออกแบบสำหรับมือถือในคลัง (ติดตั้งเป็นแอปได้): รายการละการ์ด ปุ่ม − / + ใหญ่ เห็นส่วนต่างจากระบบทันที แถบ "นับแล้ว 3/6" + ปุ่มบันทึกติดล่าง · มีสถานะ "ไม่มีเน็ต"</p></div></a>
+    <a class="card screen" href="history.html"><span class="no">7</span><div><h2>ประวัติ</h2><p>ทุกการบันทึก กรองตามวันที่ / สำนักงาน / ประเภท · ทุกแถวมี "ใครบันทึก"</p></div></a>
+    <a class="card screen" href="directory.html"><span class="no">8</span><div><h2>โรงเรียน / สำนักงาน</h2><p>รายชื่อโรงเรียน/สำนักงานจาก edu + เวลาที่ดึงล่าสุด + ปุ่ม "ดึงข้อมูลล่าสุด"</p></div></a>
+  </div>
+
+  <h2 class="sec-title">สำหรับแอดมิน</h2>
+  <div class="screens">
+    <a class="card screen" href="items.html"><span class="no">9</span><div><h2>จัดการอุปกรณ์</h2><p>เพิ่ม / ซ่อนรายการ · ชนิด (ยืมแล้วกลับ / ให้แล้วไม่กลับ) · อัตราคำนวณ (ต่อเด็ก หรือ ต่อรายการอื่น) พร้อมตัวอย่างผล</p></div></a>
+    <a class="card screen" href="users.html"><span class="no">10</span><div><h2>จัดการผู้ใช้</h2><p>สร้างบัญชี (ไอดี, รหัสผ่าน, ชื่อที่แสดง, สิทธิ์, สำนักงานที่ดูแลหลายแห่ง/ทุกแห่ง) · ปิดใช้งาน · รีเซ็ตรหัสผ่าน</p></div></a>
+  </div>
+
+  <h2 class="sec-title">รอยืนยัน (ตอนนี้ใช้ค่าตามนี้ไปก่อน)</h2>
+  <div class="card card-body">
+    <ol style="margin:0;padding-left:20px" class="small">
+      <li><strong>ตรวจนับ "ทั้งหมด"</strong> = ของที่อยู่ในสำนักงานตอนนี้ รวมของเสีย ไม่รวมของที่ไปทดสอบอยู่</li>
+      <li><strong>เจ้าหน้าที่</strong> ดูภาพรวมได้ทุกสำนักงาน แต่บันทึกได้เฉพาะสำนักงานที่ดูแล</li>
+      <li><strong>วันที่ของควรกลับ</strong> ยังมีช่องนี้ตอนนัด (ใช้เตือนเมื่อเกินกำหนด)</li>
+      <li><strong>ดาวน์โหลด Excel</strong> ในหน้าประวัติ ยังเก็บไว้</li>
+      <li><strong>วิธีทดสอบ</strong> ตอนนัด: ค่าเริ่มต้น "ทุกห้องพร้อมกัน (รวมทุกห้อง)" — อีกแบบคือ "ทดสอบทีละห้อง (ใช้ห้องที่เด็กมากที่สุด)"</li>
+      <li><strong>อัตรา</strong> แบตเตอรี่ 1 ก้อน/หุ่น และ คู่มือนักเรียน 1 เล่ม/เด็ก เป็นค่าสมมติ</li>
+    </ol>
+    <p class="xs muted" style="margin-top:8px">เว็บช่วงนี้ทำเฉพาะหุ่นยนต์ (Robotics) — โครงการอื่นพักไว้ ยังไม่แสดงในหน้าเว็บ</p>
+  </div>
+
+  <h2 class="sec-title">สีและป้ายที่ใช้</h2>
+  <div class="card card-body">
+    <div class="swatches">
+      <span class="sw"><i style="background:#E8542A"></i>ส้มแบรนด์ #E8542A</span>
+      <span class="sw"><i style="background:#C8431B"></i>ปุ่มหลัก #C8431B</span>
+      <span class="sw"><i style="background:#3F5AA8"></i>น้ำเงิน #3F5AA8</span>
+      <span class="sw"><i style="background:#1F2937"></i>ตัวหนังสือ #1F2937</span>
+      <span class="sw"><i style="background:#F4F5F7"></i>พื้น #F4F5F7</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <span class="badge b-info">นัดแล้ว</span><span class="badge b-warn">ออกไปแล้ว</span><span class="badge b-ok">กลับแล้ว</span><span class="badge b-danger">เสีย / เกินกำหนด</span>
+      <button class="btn btn-primary btn-sm" type="button">ปุ่มหลัก</button><button class="btn btn-sm" type="button">ปุ่มรอง</button><button class="btn btn-ok btn-sm" type="button">หุ่นกลับครบ</button><button class="btn btn-danger btn-sm" type="button">ไม่ครบ</button>
+    </div>
+    <p class="small muted" style="margin-top:12px">รายละเอียดสี ฟอนต์ ขนาด ระยะห่าง สำหรับนักพัฒนา อยู่ในไฟล์ <code>design/README.md</code></p>
+  </div>
+</div>
+</body>
+</html>

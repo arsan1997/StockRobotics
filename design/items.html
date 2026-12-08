@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการอุปกรณ์ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .rate-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .rate-line .input-num { width: 64px; }
+  .rate-line select.input { width: auto; }
+  .preview { background: #F8F9FB; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; font-size: var(--fs-sm); }
+  .choice label.disabled-opt { opacity: .55; }
+</style>
+</head>
+<body data-page="items" data-admin-page data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar" data-states="normal,empty,loading,error"></div>
+
+      <div class="page-head">
+        <div><h1>จัดการอุปกรณ์</h1><p class="desc">เพิ่ม / ซ่อนรายการ ตั้งชนิด และอัตราที่ใช้คำนวณตอนนัดไปทดสอบ</p></div>
+        <div class="actions"><button class="btn btn-primary" type="button" id="add" data-icon="plus">เพิ่มรายการ</button></div>
+      </div>
+
+      <div class="filters">
+        <label class="check" style="padding-bottom:4px"><input type="checkbox" id="show-hidden"> แสดงรายการที่ซ่อนไว้ (1)</label>
+      </div>
+
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — ชื่อรายการ "หุ่นยนต์ รุ่น R1" มีอยู่แล้ว ใช้ชื่ออื่น</div></div>
+      <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div></div></div>
+      <div class="card" data-show-state="empty"><div class="empty"><span data-icon="box"></span><h3>ยังไม่มีรายการอุปกรณ์</h3><p>เพิ่มรายการแรก เช่น "หุ่นยนต์ รุ่น R1" หรือ "สนามฝึก"</p><button class="btn btn-primary" type="button" data-open="dlg-item" data-icon="plus">เพิ่มรายการ</button></div></div>
+
+      <div class="card" data-show-state="normal error">
+        <div class="table-wrap">
+          <table class="t stack-sm">
+            <thead><tr><th>รายการ</th><th>ชนิด</th><th>อัตราคำนวณ</th><th class="num">ของทั้งหมด</th><th>สถานะ</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="xs muted" style="margin-top:8px">รายการที่ซ่อนจะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ แต่ประวัติเดิมยังอยู่ครบ (ไม่มีการลบถาวร)</p>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<dialog class="dlg wide" id="dlg-item" aria-labelledby="item-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="item-title">เพิ่มรายการอุปกรณ์</h1></div>
+  <form method="dialog" id="item-form" novalidate>
+    <div class="dlg-body stack">
+      <div class="form-row">
+        <div class="field" id="f-name"><label for="i-name">ชื่อรายการ <span class="req">*</span></label><input class="input" id="i-name" placeholder="เช่น หุ่นยนต์ รุ่น R2" autofocus><span class="err">กรุณากรอกชื่อรายการ</span></div>
+        <div class="field"><label for="i-unit">หน่วยนับ <span class="req">*</span></label><input class="input" id="i-unit" placeholder="ตัว / แผ่น / เล่ม" list="units"><datalist id="units"><option value="ตัว"><option value="แผ่น"><option value="ก้อน"><option value="ชุด"><option value="อัน"><option value="เล่ม"></datalist></div>
+      </div>
+
+      <div class="field"><span class="label">ชนิด <span class="req">*</span></span>
+        <div class="choice choice-2">
+          <label><input type="radio" name="kind" value="loan" checked><span><span class="t">ยืมแล้วกลับ</span><span class="d">เช่น หุ่น, สนาม, แบตเตอรี่ — พาไปทดสอบแล้วต้องกลับมา</span></span></label>
+          <label><input type="radio" name="kind" value="give"><span><span class="t">ให้แล้วไม่กลับ</span><span class="d">เช่น คู่มือนักเรียน — ให้โรงเรียนแล้วตัดออกจากสต็อก</span></span></label>
+        </div></div>
+
+      <div class="field"><span class="label">อัตราคำนวณตอนนัดไปทดสอบ</span>
+        <div class="choice">
+          <label><input type="radio" name="rate" value="kid" checked><span style="flex:1"><span class="t">ต่อจำนวนเด็ก</span>
+            <span class="rate-line"><input class="input input-num" value="1" inputmode="numeric" aria-label="จำนวนชิ้น"> <span id="u1">ชิ้น</span> ต่อเด็ก <input class="input input-num" value="1" inputmode="numeric" aria-label="จำนวนเด็ก"> คน</span></span></label>
+          <label><input type="radio" name="rate" value="item"><span style="flex:1"><span class="t">ต่อรายการอื่น</span><span class="d">เช่น สนาม 1 แผ่น ต่อหุ่น 4 ตัว</span>
+            <span class="rate-line"><input class="input input-num" value="1" inputmode="numeric" aria-label="จำนวนชิ้น"> <span>ชิ้น</span> ต่อ <select class="input" aria-label="รายการที่อ้างอิง"><option>หุ่นยนต์ รุ่น R1</option><option>สนามฝึก</option></select> <input class="input input-num" value="4" inputmode="numeric" aria-label="จำนวนของรายการอ้างอิง"> ชิ้น</span></span></label>
+          <label><input type="radio" name="rate" value="none"><span><span class="t">ไม่คำนวณ</span><span class="d">ไม่แสดงในตารางคำนวณ (เลือกพาไปเองได้)</span></span></label>
+        </div></div>
+      <div class="preview" id="preview">ตัวอย่าง: เด็ก 30 คน → ต้องใช้ <strong>30</strong> ชิ้น</div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok" id="item-save">บันทึกรายการ</button></div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-hide" aria-labelledby="hide-title" closedby="any">
+  <div class="dlg-head"><h1 id="hide-title">ซ่อนรายการนี้?</h1></div>
+  <form method="dialog">
+    <div class="dlg-body"><p><strong id="hide-name"></strong> จะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ</p><p class="small muted" style="margin-top:6px">ของที่ยังมีอยู่ในสำนักงานและประวัติจะไม่หาย กลับมาแสดงใหม่ได้ทุกเมื่อ</p></div>
+    <div class="dlg-foot"><button class="btn" value="cancel" autofocus>ไม่ซ่อน</button><button class="btn btn-danger" value="ok">ซ่อนรายการ</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+  const ITEMS = [
+    { name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', kind: 'loan', rate: '1 ตัว ต่อเด็ก 1 คน', total: 187 },
+    { name: 'สนามฝึก', unit: 'แผ่น', kind: 'loan', rate: '1 แผ่น ต่อหุ่น R1 1 ตัว', total: 114 },
+    { name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', kind: 'loan', rate: '1 ก้อน ต่อหุ่น R1 1 ตัว', total: 225, confirm: true },
+    { name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', kind: 'loan', rate: null, total: 37 },
+    { name: 'หุ่นยนต์ รุ่นเก่า (V0)', unit: 'ตัว', kind: 'loan', rate: null, total: 12, hidden: true },
+    { name: 'คู่มือนักเรียน', unit: 'เล่ม', kind: 'give', rate: '1 เล่ม ต่อเด็ก 1 คน', total: 658, confirm: true },
+  ];
+  let current;
+  function render() {
+    const sh = document.getElementById('show-hidden').checked;
+    document.getElementById('rows').innerHTML = ITEMS.map((it, i) => ({ it, i })).filter(({ it }) => sh || !it.hidden).map(({ it, i }) => `
+      <tr class="${it.hidden ? 'is-hidden-item' : ''}">
+        <th>${it.name} <span class="muted xs">(${it.unit})</span></th>
+        <td data-label="ชนิด">${it.kind === 'loan' ? 'ยืมแล้วกลับ' : '<span class="badge b-outline">ให้แล้วไม่กลับ</span>'}</td>
+        <td data-label="อัตราคำนวณ">${it.rate ? it.rate : '<span class="muted">ไม่คำนวณ</span>'}${it.confirm ? '<span class="cell-sub n-warn">ค่าสมมติ — รอยืนยัน</span>' : ''}</td>
+        <td class="num" data-label="ของทั้งหมด">${it.total}</td>
+        <td data-label="สถานะ">${it.hidden ? '<span class="badge b-muted">ซ่อนอยู่</span>' : '<span class="badge b-ok">ใช้งาน</span>'}</td>
+        <td class="r no-label" style="white-space:nowrap"><button class="btn btn-sm btn-ghost" type="button" data-edit="${i}">${icon('edit')}แก้ไข</button>${it.hidden ? `<button class="btn btn-sm btn-ghost" type="button" data-show="${i}">${icon('eye')}แสดง</button>` : `<button class="btn btn-sm btn-ghost" type="button" data-hide="${i}">${icon('eyeoff')}ซ่อน</button>`}</td>
+      </tr>`).join('');
+  }
+  document.getElementById('show-hidden').addEventListener('change', render);
+  const di = document.getElementById('dlg-item'), dh = document.getElementById('dlg-hide');
+  document.getElementById('add').addEventListener('click', () => { document.getElementById('item-title').textContent = 'เพิ่มรายการอุปกรณ์'; document.getElementById('i-name').value = ''; di.showModal(); });
+  document.getElementById('rows').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.edit) { const it = ITEMS[b.dataset.edit]; document.getElementById('item-title').textContent = 'แก้ไข: ' + it.name; document.getElementById('i-name').value = it.name; document.getElementById('i-unit').value = it.unit; di.showModal(); }
+    if (b.dataset.hide) { current = ITEMS[b.dataset.hide]; document.getElementById('hide-name').textContent = current.name; dh.showModal(); }
+    if (b.dataset.show) { ITEMS[b.dataset.show].hidden = false; render(); toast('แสดงรายการแล้ว'); }
+  });
+  document.getElementById('item-save').addEventListener('click', e => {
+    const ok = document.getElementById('i-name').value.trim() !== '';
+    document.getElementById('f-name').classList.toggle('has-error', !ok);
+    if (!ok) { e.preventDefault(); document.getElementById('i-name').focus(); }
+  });
+  di.addEventListener('close', () => { if (di.returnValue === 'ok') toast('บันทึกรายการแล้ว'); di.returnValue = ''; document.getElementById('f-name').classList.remove('has-error'); });
+  dh.addEventListener('close', () => { if (dh.returnValue === 'ok') { current.hidden = true; render(); toast('ซ่อนรายการแล้ว'); } dh.returnValue = ''; });
+  // ตัวอย่างการคำนวณ
+  document.getElementById('item-form').addEventListener('input', () => {
+    const r = document.querySelector('[name=rate]:checked').value, u = document.getElementById('i-unit').value || 'ชิ้น';
+    document.getElementById('u1').textContent = u;
+    const lines = [...document.querySelectorAll('.rate-line')];
+    if (r === 'kid') { const [a, b] = lines[0].querySelectorAll('input'); document.getElementById('preview').innerHTML = `ตัวอย่าง: เด็ก 30 คน → ต้องใช้ <strong>${Math.ceil(30 * (+a.value || 0) / (+b.value || 1))}</strong> ${u}`; }
+    if (r === 'item') { const ins = lines[1].querySelectorAll('input'), sel = lines[1].querySelector('select').value; document.getElementById('preview').innerHTML = `ตัวอย่าง: ${sel} 30 ชิ้น → ต้องใช้ <strong>${Math.ceil(30 * (+ins[0].value || 0) / (+ins[1].value || 1))}</strong> ${u} (ปัดขึ้น)`; }
+    if (r === 'none') document.getElementById('preview').textContent = 'รายการนี้จะไม่ถูกคำนวณอัตโนมัติ';
+  });
+  render();
+</script>
+</body>
+</html>

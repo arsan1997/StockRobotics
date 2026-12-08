@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โรงเรียน / สำนักงาน — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .sync { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sync .src { display: flex; align-items: center; gap: 10px; }
+  .sync .src .feed-icon { width: 36px; height: 36px; }
+  .sync .src .feed-icon svg { width: 20px; height: 20px; }
+</style>
+</head>
+<body data-page="directory" data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar"></div>
+
+      <div class="page-head">
+        <div><h1>โรงเรียน / สำนักงาน</h1><p class="desc">รายชื่อดึงมาจากระบบ edu อัตโนมัติวันละครั้ง — แก้ไขในหน้านี้ไม่ได้ ต้องแก้ที่ระบบ edu</p></div>
+      </div>
+
+      <!-- แถบดึงข้อมูล -->
+      <div class="card card-body" style="margin-bottom:16px">
+        <div class="sync">
+          <div class="src"><span class="feed-icon b-info" data-icon="refresh"></span>
+            <div><strong>ข้อมูลจากระบบ edu</strong>
+              <div class="small muted" id="sync-text">ดึงล่าสุด: <strong>วันนี้ 06:00 น.</strong> (อัตโนมัติ) · 4 สำนักงาน · 126 โรงเรียน</div></div></div>
+          <button class="btn btn-blue need-edit" type="button" id="sync" style="margin-left:auto" data-icon="refresh">ดึงข้อมูลล่าสุด</button>
+        </div>
+        <div class="alert alert-ok" id="sync-ok" hidden style="margin-top:12px"><span data-icon="check"></span><div>ดึงข้อมูลเรียบร้อย — โรงเรียนใหม่ 2 แห่ง, อัปเดตจำนวนเด็ก 14 แห่ง</div></div>
+        <div class="alert alert-danger" data-show-state="error" style="margin-top:12px"><span data-icon="alert"></span><div class="grow"><strong>ดึงข้อมูลจาก edu ไม่สำเร็จ</strong> (ระบบ edu ไม่ตอบ) — รายชื่อด้านล่างยังเป็นข้อมูลเดิมจากวันนี้ 06:00 น. ลองใหม่อีกครั้งภายหลัง</div></div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="ประเภทข้อมูล">
+        <button role="tab" id="t-sch" aria-controls="p-sch" aria-selected="true">โรงเรียน <span class="count">126</span></button>
+        <button role="tab" id="t-off" aria-controls="p-off">สำนักงาน <span class="count">4</span></button>
+      </div>
+
+      <section id="p-sch" role="tabpanel" aria-labelledby="t-sch">
+        <div class="filters">
+          <div class="field grow"><label for="q">ค้นหาโรงเรียน</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="q" type="search" placeholder="ชื่อโรงเรียน"></div></div>
+          <div class="field"><label for="fo">สำนักงาน</label><select class="input" id="fo"><option>ทุกสำนักงาน</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
+        </div>
+        <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div></div>
+        <div class="card" data-show-state="empty"><div class="empty"><span data-icon="school"></span><h3>ยังไม่มีรายชื่อโรงเรียน</h3><p>กด "ดึงข้อมูลล่าสุด" เพื่อดึงรายชื่อจากระบบ edu ครั้งแรก</p></div></div>
+        <div class="card" data-show-state="normal error">
+          <div class="table-wrap">
+            <table class="t stack-sm">
+              <thead><tr><th>โรงเรียน</th><th>สำนักงาน</th><th>ปี / เทอม</th><th class="num">ห้อง</th><th class="num">เด็ก</th><th>ของที่โรงเรียนมี</th></tr></thead>
+              <tbody>
+                <tr><th>โรงเรียนบ้านหนองบัว</th><td data-label="สำนักงาน">เชียงใหม่</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">2</td><td class="num" data-label="เด็ก">32</td><td data-label="ของที่โรงเรียนมี" class="small">หุ่น R1 20 · สนาม 10</td></tr>
+                <tr><th>โรงเรียนวัดศรีสุข</th><td data-label="สำนักงาน">ขอนแก่น</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">2</td><td class="num" data-label="เด็ก">33</td><td data-label="ของที่โรงเรียนมี" class="small">หุ่น R1 8 · สนาม 8</td></tr>
+                <tr><th>โรงเรียนอนุบาลเมืองใหม่</th><td data-label="สำนักงาน">กรุงเทพ</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">1</td><td class="num" data-label="เด็ก">30</td><td data-label="ของที่โรงเรียนมี" class="small muted">ยังไม่มี</td></tr>
+                <tr><th>โรงเรียนเทศบาล 3</th><td data-label="สำนักงาน">หาดใหญ่</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">3</td><td class="num" data-label="เด็ก">40</td><td data-label="ของที่โรงเรียนมี" class="small">หุ่น R1 30 · สนาม 30</td></tr>
+                <tr><th>โรงเรียนบ้านแม่ริม</th><td data-label="สำนักงาน">เชียงใหม่</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">3</td><td class="num n-warn" data-label="เด็ก">ไม่มีข้อมูล</td><td data-label="ของที่โรงเรียนมี" class="small muted">ยังไม่มี</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-foot small muted">แสดง 5 จาก 126 โรงเรียน · จำนวนเด็กนับเฉพาะนักเรียนที่ยังเรียนอยู่ (จากระบบ edu)</div>
+        </div>
+      </section>
+
+      <section id="p-off" role="tabpanel" aria-labelledby="t-off" hidden>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="t stack-sm">
+              <thead><tr><th>สำนักงาน</th><th class="num">โรงเรียน</th><th class="num">เด็กรวม</th><th class="num">ของในสำนักงาน</th><th>เจ้าหน้าที่ที่ดูแล</th></tr></thead>
+              <tbody>
+                <tr><th>สำนักงานเชียงใหม่</th><td class="num" data-label="โรงเรียน">42</td><td class="num" data-label="เด็กรวม">1,284</td><td class="num" data-label="ของในสำนักงาน">515</td><td data-label="เจ้าหน้าที่ที่ดูแล">น้ำฝน</td></tr>
+                <tr><th>สำนักงานขอนแก่น</th><td class="num" data-label="โรงเรียน">31</td><td class="num" data-label="เด็กรวม">956</td><td class="num" data-label="ของในสำนักงาน">273</td><td data-label="เจ้าหน้าที่ที่ดูแล">น้ำฝน, ภูมิ</td></tr>
+                <tr><th>สำนักงานกรุงเทพ</th><td class="num" data-label="โรงเรียน">35</td><td class="num" data-label="เด็กรวม">1,102</td><td class="num" data-label="ของในสำนักงาน">608</td><td data-label="เจ้าหน้าที่ที่ดูแล">แพรวา</td></tr>
+                <tr><th>สำนักงานหาดใหญ่</th><td class="num" data-label="โรงเรียน">18</td><td class="num" data-label="เด็กรวม">540</td><td class="num" data-label="ของในสำนักงาน">235</td><td data-label="เจ้าหน้าที่ที่ดูแล">อาร์ม</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+<script src="app.js"></script>
+<script>
+  document.getElementById('sync').addEventListener('click', e => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span> กำลังดึงข้อมูล… (ประมาณ 30 วินาที)';
+    setTimeout(() => {
+      b.disabled = false; b.innerHTML = icon('refresh') + 'ดึงข้อมูลล่าสุด';
+      document.getElementById('sync-text').innerHTML = 'ดึงล่าสุด: <strong>วันนี้ 14:22 น.</strong> (กดเองโดย ต้นกล้า) · 4 สำนักงาน · 128 โรงเรียน';
+      document.getElementById('sync-ok').hidden = false; toast('ดึงข้อมูลจาก edu เรียบร้อย');
+    }, 1600);
+  });
+</script>
+</body>
+</html>

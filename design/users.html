@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการผู้ใช้ — คลังอุปกรณ์กลาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .office-checks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .office-checks .all { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 4px; font-weight: 600; }
+  .office-checks.is-disabled { opacity: .5; pointer-events: none; }
+  .pw-box { display: flex; align-items: center; gap: 8px; background: #F8F9FB; border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 10px 12px; font-family: ui-monospace, Consolas, monospace; font-size: 18px; letter-spacing: .05em; }
+  .pw-box .btn { margin-left: auto; font-family: var(--font); letter-spacing: 0; font-size: var(--fs-sm); }
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+  @media (max-width: 860px) { .office-checks { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-page="users" data-admin-page data-state="normal" data-role="admin">
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <div id="demo-bar" data-states="normal,loading,error"></div>
+
+      <div class="page-head">
+        <div><h1>จัดการผู้ใช้</h1><p class="desc">สร้างบัญชีให้ทีมงาน กำหนดสิทธิ์และสำนักงานที่ดูแล — ไม่มีการสมัครเอง</p></div>
+        <div class="actions"><button class="btn btn-primary" type="button" id="add" data-icon="plus">สร้างบัญชี</button></div>
+      </div>
+
+      <div class="filters">
+        <div class="field grow"><label for="q">ค้นหา</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="q" type="search" placeholder="ชื่อที่แสดง หรือ ไอดี"></div></div>
+        <div class="field"><label for="fr">สิทธิ์</label><select class="input" id="fr"><option>ทุกระดับ</option><option>แอดมิน</option><option>เจ้าหน้าที่</option><option>ดูอย่างเดียว</option></select></div>
+        <label class="check" style="padding-bottom:4px"><input type="checkbox" checked> แสดงบัญชีที่ปิดใช้งาน</label>
+      </div>
+
+      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>สร้างบัญชีไม่สำเร็จ</strong> — ไอดี "namfon.cm" มีคนใช้แล้ว ลองไอดีอื่น</div></div>
+      <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div></div></div>
+
+      <div class="card" data-show-state="normal error">
+        <div class="table-wrap">
+          <table class="t stack-sm">
+            <thead><tr><th>ชื่อที่แสดง / ไอดี</th><th>สิทธิ์</th><th>สำนักงานที่ดูแล</th><th>เข้าใช้ล่าสุด</th><th>สถานะ</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px">
+        <div class="card card-body small"><span class="badge b-orange">แอดมิน</span><p style="margin-top:6px">ทำได้ทุกอย่าง ทุกสำนักงาน รวมถึงจัดการอุปกรณ์และผู้ใช้</p></div>
+        <div class="card card-body small"><span class="badge b-info">เจ้าหน้าที่</span><p style="margin-top:6px">ย้ายของ / ไปทดสอบ / ตรวจนับ ได้เฉพาะสำนักงานที่ดูแล · ดูภาพรวมได้ทุกสำนักงาน</p></div>
+        <div class="card card-body small"><span class="badge b-muted">ดูอย่างเดียว</span><p style="margin-top:6px">ดูตัวเลขและประวัติได้ แต่บันทึกอะไรไม่ได้</p></div>
+      </div>
+    </main>
+  </div>
+</div>
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<!-- สร้าง / แก้ไขบัญชี -->
+<dialog class="dlg wide" id="dlg-user" aria-labelledby="u-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="u-title">สร้างบัญชี</h1></div>
+  <form method="dialog" novalidate>
+    <div class="dlg-body stack">
+      <div class="form-row">
+        <div class="field" id="f-uid"><label for="u-id">ไอดี (ใช้ล็อกอิน) <span class="req">*</span></label><input class="input" id="u-id" autocapitalize="none" spellcheck="false" placeholder="เช่น phum.kk" autofocus><span class="hint">ภาษาอังกฤษ ตัวเลข จุด ขีด · เปลี่ยนภายหลังไม่ได้</span><span class="err">กรุณากรอกไอดี</span></div>
+        <div class="field" id="f-name"><label for="u-name">ชื่อที่แสดง <span class="req">*</span></label><input class="input" id="u-name" placeholder="เช่น ภูมิ"><span class="hint">แสดงในประวัติว่าใครบันทึก</span><span class="err">กรุณากรอกชื่อที่แสดง</span></div>
+      </div>
+      <div class="field" id="pw-field"><label for="u-pw">รหัสผ่านเริ่มต้น <span class="req">*</span></label>
+        <div class="input-group"><input class="input" id="u-pw" type="text" autocomplete="new-password" spellcheck="false" placeholder="อย่างน้อย 8 ตัว"><button class="btn" type="button" id="gen" data-icon="refresh">สุ่มให้</button></div>
+        <span class="hint">ส่งให้เจ้าตัวทางช่องทางส่วนตัว · ระบบเก็บแบบเข้ารหัส แอดมินดูย้อนหลังไม่ได้</span></div>
+
+      <div class="field"><span class="label">ระดับสิทธิ์ <span class="req">*</span></span>
+        <div class="choice choice-3" id="roles">
+          <label><input type="radio" name="role" value="admin"><span><span class="t">แอดมิน</span><span class="d">ทุกอย่าง ทุกสำนักงาน</span></span></label>
+          <label><input type="radio" name="role" value="staff" checked><span><span class="t">เจ้าหน้าที่</span><span class="d">บันทึกได้เฉพาะสำนักงานที่เลือก</span></span></label>
+          <label><input type="radio" name="role" value="viewer"><span><span class="t">ดูอย่างเดียว</span><span class="d">บันทึกไม่ได้</span></span></label>
+        </div></div>
+
+      <div class="field"><span class="label">สำนักงานที่ดูแล <span class="req">*</span></span>
+        <div class="office-checks" id="offices">
+          <label class="check all"><input type="checkbox" id="all-off"> ทุกสำนักงาน (รวมสำนักงานที่เพิ่มในอนาคต)</label>
+          <label class="check"><input type="checkbox" class="off" checked> สำนักงานเชียงใหม่</label>
+          <label class="check"><input type="checkbox" class="off"> สำนักงานขอนแก่น</label>
+          <label class="check"><input type="checkbox" class="off"> สำนักงานกรุงเทพ</label>
+          <label class="check"><input type="checkbox" class="off"> สำนักงานหาดใหญ่</label>
+        </div>
+        <span class="hint" id="off-hint">เลือกได้หลายสำนักงาน</span></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok" id="u-save">สร้างบัญชี</button></div>
+  </form>
+</dialog>
+
+<!-- รีเซ็ตรหัสผ่าน -->
+<dialog class="dlg" id="dlg-reset" aria-labelledby="r-title" closedby="none">
+  <div class="dlg-head"><h1 id="r-title">รีเซ็ตรหัสผ่าน</h1></div>
+  <form method="dialog">
+    <div class="dlg-body stack" id="r-ask">
+      <p>ตั้งรหัสผ่านใหม่ให้ <strong class="r-name"></strong>? รหัสเดิมจะใช้ไม่ได้ทันที</p>
+    </div>
+    <div class="dlg-body stack" id="r-done" hidden>
+      <div class="alert alert-ok"><span data-icon="check"></span><div>ตั้งรหัสผ่านใหม่ให้ <strong class="r-name"></strong> แล้ว</div></div>
+      <div class="pw-box"><span id="r-pw"></span><button class="btn btn-sm" type="button" id="r-copy" data-icon="copy">คัดลอก</button></div>
+      <p class="small muted">รหัสนี้แสดงครั้งเดียว ปิดหน้าต่างแล้วจะดูไม่ได้อีก — ส่งให้เจ้าตัวทางช่องทางส่วนตัว</p>
+    </div>
+    <div class="dlg-foot" id="r-foot1"><button class="btn" value="cancel" autofocus>ยกเลิก</button><button class="btn btn-primary" type="button" id="r-go">ตั้งรหัสใหม่</button></div>
+    <div class="dlg-foot" id="r-foot2" hidden><button class="btn btn-primary" value="done">เสร็จแล้ว</button></div>
+  </form>
+</dialog>
+
+<!-- ปิด/เปิดใช้งาน -->
+<dialog class="dlg" id="dlg-toggle" aria-labelledby="t-title" closedby="any">
+  <div class="dlg-head"><h1 id="t-title">ปิดใช้งานบัญชี?</h1></div>
+  <form method="dialog">
+    <div class="dlg-body"><p id="t-text"></p></div>
+    <div class="dlg-foot"><button class="btn" value="cancel" autofocus>ยกเลิก</button><button class="btn btn-danger" value="ok" id="t-ok">ปิดใช้งาน</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+<script>
+  const USERS = [
+    { name: 'ต้นกล้า', id: 'tonkla', role: 'admin', off: 'ทุกสำนักงาน', last: 'ตอนนี้', on: true, me: true },
+    { name: 'น้ำฝน', id: 'namfon.cm', role: 'staff', off: 'เชียงใหม่, ขอนแก่น', last: 'วันนี้ 08:10', on: true },
+    { name: 'ภูมิ', id: 'phum.kk', role: 'staff', off: 'ขอนแก่น', last: 'วันนี้ 09:05', on: true },
+    { name: 'แพรวา', id: 'praew.bkk', role: 'staff', off: 'กรุงเทพ', last: 'เมื่อวาน', on: true },
+    { name: 'อาร์ม', id: 'arm.hy', role: 'staff', off: 'หาดใหญ่', last: '7 ธ.ค.', on: true },
+    { name: 'ผู้บริหาร ก.', id: 'exec01', role: 'viewer', off: 'ทุกสำนักงาน', last: '1 ธ.ค.', on: true },
+    { name: 'เจ้าหน้าที่เก่า', id: 'oldstaff', role: 'staff', off: 'เชียงใหม่', last: '2 ต.ค.', on: false },
+  ];
+  const R = { admin: ['แอดมิน', 'b-orange'], staff: ['เจ้าหน้าที่', 'b-info'], viewer: ['ดูอย่างเดียว', 'b-muted'] };
+  let cur;
+  function render() {
+    document.getElementById('rows').innerHTML = USERS.map((u, i) => `<tr class="${u.on ? '' : 'is-hidden-item'}">
+      <th><div class="user-cell"><span class="avatar" style="${u.on ? '' : 'background:#A0A7B2'}">${u.name[0]}</span><div>${u.name}${u.me ? ' <span class="xs muted">(คุณ)</span>' : ''}<span class="cell-sub">${u.id}</span></div></div></th>
+      <td data-label="สิทธิ์"><span class="badge ${R[u.role][1]}">${R[u.role][0]}</span></td>
+      <td data-label="สำนักงานที่ดูแล">${u.off}</td>
+      <td data-label="เข้าใช้ล่าสุด" class="small muted">${u.last}</td>
+      <td data-label="สถานะ">${u.on ? '<span class="badge b-ok">ใช้งาน</span>' : '<span class="badge b-muted">ปิดใช้งาน</span>'}</td>
+      <td class="r no-label" style="white-space:nowrap">
+        <button class="btn btn-sm btn-ghost" type="button" data-edit="${i}">${icon('edit')}แก้ไข</button>
+        <button class="btn btn-sm btn-ghost" type="button" data-reset="${i}"${u.on ? '' : ' disabled'}>${icon('key')}รีเซ็ตรหัส</button>
+        ${u.me ? '' : `<button class="btn btn-sm ${u.on ? 'btn-danger' : 'btn-ghost'}" type="button" data-toggle="${i}">${u.on ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}</button>`}
+      </td></tr>`).join('');
+  }
+  const du = document.getElementById('dlg-user'), dr = document.getElementById('dlg-reset'), dt = document.getElementById('dlg-toggle');
+  const randPw = () => { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from(crypto.getRandomValues(new Uint32Array(10)), n => c[n % c.length]).join(''); };
+  function syncRole() {
+    const role = document.querySelector('[name=role]:checked').value, box = document.getElementById('offices'), all = document.getElementById('all-off');
+    if (role === 'admin') { all.checked = true; box.classList.add('is-disabled'); document.getElementById('off-hint').textContent = 'แอดมินดูแลทุกสำนักงานอัตโนมัติ'; }
+    else { box.classList.remove('is-disabled'); document.getElementById('off-hint').textContent = 'เลือกได้หลายสำนักงาน'; }
+    document.querySelectorAll('.off').forEach(c => c.disabled = all.checked);
+  }
+  document.getElementById('roles').addEventListener('change', syncRole);
+  document.getElementById('all-off').addEventListener('change', syncRole);
+  document.getElementById('gen').addEventListener('click', () => document.getElementById('u-pw').value = randPw());
+  document.getElementById('add').addEventListener('click', () => {
+    document.getElementById('u-title').textContent = 'สร้างบัญชี'; document.getElementById('u-save').textContent = 'สร้างบัญชี';
+    document.getElementById('u-id').disabled = false; document.getElementById('u-id').value = ''; document.getElementById('u-name').value = '';
+    document.getElementById('pw-field').hidden = false; syncRole(); du.showModal();
+  });
+  document.getElementById('u-save').addEventListener('click', e => {
+    const a = document.getElementById('u-id').value.trim(), b = document.getElementById('u-name').value.trim();
+    document.getElementById('f-uid').classList.toggle('has-error', !a); document.getElementById('f-name').classList.toggle('has-error', !b);
+    if (!a || !b) e.preventDefault();
+  });
+  du.addEventListener('close', () => { if (du.returnValue === 'ok') toast('บันทึกบัญชีแล้ว'); du.returnValue = ''; });
+  document.getElementById('rows').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.edit) {
+      const u = USERS[b.dataset.edit];
+      document.getElementById('u-title').textContent = 'แก้ไขบัญชี: ' + u.name; document.getElementById('u-save').textContent = 'บันทึก';
+      document.getElementById('u-id').value = u.id; document.getElementById('u-id').disabled = true; document.getElementById('u-name').value = u.name;
+      document.getElementById('pw-field').hidden = true;
+      document.querySelector(`[name=role][value=${u.role}]`).checked = true; syncRole(); du.showModal();
+    }
+    if (b.dataset.reset) {
+      cur = USERS[b.dataset.reset]; document.querySelectorAll('.r-name').forEach(x => x.textContent = `${cur.name} (${cur.id})`);
+      ['r-done', 'r-foot2'].forEach(id => document.getElementById(id).hidden = true); ['r-ask', 'r-foot1'].forEach(id => document.getElementById(id).hidden = false);
+      dr.showModal();
+    }
+    if (b.dataset.toggle) {
+      cur = USERS[b.dataset.toggle];
+      document.getElementById('t-title').textContent = cur.on ? 'ปิดใช้งานบัญชี?' : 'เปิดใช้งานบัญชี?';
+      document.getElementById('t-text').innerHTML = cur.on ? `<strong>${cur.name}</strong> จะล็อกอินไม่ได้ทันที · ประวัติที่เคยบันทึกยังอยู่ครบ และเปิดใช้งานใหม่ได้ภายหลัง` : `<strong>${cur.name}</strong> จะกลับมาล็อกอินได้ด้วยรหัสเดิม`;
+      const ok = document.getElementById('t-ok'); ok.textContent = cur.on ? 'ปิดใช้งาน' : 'เปิดใช้งาน'; ok.className = 'btn ' + (cur.on ? 'btn-danger' : 'btn-primary');
+      dt.showModal();
+    }
+  });
+  document.getElementById('r-go').addEventListener('click', () => {
+    document.getElementById('r-pw').textContent = randPw();
+    ['r-done', 'r-foot2'].forEach(id => document.getElementById(id).hidden = false); ['r-ask', 'r-foot1'].forEach(id => document.getElementById(id).hidden = true);
+  });
+  document.getElementById('r-copy').addEventListener('click', () => { navigator.clipboard?.writeText(document.getElementById('r-pw').textContent); toast('คัดลอกรหัสแล้ว'); });
+  dt.addEventListener('close', () => { if (dt.returnValue === 'ok') { cur.on = !cur.on; render(); toast(cur.on ? 'เปิดใช้งานแล้ว' : 'ปิดใช้งานแล้ว'); } dt.returnValue = ''; });
+  render();
+</script>
+</body>
+</html>
