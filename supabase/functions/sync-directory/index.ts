@@ -64,10 +64,12 @@ Deno.serve(async (req) => {
 
   try {
     // ---------- ดึงจาก EDU ----------
-    const { data: robotTypes } = await db.from('robot_types').select('name')
+    // ชื่อชนิดหุ่นตามที่ edu ส่งมา (Code & Go มีหลายรุ่นในเว็บคลัง แต่ edu ส่งชื่อเดียว)
+    const { data: robotTypes } = await db.from('robot_types').select('edu_name')
+    const eduRobotNames = [...new Set((robotTypes ?? []).map((r) => r.edu_name as string))]
     const result = await fetchAllFromEdu(
       { url: Deno.env.get('EDU_API_URL'), client: Deno.env.get('EDU_API_CLIENT'), key: Deno.env.get('EDU_API_KEY') },
-      (robotTypes ?? []).map((r) => r.name as string),
+      eduRobotNames,
     )
     if (!result.ok) {
       await finish('error', result.message)

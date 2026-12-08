@@ -9,11 +9,77 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-  .rate-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .rate-line .input-num { width: 64px; }
-  .rate-line select.input { width: auto; }
+  /* แถบเครื่องมือของแต่ละแท็บ */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: var(--s4); }
+  .toolbar .spacer { flex: 1; }
+  .toolbar .sample { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .toolbar .sample .input-num { width: 64px; }
+  .type-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .type-chips .chip { font-size: var(--fs-xs); padding: 1px 6px; }
+
+  /* การ์ดชุดอุปกรณ์ */
+  .kits { display: grid; gap: var(--s4); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .kit.is-hidden-kit { background: #FAFAFB; }
+  .kit.is-hidden-kit h2 { color: var(--ink-2); }
+  .kit .card-head h2 { font-size: var(--fs-md); }
+  .kit .schools { font-size: var(--fs-xs); color: var(--ink-2); }
+  .kit-note { display: flex; gap: 6px; align-items: flex-start; padding: 6px 16px; font-size: var(--fs-xs); color: var(--info-fg); background: var(--info-bg); border-bottom: 1px solid var(--line); }
+  .kit-note svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+  .kit-spare { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+  .kit-spare .lbl { color: var(--ink-2); }
+  .rules { list-style: none; margin: 0; padding: 0; }
+  .rules li { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); }
+  .rules li .txt { flex: 1; min-width: 0; }
+  .rules li .txt b { font-variant-numeric: tabular-nums; }
+  .rules li .alts { display: block; font-size: var(--fs-xs); color: var(--ink-2); }
+  .rules li .badge { margin-left: 4px; vertical-align: 1px; }
+  .rules li.is-child .txt { padding-left: 14px; border-left: 2px solid var(--line); }
+  .rule-actions { display: flex; gap: 2px; flex: none; }
+  .rule-actions .btn { min-width: 36px; padding: 4px 8px; }
+  .kit-empty { padding: 20px 16px; text-align: center; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+  .kit-sample { padding: 10px 16px; background: #F8F9FB; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+  .kit-sample .seg { margin-bottom: 6px; }
+  .kit-sample .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .kit-sample .chip { background: #fff; }
+  .kit-sample .note { font-size: var(--fs-xs); color: var(--ink-2); margin-top: 6px; }
+  .kit-warn { margin: 10px 16px; }
+  /* รูปหุ่น (assets/robots/*.svg — ใช้ซ้ำได้ในหน้าอื่น) */
+  .robot-pic { position: relative; flex: none; width: 52px; height: 52px; border-radius: var(--radius-lg); background: #F4F6FA; display: grid; place-items: center; }
+  .robot-pic img { width: 46px; height: 46px; }
+  .robot-pic > svg { width: 26px; height: 26px; color: #A0A7B2; }
+  .robot-pic .var-badge { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 1.5px solid var(--line-strong); display: grid; place-items: center; color: var(--ink); }
+  .robot-pic .var-badge svg { width: 14px; height: 14px; }
+  .kit .card-head .title { display: flex; flex-direction: column; min-width: 0; }
+  .item-name-cell { display: inline-flex; align-items: center; gap: 8px; }
+  .item-name-cell img { width: 22px; height: 22px; flex: none; }
+
+  /* dialog กติกา */
+  .rate-box { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 10px 12px 12px; margin: 0; }
+  .rate-box legend { font-weight: 500; font-size: var(--fs-sm); padding: 0 4px; }
+  .rate-line { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .rate-line .input-num { width: 72px; }
+  .rate-line select.input { width: auto; min-width: 150px; flex: 0 1 auto; }
+  .rate-line .item-name { font-weight: 600; }
+  .alt-list { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 8px 12px; margin: 0; }
+  .alt-list legend { font-weight: 500; font-size: var(--fs-sm); padding: 0 4px; }
+  .alt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; max-height: 210px; overflow-y: auto; }
+  .alt-list.has-error { border-color: var(--danger-fg); }
   .preview { background: #F8F9FB; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; font-size: var(--fs-sm); }
-  .choice label.disabled-opt { opacity: .55; }
+  .preview .chain + .chain { margin-top: 4px; }
+  .choice label.is-disabled { opacity: .55; cursor: not-allowed; }
+
+  @media (max-width: 860px) {
+    .kits { grid-template-columns: 1fr; }
+    .toolbar > .btn { flex: 1 1 100%; }
+    .toolbar .check, .alt-grid .check { min-height: var(--tap); }
+    .alt-grid { grid-template-columns: 1fr; }
+    .rule-actions .btn { min-width: var(--tap); min-height: var(--tap); }
+    .rules li, .kit-spare { padding-left: 12px; }
+    .kit .card-head .right .btn, .kit .card-foot .btn, .kit-spare .btn { min-height: var(--tap); }
+    .kit-sample .seg { display: flex; }
+    .kit-sample .seg button { flex: 1; justify-content: center; min-height: var(--tap); }
+    .rate-line .input-num { width: 76px; }
+  }
 </style>
 </head>
 <body data-page="items" data-admin-page data-state="normal" data-role="admin">
@@ -25,118 +91,596 @@
       <div id="demo-bar" data-states="normal,empty,loading,error"></div>
 
       <div class="page-head">
-        <div><h1>จัดการอุปกรณ์</h1><p class="desc">เพิ่ม / ซ่อนรายการ ตั้งชนิด และอัตราที่ใช้คำนวณตอนนัดไปทดสอบ</p></div>
-        <div class="actions"><button class="btn btn-primary" type="button" id="add" data-icon="plus">เพิ่มรายการ</button></div>
+        <div><h1>จัดการอุปกรณ์</h1><p class="desc">รายการอุปกรณ์ในคลัง และชุดอุปกรณ์ของหุ่นแต่ละชนิด (ใช้คำนวณตอนไปทดสอบ และตอนให้โรงเรียน)</p></div>
       </div>
 
-      <div class="filters">
-        <label class="check" style="padding-bottom:4px"><input type="checkbox" id="show-hidden"> แสดงรายการที่ซ่อนไว้ (1)</label>
+      <div class="tabs" role="tablist" aria-label="ส่วนที่จัดการ">
+        <button role="tab" id="t-items" aria-controls="p-items" aria-selected="true" data-icon="box">รายการอุปกรณ์ <span class="count" id="items-count"></span></button>
+        <button role="tab" id="t-kits" aria-controls="p-kits" data-icon="wrench">ชุดอุปกรณ์ตามชนิดหุ่น <span class="count" id="kits-count"></span></button>
       </div>
 
-      <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — ชื่อรายการ "หุ่นยนต์ รุ่น R1" มีอยู่แล้ว ใช้ชื่ออื่น</div></div>
-      <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div></div></div>
-      <div class="card" data-show-state="empty"><div class="empty"><span data-icon="box"></span><h3>ยังไม่มีรายการอุปกรณ์</h3><p>เพิ่มรายการแรก เช่น "หุ่นยนต์ รุ่น R1" หรือ "สนามฝึก"</p><button class="btn btn-primary" type="button" data-open="dlg-item" data-icon="plus">เพิ่มรายการ</button></div></div>
-
-      <div class="card" data-show-state="normal error">
-        <div class="table-wrap">
-          <table class="t stack-sm">
-            <thead><tr><th>รายการ</th><th>ชนิด</th><th>อัตราคำนวณ</th><th class="num">ของทั้งหมด</th><th>สถานะ</th><th></th></tr></thead>
-            <tbody id="rows"></tbody>
-          </table>
+      <!-- ================= รายการอุปกรณ์ ================= -->
+      <section id="p-items" role="tabpanel" aria-labelledby="t-items">
+        <div class="toolbar">
+          <label class="check"><input type="checkbox" id="show-hidden"> <span>แสดงรายการที่ซ่อนไว้ (<span id="hidden-count">0</span>)</span></label>
+          <span class="spacer"></span>
+          <button class="btn btn-primary" type="button" id="add-item" data-icon="plus">เพิ่มรายการ</button>
         </div>
-      </div>
-      <p class="xs muted" style="margin-top:8px">รายการที่ซ่อนจะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ แต่ประวัติเดิมยังอยู่ครบ (ไม่มีการลบถาวร)</p>
+
+        <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — มีรายการชื่อ "ถ่านชาร์จ" อยู่แล้ว ใช้ชื่ออื่น</div></div>
+        <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div></div>
+        <div class="card" data-show-state="empty"><div class="empty"><span data-icon="box"></span><h3>ยังไม่มีรายการอุปกรณ์</h3><p>เพิ่มรายการแรก เช่น "หุ่น Botley" หรือ "สนามไวนิล Botley"</p><button class="btn btn-primary" type="button" data-add-item data-icon="plus">เพิ่มรายการ</button></div></div>
+
+        <div class="card" data-show-state="normal error">
+          <div class="table-wrap">
+            <table class="t stack-sm">
+              <caption class="sr-only">รายการอุปกรณ์ทั้งหมด</caption>
+              <thead><tr><th scope="col">รายการ</th><th scope="col">ชนิด</th><th scope="col">ใช้ในชุด</th><th scope="col" class="num">ของทั้งหมด</th><th scope="col">สถานะ</th><th scope="col"><span class="sr-only">จัดการ</span></th></tr></thead>
+              <tbody id="item-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="xs muted" style="margin-top:8px">ของทั้งหมด = รวมทุกสำนักงาน (พร้อมใช้ + เสีย + ไปทดสอบอยู่) · ถ่านที่อยู่ในตัวหุ่นนับรวมกับหุ่นแล้ว — "ถ่านชาร์จ" ในรายการนี้คือถ่านสำรอง · รายการที่ซ่อนจะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ และไม่ถูกคำนวณในชุด แต่ประวัติเดิมยังอยู่ครบ (ไม่มีการลบถาวร)</p>
+      </section>
+
+      <!-- ================= ชุดอุปกรณ์ตามชนิดหุ่น ================= -->
+      <section id="p-kits" role="tabpanel" aria-labelledby="t-kits" hidden>
+        <div class="alert alert-info" style="margin-bottom:16px"><span data-icon="info"></span><div>
+          ชุดอุปกรณ์ใช้คิด 2 แบบ: <strong>ไปทดสอบ</strong> (คิดจากห้องที่เด็กมากที่สุด + ชุดสำรอง) และ <strong>ให้โรงเรียน</strong> (คิดจากจำนวนชุดที่ให้) · ปัดขึ้นเสมอ ·
+          ถ่านที่อยู่ในตัวหุ่นนับรวมกับหุ่นแล้ว ไม่ต้องใส่ในชุด · แก้แล้วมีผลกับรายการที่สร้างใหม่เท่านั้น</div></div>
+
+        <div class="toolbar">
+          <span class="sample small">ลองคิดกับ
+            <label for="sample-kids">ห้องเด็ก</label> <input class="input input-num" id="sample-kids" type="number" min="1" inputmode="numeric" value="30"> คน ·
+            <label for="sample-give">ให้โรงเรียน</label> <input class="input input-num" id="sample-give" type="number" min="1" inputmode="numeric" value="10"> ชุด</span>
+          <label class="check"><input type="checkbox" id="show-hidden-types"> <span>แสดงชนิดหุ่นที่ซ่อนไว้ (<span id="hidden-types-count">0</span>)</span></label>
+          <span class="spacer"></span>
+          <button class="btn" type="button" id="add-type" data-icon="plus">เพิ่มชนิดหุ่น</button>
+        </div>
+
+        <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px"><span data-icon="alert"></span><div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — ชุด Botley มี "รีโมท Botley ต่อ หุ่น Botley" อยู่แล้ว แก้ไขบรรทัดเดิมแทนการเพิ่มใหม่</div></div>
+        <div class="kits" data-show-state="loading">
+          <div class="card card-body"><div class="skel h-lg w-30"></div><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div></div>
+          <div class="card card-body"><div class="skel h-lg w-30"></div><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div></div>
+        </div>
+        <div class="card" data-show-state="empty"><div class="empty"><span data-icon="wrench"></span><h3>ยังไม่มีชนิดหุ่น</h3><p>เพิ่มชนิดหุ่นให้ตรงกับที่ edu ใช้ เช่น "Botley" แล้วใส่อุปกรณ์ในชุด</p><button class="btn btn-primary" type="button" data-add-type data-icon="plus">เพิ่มชนิดหุ่น</button></div></div>
+
+        <div class="kits" id="kits" data-show-state="normal error"></div>
+      </section>
     </main>
   </div>
 </div>
 <nav class="bottomnav" id="bottomnav"></nav>
 
-<dialog class="dlg wide" id="dlg-item" aria-labelledby="item-title" closedby="closerequest">
+<!-- ========== dialog: เพิ่ม/แก้ไขรายการอุปกรณ์ ========== -->
+<dialog class="dlg" id="dlg-item" aria-labelledby="item-title" closedby="closerequest">
   <div class="dlg-head"><h1 id="item-title">เพิ่มรายการอุปกรณ์</h1></div>
   <form method="dialog" id="item-form" novalidate>
     <div class="dlg-body stack">
       <div class="form-row">
-        <div class="field" id="f-name"><label for="i-name">ชื่อรายการ <span class="req">*</span></label><input class="input" id="i-name" placeholder="เช่น หุ่นยนต์ รุ่น R2" autofocus><span class="err">กรุณากรอกชื่อรายการ</span></div>
-        <div class="field"><label for="i-unit">หน่วยนับ <span class="req">*</span></label><input class="input" id="i-unit" placeholder="ตัว / แผ่น / เล่ม" list="units"><datalist id="units"><option value="ตัว"><option value="แผ่น"><option value="ก้อน"><option value="ชุด"><option value="อัน"><option value="เล่ม"></datalist></div>
+        <div class="field" id="f-name"><label for="i-name">ชื่อรายการ <span class="req">*</span></label><input class="input" id="i-name" placeholder="เช่น สนามไวนิล Botley" autocomplete="off" aria-describedby="i-name-err"><span class="err" id="i-name-err">กรุณากรอกชื่อรายการ</span></div>
+        <div class="field" id="f-unit"><label for="i-unit">หน่วยนับ <span class="req">*</span></label><input class="input" id="i-unit" placeholder="ตัว / แผ่น / ก้อน" list="units" autocomplete="off" aria-describedby="i-unit-err"><datalist id="units"><option value="ตัว"><option value="แผ่น"><option value="ก้อน"><option value="อัน"><option value="เส้น"><option value="เครื่อง"><option value="ชุด"><option value="เล่ม"></datalist><span class="err" id="i-unit-err">กรุณากรอกหน่วยนับ</span></div>
       </div>
-
-      <div class="field"><span class="label">ชนิด <span class="req">*</span></span>
-        <div class="choice choice-2">
-          <label><input type="radio" name="kind" value="loan" checked><span><span class="t">ยืมแล้วกลับ</span><span class="d">เช่น หุ่น, สนาม, แบตเตอรี่ — พาไปทดสอบแล้วต้องกลับมา</span></span></label>
+      <div class="field"><span class="label" id="kind-lbl">ชนิด <span class="req">*</span></span>
+        <div class="choice choice-2" role="radiogroup" aria-labelledby="kind-lbl">
+          <label><input type="radio" name="kind" value="loan" checked><span><span class="t">ยืมแล้วกลับ</span><span class="d">เช่น หุ่น, สนาม, สายชาร์จ, แท็บเล็ต — พาไปทดสอบแล้วต้องกลับมา</span></span></label>
           <label><input type="radio" name="kind" value="give"><span><span class="t">ให้แล้วไม่กลับ</span><span class="d">เช่น คู่มือนักเรียน — ให้โรงเรียนแล้วตัดออกจากสต็อก</span></span></label>
         </div></div>
-
-      <div class="field"><span class="label">อัตราคำนวณตอนนัดไปทดสอบ</span>
-        <div class="choice">
-          <label><input type="radio" name="rate" value="kid" checked><span style="flex:1"><span class="t">ต่อจำนวนเด็ก</span>
-            <span class="rate-line"><input class="input input-num" value="1" inputmode="numeric" aria-label="จำนวนชิ้น"> <span id="u1">ชิ้น</span> ต่อเด็ก <input class="input input-num" value="1" inputmode="numeric" aria-label="จำนวนเด็ก"> คน</span></span></label>
-          <label><input type="radio" name="rate" value="item"><span style="flex:1"><span class="t">ต่อรายการอื่น</span><span class="d">เช่น สนาม 1 แผ่น ต่อหุ่น 4 ตัว</span>
-            <span class="rate-line"><input class="input input-num" value="1" inputmode="numeric" aria-label="จำนวนชิ้น"> <span>ชิ้น</span> ต่อ <select class="input" aria-label="รายการที่อ้างอิง"><option>หุ่นยนต์ รุ่น R1</option><option>สนามฝึก</option></select> <input class="input input-num" value="4" inputmode="numeric" aria-label="จำนวนของรายการอ้างอิง"> ชิ้น</span></span></label>
-          <label><input type="radio" name="rate" value="none"><span><span class="t">ไม่คำนวณ</span><span class="d">ไม่แสดงในตารางคำนวณ (เลือกพาไปเองได้)</span></span></label>
-        </div></div>
-      <div class="preview" id="preview">ตัวอย่าง: เด็ก 30 คน → ต้องใช้ <strong>30</strong> ชิ้น</div>
+      <p class="small muted">จำนวนที่ต้องใช้ตอนไปทดสอบ / ให้โรงเรียน ตั้งที่แท็บ <strong>ชุดอุปกรณ์ตามชนิดหุ่น</strong></p>
     </div>
     <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok" id="item-save">บันทึกรายการ</button></div>
   </form>
 </dialog>
 
-<dialog class="dlg" id="dlg-hide" aria-labelledby="hide-title" closedby="any">
-  <div class="dlg-head"><h1 id="hide-title">ซ่อนรายการนี้?</h1></div>
+<!-- ========== dialog: เพิ่ม/แก้ไขอุปกรณ์ในชุด ========== -->
+<dialog class="dlg wide" id="dlg-rule" aria-labelledby="rule-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="rule-title">เพิ่มอุปกรณ์ในชุด</h1></div>
+  <form method="dialog" id="rule-form" novalidate>
+    <div class="dlg-body stack">
+      <div class="alert alert-danger" role="alert" id="rule-err" hidden><span data-icon="alert"></span><div class="grow" id="rule-err-text"></div></div>
+
+      <div class="field"><span class="label" id="pick-lbl">อุปกรณ์ <span class="req">*</span></span>
+        <div class="choice choice-2" role="radiogroup" aria-labelledby="pick-lbl">
+          <label><input type="radio" name="pick" value="one" checked><span><span class="t">อุปกรณ์อย่างเดียว</span><span class="d">เช่น รีโมท Botley</span></span></label>
+          <label><input type="radio" name="pick" value="alt"><span><span class="t">ให้เลือกได้หลายแบบ</span><span class="d">เช่น สนาม: ไวนิล หรือ แผ่นรองเมาส์ — เจ้าหน้าที่เลือกจำนวนแต่ละแบบเองตอนไปทดสอบ</span></span></label>
+        </div></div>
+
+      <div class="field" id="f-ritem"><label for="r-item">เลือกอุปกรณ์ <span class="req">*</span></label>
+        <select class="input" id="r-item" aria-describedby="r-item-err"></select>
+        <span class="hint">ไม่เจอในรายการ? เพิ่มที่แท็บ "รายการอุปกรณ์" ก่อน</span>
+        <span class="err" id="r-item-err">เลือกอุปกรณ์</span></div>
+
+      <div id="alt-box" class="stack" hidden>
+        <div class="field" id="f-rlabel"><label for="r-label">ชื่อเรียกรวม <span class="req">*</span></label>
+          <input class="input" id="r-label" placeholder="เช่น สนาม" autocomplete="off" aria-describedby="r-label-err"><span class="err" id="r-label-err">กรุณากรอกชื่อเรียกรวม</span></div>
+        <fieldset class="field alt-list" id="f-ralts">
+          <legend>แบบที่ใช้แทนกันได้ (เลือกอย่างน้อย 2) <span class="req">*</span></legend>
+          <div class="alt-grid" id="r-alts"></div>
+          <span class="err" id="alts-err">เลือกอย่างน้อย 2 แบบ</span>
+        </fieldset>
+      </div>
+
+      <div class="field"><span class="label" id="basis-lbl">คิดจำนวนจาก <span class="req">*</span></span>
+        <div class="choice choice-3" role="radiogroup" aria-labelledby="basis-lbl">
+          <label><input type="radio" name="basis" value="student" checked><span><span class="t">ต่อจำนวนเด็ก</span><span class="d">เช่น หุ่น 1 ตัว ต่อเด็ก 1 คน</span></span></label>
+          <label id="basis-item-opt"><input type="radio" name="basis" value="item"><span><span class="t">ต่อรายการอื่นในชุดนี้</span><span class="d" id="basis-item-desc">เช่น รีโมท 1 อัน ต่อหุ่น 1 ตัว</span></span></label>
+          <label><input type="radio" name="basis" value="fixed"><span><span class="t">จำนวนคงที่ต่อครั้ง</span><span class="d">เช่น ถ่านชาร์จสำรอง 12 ก้อน ทุกครั้งที่ให้ ไม่ว่ากี่ชุด</span></span></label>
+        </div></div>
+
+      <fieldset class="rate-box" id="f-rate">
+        <legend>จำนวนที่ต้องใช้</legend>
+        <div class="rate-line">
+          <span class="item-name" id="rl-item">อุปกรณ์</span>
+          <input class="input input-num" id="r-qty" type="number" min="0.01" step="any" inputmode="decimal" value="1" aria-label="จำนวนที่ต้องใช้">
+          <span id="rl-unit">ชิ้น</span>
+          <span>ต่อ</span>
+          <span id="rl-kid">เด็ก</span>
+          <span id="rl-fixed" hidden>ครั้ง</span>
+          <select class="input" id="r-base" aria-label="รายการในชุดที่ใช้คิด" hidden></select>
+          <input class="input input-num" id="r-per" type="number" min="0.01" step="any" inputmode="decimal" value="1" aria-label="ต่อจำนวน">
+          <span id="rl-perunit">คน</span>
+        </div>
+        <p class="xs muted" style="margin-top:6px" id="round-note">ผลลัพธ์ปัดขึ้นเสมอ เช่น สนาม 1 แผ่น ต่อหุ่น 4 ตัว → หุ่น 30 ตัว ใช้สนาม 8 แผ่น</p>
+        <p class="xs" style="color:var(--danger-fg);margin-top:4px" id="rate-err" hidden>จำนวนต้องมากกว่า 0</p>
+      </fieldset>
+
+      <div class="field"><span class="label" id="use-lbl">ใช้ตอน <span class="req">*</span></span>
+        <div class="choice choice-3" role="radiogroup" aria-labelledby="use-lbl">
+          <label><input type="radio" name="use" value="both" checked><span><span class="t">ทั้งสองแบบ</span><span class="d">ไปทดสอบ และ ให้โรงเรียน</span></span></label>
+          <label><input type="radio" name="use" value="test"><span><span class="t">ไปทดสอบเท่านั้น</span><span class="d">ไม่นับตอนให้โรงเรียน</span></span></label>
+          <label><input type="radio" name="use" value="give"><span><span class="t">ให้โรงเรียนเท่านั้น</span><span class="d">เช่น ถ่านชาร์จสำรองที่ให้ไปกับหุ่น</span></span></label>
+        </div></div>
+
+      <div class="preview" id="rule-preview" aria-live="polite"></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok" id="rule-save">บันทึก</button></div>
+  </form>
+</dialog>
+
+<!-- ========== dialog: เพิ่ม/เปลี่ยนชื่อชนิดหุ่น ========== -->
+<dialog class="dlg" id="dlg-type" aria-labelledby="type-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="type-title">เพิ่มชนิดหุ่น</h1></div>
+  <form method="dialog" id="type-form" novalidate>
+    <div class="dlg-body stack">
+      <div class="field" id="f-type"><label for="t-edu">ชื่อชนิดหุ่นในระบบ edu <span class="req">*</span></label>
+        <input class="input" id="t-edu" list="edu-types" autocomplete="off" placeholder="เช่น Botley" aria-describedby="t-edu-hint t-edu-err">
+        <datalist id="edu-types"><option value="Code & Go"><option value="Botley"><option value="Botzees"><option value="mBot2"></datalist>
+        <span class="hint" id="t-edu-hint">ต้องสะกด<strong>ตรงกับในระบบ edu ทุกตัวอักษร</strong> (ช่องว่าง, ตัวพิมพ์เล็ก-ใหญ่, เครื่องหมาย &amp;) ถ้าไม่ตรง โรงเรียนที่ใช้หุ่นนี้จะหาชุดอุปกรณ์ไม่เจอ</span>
+        <span class="err" id="t-edu-err">กรุณากรอกชื่อชนิดหุ่นตาม edu</span></div>
+      <div class="field"><label for="t-variant">รุ่น (ไม่บังคับ)</label>
+        <input class="input" id="t-variant" autocomplete="off" placeholder="เช่น ใส่ถ่าน / ชาร์จ" aria-describedby="t-variant-hint">
+        <span class="hint" id="t-variant-hint">ใส่เมื่อ edu ส่งมาชื่อเดียว แต่หุ่นมีหลายรุ่นที่ใช้ของต่างกัน (เช่น Code &amp; Go) — เลือกรุ่นให้แต่ละโรงเรียนในหน้าโรงเรียน</span></div>
+      <p class="small">จะแสดงเป็น: <strong id="t-preview">—</strong></p>
+      <div class="alert alert-warn" id="rename-note" hidden><span data-icon="alert"></span><div>เปลี่ยนชื่อที่นี่ ไม่ได้เปลี่ยนใน edu — ถ้า edu ยังใช้ชื่อเดิม โรงเรียนที่ใช้หุ่นนี้จะไม่มีตารางคำนวณ</div></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok" id="type-save">บันทึก</button></div>
+  </form>
+</dialog>
+
+<!-- ========== dialog: ชุดสำรองตอนไปทดสอบ ========== -->
+<dialog class="dlg" id="dlg-spare" aria-labelledby="spare-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="spare-title">ชุดสำรองตอนไปทดสอบ</h1></div>
+  <form method="dialog" novalidate>
+    <div class="dlg-body stack">
+      <div class="field"><label for="s-qty">จำนวนชุดสำรอง</label>
+        <div><div class="stepper"><button type="button" data-step="-" aria-label="ลด">−</button><input id="s-qty" type="number" min="0" inputmode="numeric" value="2" aria-describedby="s-hint"><button type="button" data-step="+" aria-label="เพิ่ม">+</button></div></div>
+        <span class="hint" id="s-hint">1 ชุด = หุ่น 1 ตัว + ของที่คิดต่อหุ่น (เช่น สายชาร์จ, สนาม) · ใช้เป็นค่าเริ่มต้น ปรับได้อีกทีในแต่ละนัดไปทดสอบ</span></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok">บันทึก</button></div>
+  </form>
+</dialog>
+
+<!-- ========== dialog: ยืนยัน (ซ่อนรายการ / ซ่อนชนิดหุ่น / ลบบรรทัดในชุด) ========== -->
+<dialog class="dlg" id="dlg-confirm" aria-labelledby="cf-title" aria-describedby="cf-body" closedby="any">
+  <div class="dlg-head"><h1 id="cf-title">ยืนยัน</h1></div>
   <form method="dialog">
-    <div class="dlg-body"><p><strong id="hide-name"></strong> จะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ</p><p class="small muted" style="margin-top:6px">ของที่ยังมีอยู่ในสำนักงานและประวัติจะไม่หาย กลับมาแสดงใหม่ได้ทุกเมื่อ</p></div>
-    <div class="dlg-foot"><button class="btn" value="cancel" autofocus>ไม่ซ่อน</button><button class="btn btn-danger" value="ok">ซ่อนรายการ</button></div>
+    <div class="dlg-body" id="cf-body"></div>
+    <div class="dlg-foot"><button class="btn" value="cancel" id="cf-cancel" autofocus>ยกเลิก</button><button class="btn btn-danger" value="ok" id="cf-ok">ยืนยัน</button></div>
   </form>
 </dialog>
 
 <script src="app.js"></script>
 <script>
+  /* ---------- ข้อมูลตัวอย่าง (ตามที่ผู้ใช้ยืนยัน — ยังต้องแก้ seed ในฐานข้อมูลให้ตรง) ---------- */
   const ITEMS = [
-    { name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', kind: 'loan', rate: '1 ตัว ต่อเด็ก 1 คน', total: 187 },
-    { name: 'สนามฝึก', unit: 'แผ่น', kind: 'loan', rate: '1 แผ่น ต่อหุ่น R1 1 ตัว', total: 114 },
-    { name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', kind: 'loan', rate: '1 ก้อน ต่อหุ่น R1 1 ตัว', total: 225, confirm: true },
-    { name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', kind: 'loan', rate: null, total: 37 },
-    { name: 'หุ่นยนต์ รุ่นเก่า (V0)', unit: 'ตัว', kind: 'loan', rate: null, total: 12, hidden: true },
-    { name: 'คู่มือนักเรียน', unit: 'เล่ม', kind: 'give', rate: '1 เล่ม ต่อเด็ก 1 คน', total: 658, confirm: true },
+    { id: 'cgb',  name: 'หุ่น Code & Go (ใส่ถ่าน)',     unit: 'ตัว',     total: 64 },
+    { id: 'cgc',  name: 'หุ่น Code & Go (ชาร์จ)',       unit: 'ตัว',     total: 40 },
+    { id: 'cgcc', name: 'สายชาร์จ Code & Go',           unit: 'เส้น',    total: 44 },
+    { id: 'cgfv', name: 'สนามไวนิล Code & Go',          unit: 'แผ่น',    total: 70 },
+    { id: 'cgfm', name: 'สนามแผ่นรองเมาส์ Code & Go',   unit: 'แผ่น',    total: 38 },
+    { id: 'bt',   name: 'หุ่น Botley',                  unit: 'ตัว',     total: 120 },
+    { id: 'btr',  name: 'รีโมท Botley',                 unit: 'อัน',     total: 116 },
+    { id: 'btfv', name: 'สนามไวนิล Botley',             unit: 'แผ่น',    total: 80 },
+    { id: 'btfm', name: 'สนามแผ่นรองเมาส์ Botley',      unit: 'แผ่น',    total: 30 },
+    { id: 'bz',   name: 'หุ่น Botzees',                 unit: 'ตัว',     total: 64 },
+    { id: 'bzc',  name: 'สายชาร์จหุ่น Botzees',         unit: 'เส้น',    total: 71 },
+    { id: 'bzfv', name: 'สนามไวนิล Botzees',            unit: 'แผ่น',    total: 40 },
+    { id: 'bzfm', name: 'สนามแผ่นรองเมาส์ Botzees',     unit: 'แผ่น',    total: 24 },
+    { id: 'mb',   name: 'หุ่น mBot2',                   unit: 'ตัว',     total: 40 },
+    { id: 'mbc',  name: 'สายชาร์จหุ่น mBot2',           unit: 'เส้น',    total: 45 },
+    { id: 'mbfv', name: 'สนามไวนิล mBot2',              unit: 'แผ่น',    total: 30 },
+    { id: 'mbfm', name: 'สนามแผ่นรองเมาส์ mBot2',       unit: 'แผ่น',    total: 12 },
+    { id: 'tab',  name: 'แท็บเล็ต',                     unit: 'เครื่อง', total: 92 },
+    { id: 'tabc', name: 'สายชาร์จแท็บเล็ต',             unit: 'เส้น',    total: 97 },
+    { id: 'bat',  name: 'ถ่านชาร์จ',                    unit: 'ก้อน',    total: 860 },
+    // ตัวอย่างรายการที่ซ่อนไว้ ให้เห็นสถานะ "ซ่อนอยู่"
+    { id: 'old',  name: 'สนาม Botley แบบเก่า',          unit: 'แผ่น',    total: 6, hidden: true },
+  ].map(i => ({ kind: 'loan', ...i }));
+
+  let seq = 0;
+  // R(อุปกรณ์ [หรือหลายแบบ], คิดจาก, ฐาน, จำนวน, ต่อ, ใช้ตอน, ชื่อเรียกรวม)
+  const R = (items, basis, base, qty, per = 1, use = 'both', label = '') => ({ id: 'r' + (++seq), items: [].concat(items), basis, base: base || null, qty, per, use, label });
+  const FIELD = (v, m, robot) => R([v, m], 'item', robot, 1, 1, 'both', 'สนาม');
+  const TYPES = [
+    { id: 'ty1', edu: 'Code & Go', variant: 'ใส่ถ่าน', schools: 28, spare: 2, rules: [R('cgb', 'student', null, 1), FIELD('cgfv', 'cgfm', 'cgb'), R('bat', 'fixed', null, 12, 1, 'give')] },
+    { id: 'ty2', edu: 'Code & Go', variant: 'ชาร์จ',   schools: 14, spare: 2, rules: [R('cgc', 'student', null, 1), R('cgcc', 'item', 'cgc', 1), FIELD('cgfv', 'cgfm', 'cgc')] },
+    { id: 'ty3', edu: 'Botley',    variant: '',        schools: 35, spare: 2, rules: [R('bt', 'student', null, 1), R('btr', 'item', 'bt', 1), FIELD('btfv', 'btfm', 'bt')] },
+    { id: 'ty4', edu: 'Botzees',   variant: '',        schools: 18, spare: 2, rules: [R('bz', 'student', null, 1), R('bzc', 'item', 'bz', 1), R('tab', 'item', 'bz', 1), R('tabc', 'item', 'tab', 1), FIELD('bzfv', 'bzfm', 'bz')] },
+    { id: 'ty5', edu: 'mBot2',     variant: '',        schools: 9,  spare: 2, rules: [R('mb', 'student', null, 1), R('mbc', 'item', 'mb', 1), R('tab', 'item', 'mb', 1), R('tabc', 'item', 'tab', 1), FIELD('mbfv', 'mbfm', 'mb')] },
   ];
-  let current;
-  function render() {
-    const sh = document.getElementById('show-hidden').checked;
-    document.getElementById('rows').innerHTML = ITEMS.map((it, i) => ({ it, i })).filter(({ it }) => sh || !it.hidden).map(({ it, i }) => `
-      <tr class="${it.hidden ? 'is-hidden-item' : ''}">
-        <th>${it.name} <span class="muted xs">(${it.unit})</span></th>
-        <td data-label="ชนิด">${it.kind === 'loan' ? 'ยืมแล้วกลับ' : '<span class="badge b-outline">ให้แล้วไม่กลับ</span>'}</td>
-        <td data-label="อัตราคำนวณ">${it.rate ? it.rate : '<span class="muted">ไม่คำนวณ</span>'}${it.confirm ? '<span class="cell-sub n-warn">ค่าสมมติ — รอยืนยัน</span>' : ''}</td>
-        <td class="num" data-label="ของทั้งหมด">${it.total}</td>
-        <td data-label="สถานะ">${it.hidden ? '<span class="badge b-muted">ซ่อนอยู่</span>' : '<span class="badge b-ok">ใช้งาน</span>'}</td>
-        <td class="r no-label" style="white-space:nowrap"><button class="btn btn-sm btn-ghost" type="button" data-edit="${i}">${icon('edit')}แก้ไข</button>${it.hidden ? `<button class="btn btn-sm btn-ghost" type="button" data-show="${i}">${icon('eye')}แสดง</button>` : `<button class="btn btn-sm btn-ghost" type="button" data-hide="${i}">${icon('eyeoff')}ซ่อน</button>`}</td>
-      </tr>`).join('');
+  TYPES.forEach(t => t.mode = 'test');
+
+  /* ---------- ตัวช่วย ---------- */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const item = id => ITEMS.find(i => i.id === id);
+  const typeName = t => t.variant ? `${t.edu} (${t.variant})` : t.edu;
+  const fmt = n => Number.isInteger(n) ? n.toLocaleString('th-TH') : String(+n.toFixed(2));
+  const USE = { test: '<span class="badge b-info">ไปทดสอบเท่านั้น</span>', give: '<span class="badge b-orange">ให้โรงเรียนเท่านั้น</span>', both: '' };
+  const isGroup = r => r.items.length > 1;
+  // รูปหุ่นของแต่ละรายการ / ชนิดหุ่น + ป้ายเล็กบอกรุ่น (ใส่ถ่าน / ชาร์จ)
+  const ITEM_IMG = { cgb: 'code-and-go', cgc: 'code-and-go', bt: 'botley', btr: 'botley-remote', bz: 'botzees', mb: 'mbot2' };
+  const TYPE_IMG = { ty1: ['code-and-go', 'battery'], ty2: ['code-and-go', 'plug'], ty3: ['botley'], ty4: ['botzees'], ty5: ['mbot2'] };
+  const BADGE = {
+    battery: ['รุ่นใส่ถ่าน', '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M7 10v4M10.5 10v4" stroke="#E8542A"/>'],
+    plug: ['รุ่นชาร์จ', '<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z" fill="#FDEEE8"/><path d="M12 17v4"/>'],
+  };
+  const robotPic = t => {
+    const [img, badge] = TYPE_IMG[t.id] || [];
+    const b = badge ? `<span class="var-badge" title="${BADGE[badge][0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE[badge][1]}</svg><span class="sr-only">${BADGE[badge][0]}</span></span>` : '';
+    return `<span class="robot-pic">${img ? `<img src="assets/robots/${img}.svg" alt="" width="46" height="46">` : icon('box')}${b}</span>`;
+  };
+
+  // ชื่อสั้นของแต่ละแบบ: ตัดคำหน้า (ชื่อเรียกรวม) และคำท้ายที่ซ้ำกันออก — "สนามไวนิล Botley" → "ไวนิล"
+  function altShort(r, ids = r.items) {
+    const words = ids.map(id => item(id).name.split(' '));
+    let k = 0;
+    if (words.length > 1) while (words.every(w => w.length - k > 1 && w[w.length - 1 - k] === words[0][words[0].length - 1 - k])) k++;
+    return words.map((w, i) => { const s = w.slice(0, w.length - k).join(' '); const t = r.label && s.startsWith(r.label) ? s.slice(r.label.length).trim() : s; return t || item(ids[i]).name; });
   }
-  document.getElementById('show-hidden').addEventListener('change', render);
-  const di = document.getElementById('dlg-item'), dh = document.getElementById('dlg-hide');
-  document.getElementById('add').addEventListener('click', () => { document.getElementById('item-title').textContent = 'เพิ่มรายการอุปกรณ์'; document.getElementById('i-name').value = ''; di.showModal(); });
-  document.getElementById('rows').addEventListener('click', e => {
+  const groupName = (r, ids = r.items) => `${r.label} (${altShort(r, ids).join('หรือ')})`;
+  const mainName = r => isGroup(r) ? r.label : item(r.items[0]).name;
+  const ruleText = r => {
+    const u = item(r.items[0]).unit;
+    const right = r.basis === 'fixed' ? 'ต่อครั้ง'
+      : r.basis === 'student' ? `ต่อ เด็ก <b>${fmt(r.per)}</b> คน` : `ต่อ ${esc(item(r.base).name)} <b>${fmt(r.per)}</b> ${esc(item(r.base).unit)}`;
+    return `${esc(mainName(r))} <b>${fmt(r.qty)}</b> ${esc(u)} ${right}`;
+  };
+  const ruleTextPlain = r => ruleText(r).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+
+  /* คำนวณทั้งชุด
+     mode 'test' = ไปทดสอบ: เด็ก n คน + ชุดสำรอง (คิดเหมือนเด็กเพิ่ม)
+     mode 'give' = ให้โรงเรียน n ชุด (1 ชุด = หุ่น 1 ตัว = คิดเหมือนเด็ก 1 คน), ไม่มีชุดสำรอง
+     ปัดขึ้นทีละบรรทัด แล้วรวมต่อรายการ · คืน null ถ้าคิดวนกัน */
+  function kitCalc(rules, mode, n, spare = 0) {
+    const act = rules.map(r => ({ ...r, vis: r.items.filter(id => !item(id).hidden) }))
+      .filter(r => r.vis.length && (r.use === 'both' || r.use === mode));
+    const stu = mode === 'test' ? n + spare : n;
+    const memo = {}, per = {}; let loop = false;
+    const tot = (id, stack) => {
+      if (id in memo) return memo[id];
+      if (stack.includes(id)) { loop = true; return 0; }
+      let s = 0;
+      act.filter(r => !isGroup(r) && r.items[0] === id).forEach(r => s += rq(r, [...stack, id]));
+      return (memo[id] = s);
+    };
+    const baseOf = (r, stack = []) => r.basis === 'student' ? stu : r.basis === 'fixed' ? 1 : (item(r.base).hidden ? 0 : tot(r.base, stack));
+    const rq = (r, stack) => {
+      if (r.id in per) return per[r.id];
+      const v = r.basis === 'fixed' ? Math.ceil(r.qty - 1e-9) : Math.ceil(baseOf(r, stack) * r.qty / r.per - 1e-9);
+      return (per[r.id] = v);
+    };
+    const list = [];
+    act.forEach(r => {
+      const v = rq(r, isGroup(r) ? [] : [r.items[0]]);
+      const key = isGroup(r) ? 'g:' + [...r.vis].sort().join(',') : r.items[0];
+      let e = list.find(x => x.key === key);
+      if (!e) list.push(e = { key, name: isGroup(r) ? groupName(r, r.vis) : item(r.items[0]).name, unit: item(r.vis[0]).unit, n: 0, parts: [] });
+      e.n += v; e.parts.push(v);
+    });
+    return loop ? null : { list, stu, per, base: r => baseOf(r) };
+  }
+  const kids = () => Math.max(1, parseInt($('sample-kids').value, 10) || 30);
+  const gives = () => Math.max(1, parseInt($('sample-give').value, 10) || 10);
+  const ctxText = (mode, t) => mode === 'test'
+    ? `ไปทดสอบ ห้องเด็ก ${fmt(kids())} คน${t.spare ? ` + ชุดสำรอง ${t.spare}` : ''}`
+    : `ให้โรงเรียน ${fmt(gives())} ชุด`;
+  const calcFor = (t, mode, rules = t.rules) => kitCalc(rules, mode, mode === 'test' ? kids() : gives(), mode === 'test' ? t.spare : 0);
+
+  /* ---------- แท็บรายการอุปกรณ์ ---------- */
+  const usedIn = id => TYPES.filter(t => !t.hidden && t.rules.some(r => r.items.includes(id))).map(typeName);
+  function renderItems() {
+    const sh = $('show-hidden').checked;
+    $('hidden-count').textContent = ITEMS.filter(i => i.hidden).length;
+    $('items-count').textContent = ITEMS.filter(i => !i.hidden).length;
+    $('item-rows').innerHTML = ITEMS.filter(it => sh || !it.hidden).map(it => {
+      const used = usedIn(it.id);
+      return `<tr class="${it.hidden ? 'is-hidden-item' : ''}">
+        <th scope="row"><span class="item-name-cell">${ITEM_IMG[it.id] ? `<img src="assets/robots/${ITEM_IMG[it.id]}.svg" alt="" width="22" height="22">` : ''}<span>${esc(it.name)} <span class="muted xs">(${esc(it.unit)})</span></span></span>${it.id === 'bat' ? '<span class="cell-sub">ถ่านสำรอง (ไม่รวมถ่านในตัวหุ่น)</span>' : ''}</th>
+        <td data-label="ชนิด">${it.kind === 'loan' ? 'ยืมแล้วกลับ' : '<span class="badge b-outline">ให้แล้วไม่กลับ</span>'}</td>
+        <td data-label="ใช้ในชุด">${used.length ? `<span class="type-chips">${used.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</span>` : '<span class="muted small">ไม่อยู่ในชุดใด</span>'}</td>
+        <td class="num" data-label="ของทั้งหมด">${fmt(it.total)}</td>
+        <td data-label="สถานะ">${it.hidden ? '<span class="badge b-muted">ซ่อนอยู่</span>' : '<span class="badge b-ok">ใช้งาน</span>'}</td>
+        <td class="r no-label nowrap"><button class="btn btn-sm btn-ghost" type="button" data-edit="${it.id}" aria-label="แก้ไข ${esc(it.name)}">${icon('edit')}แก้ไข</button>${it.hidden
+          ? `<button class="btn btn-sm btn-ghost" type="button" data-show="${it.id}" aria-label="แสดง ${esc(it.name)}">${icon('eye')}แสดง</button>`
+          : `<button class="btn btn-sm btn-ghost" type="button" data-hide="${it.id}" aria-label="ซ่อน ${esc(it.name)}">${icon('eyeoff')}ซ่อน</button>`}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ---------- แท็บชุดอุปกรณ์ ---------- */
+  const ORDER = { student: 0, item: 1, fixed: 2 };
+  function renderKits() {
+    const sh = $('show-hidden-types').checked;
+    $('hidden-types-count').textContent = TYPES.filter(t => t.hidden).length;
+    $('kits-count').textContent = TYPES.filter(t => !t.hidden).length;
+    $('kits').innerHTML = TYPES.filter(t => sh || !t.hidden).map(t => {
+      const name = typeName(t);
+      const rules = [...t.rules].sort((a, b) => ORDER[a.basis] - ORDER[b.basis]);
+      const calc = calcFor(t, t.mode);
+      const loopAny = !calcFor(t, 'test') || !calcFor(t, 'give');
+      const noStudent = t.rules.length && !t.rules.some(r => r.basis === 'student');
+      const list = rules.length ? `<ul class="rules" aria-label="อุปกรณ์ในชุด ${esc(name)}">${rules.map(r => {
+        const hid = r.items.every(id => item(id).hidden) || (r.base && item(r.base).hidden);
+        return `<li class="${r.basis === 'item' ? 'is-child' : ''}">
+          <span class="txt">${ruleText(r)}${USE[r.use]}${hid ? ' <span class="badge b-muted">ซ่อนอยู่ — ไม่ถูกคำนวณ</span>' : ''}
+            ${isGroup(r) ? `<span class="alts">เลือกได้: ${r.items.map(id => esc(item(id).name)).join(' / ')}</span>` : ''}</span>
+          <span class="rule-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-rule-edit="${t.id}|${r.id}" aria-label="แก้ไข: ${esc(ruleTextPlain(r))}" title="แก้ไข">${icon('edit')}</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-rule-del="${t.id}|${r.id}" aria-label="ลบ: ${esc(ruleTextPlain(r))}" title="ลบออกจากชุด" style="color:var(--danger-fg)">${icon('x')}</button>
+          </span></li>`;
+      }).join('')}</ul>` : `<div class="kit-empty"><strong style="color:var(--ink)">ยังไม่มีอุปกรณ์ในชุดนี้</strong><div class="small">เริ่มจากตัวหุ่น เช่น "หุ่น ${esc(name)} 1 ตัว ต่อ เด็ก 1 คน"</div></div>`;
+      const warn = loopAny
+        ? `<div class="alert alert-danger kit-warn">${icon('alert')}<div>มีบรรทัดที่คิดวนกัน (เช่น ก ต่อ ข และ ข ต่อ ก) — คำนวณไม่ได้</div></div>`
+        : noStudent ? `<div class="alert alert-warn kit-warn">${icon('alert')}<div>ยังไม่มีบรรทัดที่ "คิดต่อจำนวนเด็ก" — หุ่นและของที่คิดต่อหุ่นจะได้ 0</div></div>` : '';
+      const seg = `<span class="seg" role="group" aria-label="ตัวอย่างการคำนวณของ ${esc(name)}">
+          <button type="button" data-mode="${t.id}|test" aria-pressed="${t.mode === 'test'}">ไปทดสอบ</button>
+          <button type="button" data-mode="${t.id}|give" aria-pressed="${t.mode === 'give'}">ให้โรงเรียน</button></span>`;
+      const sample = rules.length && calc ? `<div class="kit-sample">${seg}
+          <div class="muted">${esc(ctxText(t.mode, t))} → ${t.mode === 'test' ? 'ต้องพาไป' : 'ต้องให้'}:</div>
+          <div class="chips">${calc.list.length ? calc.list.map(x => `<span class="chip">${esc(x.name)} <b>${fmt(x.n)}</b> ${esc(x.unit)}${x.parts.length > 1 ? ` <span class="xs muted">(${x.parts.join(' + ')})</span>` : ''}</span>`).join('') : '<span class="muted">— ไม่มีของที่ใช้ตอนนี้ —</span>'}</div>
+          ${t.mode === 'test' ? '<div class="note">ถ่านชาร์จสำรองไม่คิดให้ตอนไปทดสอบ — เจ้าหน้าที่เพิ่มเองในหน้าไปทดสอบ</div>' : ''}
+        </div>` : '';
+      return `<article class="card kit${t.hidden ? ' is-hidden-kit' : ''}" aria-labelledby="kh-${t.id}">
+        <div class="card-head">
+          ${robotPic(t)}
+          <div class="title"><h2 id="kh-${t.id}">${esc(name)} ${t.hidden ? '<span class="badge b-muted">ซ่อนอยู่</span>' : ''}</h2>
+          <span class="schools">${t.schools ? `ใช้ใน ${t.schools} โรงเรียน` : 'ยังไม่มีโรงเรียนที่ใช้ชื่อนี้ใน edu'}</span></div>
+          <div class="right">
+            <button class="btn btn-sm btn-ghost" type="button" data-type-rename="${t.id}" aria-label="เปลี่ยนชื่อ ${esc(name)}">${icon('edit')}<span class="hide-sm">เปลี่ยนชื่อ</span></button>
+            ${t.hidden
+              ? `<button class="btn btn-sm btn-ghost" type="button" data-type-show="${t.id}" aria-label="แสดง ${esc(name)}">${icon('eye')}<span class="hide-sm">แสดง</span></button>`
+              : `<button class="btn btn-sm btn-ghost" type="button" data-type-hide="${t.id}" aria-label="ซ่อน ${esc(name)}">${icon('eyeoff')}<span class="hide-sm">ซ่อน</span></button>`}
+          </div>
+        </div>
+        ${t.variant ? `<div class="kit-note">${icon('info')}<span>EDU ส่งมาเป็น ${esc(t.edu)} — เลือกรุ่นให้โรงเรียนในหน้าโรงเรียน</span></div>` : ''}
+        <div class="kit-spare"><span class="lbl">ชุดสำรองตอนไปทดสอบ:</span> <strong>${t.spare} ชุด</strong>
+          <button class="btn btn-sm btn-ghost" type="button" data-spare="${t.id}" aria-label="แก้จำนวนชุดสำรองของ ${esc(name)}">${icon('edit')}แก้</button></div>
+        ${list}${warn}${sample}
+        <div class="card-foot"><button class="btn btn-sm" type="button" data-rule-add="${t.id}">${icon('plus')}เพิ่มอุปกรณ์ในชุด</button></div>
+      </article>`;
+    }).join('');
+  }
+  const renderAll = () => { renderItems(); renderKits(); };
+
+  /* ---------- dialog ยืนยัน (ใช้ร่วม) ---------- */
+  const dc = $('dlg-confirm'); let onConfirm = null;
+  function confirmBox({ title, body, ok, cancel = 'ยกเลิก', then }) {
+    $('cf-title').textContent = title; $('cf-body').innerHTML = body; $('cf-ok').textContent = ok; $('cf-cancel').textContent = cancel;
+    onConfirm = then; dc.showModal();
+  }
+  dc.addEventListener('close', () => { if (dc.returnValue === 'ok' && onConfirm) onConfirm(); onConfirm = null; dc.returnValue = ''; });
+
+  /* ---------- รายการอุปกรณ์: เพิ่ม / แก้ไข / ซ่อน ---------- */
+  const di = $('dlg-item'); let editingItem = null;
+  function openItem(it) {
+    editingItem = it || null;
+    $('item-title').textContent = it ? 'แก้ไข: ' + it.name : 'เพิ่มรายการอุปกรณ์';
+    $('i-name').value = it ? it.name : ''; $('i-unit').value = it ? it.unit : '';
+    document.querySelector(`[name=kind][value=${it ? it.kind : 'loan'}]`).checked = true;
+    ['f-name', 'f-unit'].forEach(f => $(f).classList.remove('has-error'));
+    di.showModal(); $('i-name').focus();
+  }
+  $('add-item').addEventListener('click', () => openItem());
+  document.addEventListener('click', e => { if (e.target.closest('[data-add-item]')) openItem(); });
+  $('item-save').addEventListener('click', e => {
+    const name = $('i-name').value.trim(), unit = $('i-unit').value.trim();
+    const dup = ITEMS.some(i => i.name === name && i !== editingItem);
+    $('i-name-err').textContent = dup ? `มีรายการชื่อ "${name}" อยู่แล้ว ใช้ชื่ออื่น` : 'กรุณากรอกชื่อรายการ';
+    $('f-name').classList.toggle('has-error', !name || dup);
+    $('f-unit').classList.toggle('has-error', !unit);
+    if (!name || dup || !unit) { e.preventDefault(); (!name || dup ? $('i-name') : $('i-unit')).focus(); return; }
+    const kind = document.querySelector('[name=kind]:checked').value;
+    if (editingItem) Object.assign(editingItem, { name, unit, kind });
+    else ITEMS.push({ id: 'n' + Date.now(), name, unit, kind, total: 0 });
+  });
+  di.addEventListener('close', () => { if (di.returnValue === 'ok') { renderAll(); toast(editingItem ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มรายการแล้ว'); } di.returnValue = ''; });
+
+  $('item-rows').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.edit) { const it = ITEMS[b.dataset.edit]; document.getElementById('item-title').textContent = 'แก้ไข: ' + it.name; document.getElementById('i-name').value = it.name; document.getElementById('i-unit').value = it.unit; di.showModal(); }
-    if (b.dataset.hide) { current = ITEMS[b.dataset.hide]; document.getElementById('hide-name').textContent = current.name; dh.showModal(); }
-    if (b.dataset.show) { ITEMS[b.dataset.show].hidden = false; render(); toast('แสดงรายการแล้ว'); }
+    if (b.dataset.edit) openItem(item(b.dataset.edit));
+    if (b.dataset.show) { item(b.dataset.show).hidden = false; renderAll(); toast('แสดงรายการแล้ว'); }
+    if (b.dataset.hide) {
+      const it = item(b.dataset.hide), used = usedIn(it.id);
+      confirmBox({
+        title: 'ซ่อนรายการนี้?', ok: 'ซ่อนรายการ', cancel: 'ไม่ซ่อน',
+        body: `<p><strong>${esc(it.name)}</strong> จะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ</p>` +
+          (used.length ? `<div class="alert alert-warn" style="margin-top:10px">${icon('alert')}<div>รายการนี้อยู่ในชุด <strong>${used.map(esc).join(', ')}</strong> — จะไม่ถูกคำนวณจนกว่าจะแสดงอีกครั้ง (ถ้าเป็นแบบหนึ่งของ "เลือกได้หลายแบบ" แบบที่เหลือยังใช้ได้)</div></div>` : '') +
+          `<p class="small muted" style="margin-top:8px">ของที่ยังมีอยู่ในสำนักงานและประวัติจะไม่หาย กลับมาแสดงใหม่ได้ทุกเมื่อ</p>`,
+        then: () => { it.hidden = true; renderAll(); toast('ซ่อนรายการแล้ว'); },
+      });
+    }
   });
-  document.getElementById('item-save').addEventListener('click', e => {
-    const ok = document.getElementById('i-name').value.trim() !== '';
-    document.getElementById('f-name').classList.toggle('has-error', !ok);
-    if (!ok) { e.preventDefault(); document.getElementById('i-name').focus(); }
+  $('show-hidden').addEventListener('change', renderItems);
+
+  /* ---------- ชนิดหุ่น: เพิ่ม / เปลี่ยนชื่อ / ซ่อน / ชุดสำรอง ---------- */
+  const dt = $('dlg-type'); let editingType = null;
+  const typePreview = () => { const e = $('t-edu').value.trim(), v = $('t-variant').value.trim(); $('t-preview').textContent = e ? (v ? `${e} (${v})` : e) : '—'; };
+  function openType(t) {
+    editingType = t || null;
+    $('type-title').textContent = t ? 'เปลี่ยนชื่อชนิดหุ่น' : 'เพิ่มชนิดหุ่น';
+    $('t-edu').value = t ? t.edu : ''; $('t-variant').value = t ? t.variant : '';
+    $('rename-note').hidden = !t; $('f-type').classList.remove('has-error'); typePreview();
+    dt.showModal(); $('t-edu').focus();
+  }
+  $('type-form').addEventListener('input', typePreview);
+  $('add-type').addEventListener('click', () => openType());
+  document.addEventListener('click', e => { if (e.target.closest('[data-add-type]')) openType(); });
+  $('type-save').addEventListener('click', e => {
+    const edu = $('t-edu').value.trim(), variant = $('t-variant').value.trim();
+    const dup = TYPES.some(t => t.edu === edu && t.variant === variant && t !== editingType);
+    $('t-edu-err').textContent = dup ? `มีชนิดหุ่น "${variant ? `${edu} (${variant})` : edu}" อยู่แล้ว` : 'กรุณากรอกชื่อชนิดหุ่นตาม edu';
+    $('f-type').classList.toggle('has-error', !edu || dup);
+    if (!edu || dup) { e.preventDefault(); $('t-edu').focus(); return; }
+    if (editingType) Object.assign(editingType, { edu, variant });
+    else TYPES.push({ id: 'ty' + Date.now(), edu, variant, schools: 0, spare: 2, mode: 'test', rules: [] });
   });
-  di.addEventListener('close', () => { if (di.returnValue === 'ok') toast('บันทึกรายการแล้ว'); di.returnValue = ''; document.getElementById('f-name').classList.remove('has-error'); });
-  dh.addEventListener('close', () => { if (dh.returnValue === 'ok') { current.hidden = true; render(); toast('ซ่อนรายการแล้ว'); } dh.returnValue = ''; });
-  // ตัวอย่างการคำนวณ
-  document.getElementById('item-form').addEventListener('input', () => {
-    const r = document.querySelector('[name=rate]:checked').value, u = document.getElementById('i-unit').value || 'ชิ้น';
-    document.getElementById('u1').textContent = u;
-    const lines = [...document.querySelectorAll('.rate-line')];
-    if (r === 'kid') { const [a, b] = lines[0].querySelectorAll('input'); document.getElementById('preview').innerHTML = `ตัวอย่าง: เด็ก 30 คน → ต้องใช้ <strong>${Math.ceil(30 * (+a.value || 0) / (+b.value || 1))}</strong> ${u}`; }
-    if (r === 'item') { const ins = lines[1].querySelectorAll('input'), sel = lines[1].querySelector('select').value; document.getElementById('preview').innerHTML = `ตัวอย่าง: ${sel} 30 ชิ้น → ต้องใช้ <strong>${Math.ceil(30 * (+ins[0].value || 0) / (+ins[1].value || 1))}</strong> ${u} (ปัดขึ้น)`; }
-    if (r === 'none') document.getElementById('preview').textContent = 'รายการนี้จะไม่ถูกคำนวณอัตโนมัติ';
+  dt.addEventListener('close', () => { if (dt.returnValue === 'ok') { renderAll(); toast(editingType ? 'เปลี่ยนชื่อแล้ว' : 'เพิ่มชนิดหุ่นแล้ว — ใส่อุปกรณ์ในชุดต่อได้เลย'); } dt.returnValue = ''; });
+
+  const ds = $('dlg-spare'); let spareType = null;
+  ds.addEventListener('close', () => {
+    if (ds.returnValue === 'ok') { spareType.spare = Math.max(0, parseInt($('s-qty').value, 10) || 0); renderKits(); toast('บันทึกชุดสำรองแล้ว'); }
+    ds.returnValue = '';
   });
-  render();
+
+  /* ---------- อุปกรณ์ในชุด: เพิ่ม / แก้ไข / ลบ ---------- */
+  const dr = $('dlg-rule'); let rType = null, rRule = null;
+  const radio = n => document.querySelector(`[name=${n}]:checked`).value;
+  const setRadio = (n, v) => { document.querySelector(`[name=${n}][value="${v}"]`).checked = true; };
+  const pickedItems = () => radio('pick') === 'one' ? ($('r-item').value ? [$('r-item').value] : []) : [...$('r-alts').querySelectorAll('input:checked')].map(c => c.value);
+  // ใช้เป็นฐานได้เฉพาะอุปกรณ์อย่างเดียว (ไม่ใช่กลุ่มเลือกได้หลายแบบ) ที่อยู่ในชุดนี้ และไม่ใช่ตัวมันเอง
+  const baseChoices = () => { const mine = pickedItems(); return [...new Set(rType.rules.filter(r => !isGroup(r) && r !== rRule).map(r => r.items[0]))].filter(id => !mine.includes(id) && !item(id).hidden); };
+
+  function openRule(type, rule) {
+    rType = type; rRule = rule || null;
+    $('rule-title').textContent = (rule ? 'แก้ไขอุปกรณ์ในชุด ' : 'เพิ่มอุปกรณ์ในชุด ') + typeName(type);
+    const vis = ITEMS.filter(i => !i.hidden);
+    $('r-item').innerHTML = '<option value="">— เลือกอุปกรณ์ —</option>' + vis.map(i => `<option value="${i.id}">${esc(i.name)} (${esc(i.unit)})</option>`).join('');
+    $('r-alts').innerHTML = vis.map(i => `<label class="check"><input type="checkbox" value="${i.id}"> <span>${esc(i.name)}</span></label>`).join('');
+    const grp = rule && isGroup(rule);
+    setRadio('pick', grp ? 'alt' : 'one');
+    $('r-item').value = rule && !grp ? rule.items[0] : '';
+    $('r-label').value = grp ? rule.label : '';
+    $('r-alts').querySelectorAll('input').forEach(c => c.checked = !!(grp && rule.items.includes(c.value)));
+    setRadio('basis', rule ? rule.basis : (type.rules.length ? 'item' : 'student'));
+    setRadio('use', rule ? rule.use : 'both');
+    $('r-qty').value = rule ? rule.qty : 1; $('r-per').value = rule ? rule.per : 1;
+    fillBase(rule ? rule.base : null);
+    $('rule-err').hidden = true; $('rate-err').hidden = true;
+    ['f-ritem', 'f-rlabel', 'f-ralts'].forEach(f => $(f).classList.remove('has-error'));
+    updateRule(); dr.showModal(); (grp ? $('r-label') : $('r-item')).focus();
+  }
+  function fillBase(keep) {
+    const ch = baseChoices(), cur = keep || $('r-base').value;
+    $('r-base').innerHTML = ch.map(id => `<option value="${id}">${esc(item(id).name)}</option>`).join('');
+    if (ch.includes(cur)) $('r-base').value = cur;
+    else { const robot = rType.rules.find(r => r.basis === 'student' && !isGroup(r) && ch.includes(r.items[0])); if (robot) $('r-base').value = robot.items[0]; }
+    // ถ้าไม่มีรายการอื่นในชุด เลือก "ต่อรายการอื่น" ไม่ได้
+    const none = ch.length === 0, opt = $('basis-item-opt'), rb = opt.querySelector('input');
+    rb.disabled = none; opt.classList.toggle('is-disabled', none);
+    $('basis-item-desc').textContent = none ? 'ต้องมีอุปกรณ์อื่นในชุดนี้ก่อน' : 'เช่น รีโมท 1 อัน ต่อหุ่น 1 ตัว';
+    if (none && rb.checked) setRadio('basis', 'student');
+  }
+  function draftRule() {
+    const b = radio('basis'), alt = radio('pick') === 'alt';
+    return { id: rRule ? rRule.id : 'draft', items: pickedItems(), label: alt ? $('r-label').value.trim() : '', basis: b,
+      base: b === 'item' ? $('r-base').value : null, qty: parseFloat($('r-qty').value), per: b === 'fixed' ? 1 : parseFloat($('r-per').value), use: radio('use') };
+  }
+  function updateRule() {
+    const alt = radio('pick') === 'alt';
+    $('f-ritem').hidden = alt; $('alt-box').hidden = !alt;
+    const d = draftRule(), b = d.basis, first = item(d.items[0]);
+    const nm = alt ? (d.label || 'ชื่อเรียกรวม') : (first ? first.name : 'อุปกรณ์');
+    $('rl-item').textContent = nm;
+    $('rl-unit').textContent = first ? first.unit : 'ชิ้น';
+    $('rl-kid').hidden = b !== 'student'; $('r-base').hidden = b !== 'item'; $('rl-fixed').hidden = b !== 'fixed';
+    $('r-per').hidden = b === 'fixed'; $('rl-perunit').hidden = b === 'fixed';
+    $('rl-perunit').textContent = b === 'student' ? 'คน' : (item(d.base)?.unit || '');
+    $('round-note').textContent = b === 'fixed' ? 'ได้จำนวนนี้ทุกครั้ง ไม่ขึ้นกับจำนวนเด็กหรือจำนวนชุด' : 'ผลลัพธ์ปัดขึ้นเสมอ เช่น สนาม 1 แผ่น ต่อหุ่น 4 ตัว → หุ่น 30 ตัว ใช้สนาม 8 แผ่น';
+    const pv = $('rule-preview');
+    if (!d.items.length || (alt && (d.items.length < 2 || !d.label))) { pv.innerHTML = `<span class="muted">${alt ? 'ใส่ชื่อเรียกรวม และเลือกอย่างน้อย 2 แบบ' : 'เลือกอุปกรณ์'} เพื่อดูตัวอย่างการคำนวณ</span>`; return; }
+    if (!(d.qty > 0) || !(d.per > 0)) { pv.innerHTML = '<span class="muted">ใส่จำนวนให้ครบเพื่อดูตัวอย่าง</span>'; return; }
+    const others = rType.rules.filter(r => r !== rRule), all = [...others, d];
+    const label = alt ? groupName(d) : first.name;
+    const lines = ['test', 'give'].filter(m => d.use === 'both' || d.use === m).map(m => {
+      const c = calcFor(rType, m, all);
+      if (!c) return `<div class="chain" style="color:var(--danger-fg)">บรรทัดนี้ทำให้คิดวนกัน (${esc(nm)} กับ ${esc(item(d.base).name)} คิดจากกันและกัน) — เลือกรายการอื่น</div>`;
+      const n = c.per[d.id], mid = d.basis === 'item' ? ` → ${esc(item(d.base).name)} ${fmt(c.base(d))} ${esc(item(d.base).unit)}` : '';
+      const e = c.list.find(x => x.parts.length > 1 && (alt ? x.key.startsWith('g:') && x.name === groupName(d) : x.key === d.items[0]));
+      return `<div class="chain">ตัวอย่าง ${esc(ctxText(m, rType))}${mid} → <strong>${esc(label)} ${fmt(n)} ${esc(first.unit)}</strong>` +
+        (e ? ` <span class="xs muted">(รวมกับบรรทัดอื่นในชุด = ${fmt(e.n)})</span>` : '') + '</div>';
+    });
+    pv.innerHTML = lines.join('');
+  }
+  $('rule-form').addEventListener('input', e => { if (['r-item', 'r-alts'].includes(e.target.id) || e.target.closest('#r-alts') || e.target.name === 'pick') fillBase(); updateRule(); });
+  $('rule-form').addEventListener('change', updateRule);
+
+  $('rule-save').addEventListener('click', e => {
+    const d = draftRule(), alt = radio('pick') === 'alt';
+    const units = new Set(d.items.map(id => item(id).unit));
+    const eItem = !alt && !d.items.length, eLabel = alt && !d.label, eAlts = alt && (d.items.length < 2 || units.size > 1);
+    $('alts-err').textContent = units.size > 1 ? 'แบบที่เลือกต้องใช้หน่วยนับเดียวกัน' : 'เลือกอย่างน้อย 2 แบบ';
+    $('f-ritem').classList.toggle('has-error', eItem); $('f-rlabel').classList.toggle('has-error', eLabel); $('f-ralts').classList.toggle('has-error', eAlts);
+    const badNum = !(d.qty > 0) || !(d.per > 0);
+    $('rate-err').hidden = !badNum;
+    if (eItem || eLabel || eAlts || badNum) { e.preventDefault(); (eItem ? $('r-item') : eLabel ? $('r-label') : eAlts ? $('r-alts').querySelector('input') : $('r-qty')).focus(); return; }
+    const others = rType.rules.filter(r => r !== rRule), key = r => [...r.items].sort().join(',');
+    const overlap = (a, b) => a === 'both' || b === 'both' || a === b;
+    let err = '';
+    if (others.some(r => key(r) === key(d) && r.basis === d.basis && r.base === d.base && overlap(r.use, d.use)))
+      err = `ชุด ${esc(typeName(rType))} มี "${esc(alt ? d.label : item(d.items[0]).name)} ต่อ ${d.basis === 'student' ? 'เด็ก' : d.basis === 'fixed' ? 'ครั้ง' : esc(item(d.base).name)}" อยู่แล้ว — แก้ไขบรรทัดเดิมแทน`;
+    else if (!calcFor(rType, 'test', [...others, d]) || !calcFor(rType, 'give', [...others, d])) err = 'บรรทัดนี้ทำให้คิดวนกัน — เลือกรายการที่ใช้คิดเป็นอย่างอื่น';
+    if (err) { e.preventDefault(); $('rule-err-text').innerHTML = err; $('rule-err').hidden = false; return; }
+    if (rRule) Object.assign(rRule, d); else rType.rules.push({ ...d, id: 'r' + (++seq) });
+  });
+  dr.addEventListener('close', () => { if (dr.returnValue === 'ok') { renderAll(); toast(rRule ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มในชุดแล้ว'); } dr.returnValue = ''; });
+
+  $('kits').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset, type = id => TYPES.find(t => t.id === id);
+    if (d.mode) { const [tid, m] = d.mode.split('|'); type(tid).mode = m; renderKits(); document.querySelector(`[data-mode="${tid}|${m}"]`).focus(); }
+    if (d.spare) { spareType = type(d.spare); $('spare-title').textContent = 'ชุดสำรองตอนไปทดสอบ — ' + typeName(spareType); $('s-qty').value = spareType.spare; ds.showModal(); $('s-qty').focus(); }
+    if (d.ruleAdd) openRule(type(d.ruleAdd));
+    if (d.ruleEdit) { const [tid, rid] = d.ruleEdit.split('|'), t = type(tid); openRule(t, t.rules.find(r => r.id === rid)); }
+    if (d.ruleDel) {
+      const [tid, rid] = d.ruleDel.split('|'), t = type(tid), r = t.rules.find(x => x.id === rid);
+      // ถ้าลบบรรทัดสุดท้ายของอุปกรณ์นั้นในชุด บรรทัดที่คิดจากมันต้องลบไปด้วย
+      const last = !isGroup(r) && t.rules.filter(x => !isGroup(x) && x.items[0] === r.items[0]).length === 1;
+      const deps = last ? t.rules.filter(x => x.base === r.items[0]) : [];
+      confirmBox({
+        title: `ลบออกจากชุด ${typeName(t)}?`, ok: deps.length ? `ลบ ${deps.length + 1} บรรทัด` : 'ลบบรรทัดนี้', cancel: 'ไม่ลบ',
+        body: `<p>${ruleText(r)}${USE[r.use]}</p>` +
+          (deps.length ? `<div class="alert alert-warn" style="margin-top:10px">${icon('alert')}<div>บรรทัดเหล่านี้คิดจาก ${esc(item(r.items[0]).name)} จะถูกลบไปด้วย:<ul style="margin:4px 0 0;padding-left:18px">${deps.map(x => `<li>${ruleText(x)}</li>`).join('')}</ul></div></div>` : '') +
+          `<p class="small muted" style="margin-top:8px">ไม่กระทบสต็อกและประวัติ · รายการไปทดสอบ / ให้โรงเรียนที่สร้างไว้แล้วไม่เปลี่ยน · เพิ่มกลับได้ภายหลัง</p>`,
+        then: () => { t.rules = t.rules.filter(x => x !== r && !deps.includes(x)); renderAll(); toast('ลบออกจากชุดแล้ว'); },
+      });
+    }
+    if (d.typeRename) openType(type(d.typeRename));
+    if (d.typeShow) { type(d.typeShow).hidden = false; renderAll(); toast('แสดงชนิดหุ่นแล้ว'); }
+    if (d.typeHide) {
+      const t = type(d.typeHide), nm = typeName(t);
+      confirmBox({
+        title: `ซ่อนชนิดหุ่น ${nm}?`, ok: 'ซ่อนชนิดหุ่น', cancel: 'ไม่ซ่อน',
+        body: `<p>โรงเรียนที่ใช้ ${esc(nm)}${t.schools ? ` (${t.schools} โรงเรียน)` : ''} จะ<strong>ไม่มีตารางคำนวณ</strong>ตอนไปทดสอบและตอนให้โรงเรียน — ต้องเลือกของเอง</p><p class="small muted" style="margin-top:8px">อุปกรณ์ในชุดยังเก็บไว้ครบ กลับมาแสดงใหม่ได้ทุกเมื่อ</p>`,
+        then: () => { t.hidden = true; renderAll(); toast('ซ่อนชนิดหุ่นแล้ว'); },
+      });
+    }
+  });
+  $('show-hidden-types').addEventListener('change', renderKits);
+  $('sample-kids').addEventListener('input', renderKits);
+  $('sample-give').addEventListener('input', renderKits);
+
+  renderAll();
 </script>
 </body>
 </html>

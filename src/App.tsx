@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { RequireAdmin, RequireAuth } from './auth/guards'
@@ -7,6 +8,17 @@ import { isSupabaseConfigured } from './lib/supabase'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+
+// หน้าของแอดมิน โหลดแยกไฟล์ (คนทั่วไปไม่ต้องโหลด)
+const ItemsPage = lazy(() => import('./pages/admin/items/ItemsPage'))
+
+function PageLoading() {
+  return (
+    <p className="muted" role="status" style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+      <span className="spinner" aria-hidden="true" /> กำลังโหลด…
+    </p>
+  )
+}
 
 function App() {
   if (!isSupabaseConfigured) return <ConfigMissingScreen />
@@ -26,7 +38,14 @@ function App() {
               <Route path="directory" element={<PlaceholderPage title="โรงเรียน / สำนักงาน" />} />
               <Route path="admin" element={<RequireAdmin />}>
                 <Route index element={<NotFoundPage />} />
-                <Route path="items" element={<PlaceholderPage title="จัดการอุปกรณ์" />} />
+                <Route
+                  path="items"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <ItemsPage />
+                    </Suspense>
+                  }
+                />
                 <Route path="users" element={<PlaceholderPage title="จัดการผู้ใช้" />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
