@@ -1,0 +1,3 @@
+# เว็บใช้ภายในองค์กร — ไม่ให้ search engine เก็บ
+User-agent: *
+Disallow: /
