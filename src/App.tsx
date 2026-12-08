@@ -11,6 +11,7 @@ import { PlaceholderPage } from './pages/PlaceholderPage'
 
 // หน้าของแอดมิน โหลดแยกไฟล์ (คนทั่วไปไม่ต้องโหลด)
 const ItemsPage = lazy(() => import('./pages/admin/items/ItemsPage'))
+const DirectoryPage = lazy(() => import('./pages/directory/DirectoryPage'))
 
 function PageLoading() {
   return (
@@ -35,7 +36,14 @@ function App() {
               <Route path="move" element={<PlaceholderPage title="ย้ายของ" desc="ย้ายของระหว่างสำนักงาน" />} />
               <Route path="count" element={<PlaceholderPage title="ตรวจนับ" desc="นับของในคลังเทียบกับระบบ" />} />
               <Route path="history" element={<PlaceholderPage title="ประวัติ" desc="ทุกการบันทึก ใครทำ เมื่อไร" />} />
-              <Route path="directory" element={<PlaceholderPage title="โรงเรียน / สำนักงาน" />} />
+              <Route
+                path="directory"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <DirectoryPage />
+                  </Suspense>
+                }
+              />
               <Route path="admin" element={<RequireAdmin />}>
                 <Route index element={<NotFoundPage />} />
                 <Route

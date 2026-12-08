@@ -1,6 +1,7 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context'
+import { supabase } from '../lib/supabase'
 import { ROLE_LABEL } from '../auth/types'
 import { Icon } from './Icon'
 import { NAV_ADMIN, NAV_MAIN, labelForPath, type NavItem } from './nav'
@@ -20,6 +21,28 @@ export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
   const sheetRef = useRef<HTMLDialogElement>(null)
+
+  // ชื่อสำนักงานที่เจ้าหน้าที่ดูแล (แสดงในบรรทัดสิทธิ์ เมื่อดูแล 1–2 แห่ง)
+  const showOfficeNames = profile?.role === 'staff' && !profile.all_offices && officeIds.length > 0 && officeIds.length <= 2
+  const officeKey = officeIds.join(',')
+  const [officeNames, setOfficeNames] = useState<{ key: string; names: string[] } | null>(null)
+  useEffect(() => {
+    if (!showOfficeNames || !supabase) return
+    let alive = true
+    const ids = officeKey.split(',')
+    void supabase
+      .from('offices')
+      .select('id, name')
+      .in('id', ids)
+      .then(({ data }) => {
+        if (!alive || !data) return
+        const byId = new Map((data as { id: string; name: string }[]).map((o) => [o.id, o.name]))
+        setOfficeNames({ key: officeKey, names: ids.map((id) => byId.get(id) ?? id) })
+      })
+    return () => {
+      alive = false
+    }
+  }, [showOfficeNames, officeKey])
 
   // ปิดแผ่นเมนู แล้วย้ายโฟกัสไปที่เนื้อหาหน้าใหม่ (ให้โปรแกรมอ่านหน้าจอรู้ว่าเปลี่ยนหน้า)
   const closeSheetToContent = () => {
@@ -47,7 +70,9 @@ export function AppShell() {
   const scope =
     profile.role !== 'staff' || profile.all_offices
       ? 'ทุกสำนักงาน'
-      : officeIds.length > 0
+      : showOfficeNames && officeNames?.key === officeKey
+        ? officeNames.names.map((n) => n.replace(/^สำนักงาน\s*/, '')).join(', ')
+        : officeIds.length > 0
         ? `ดูแล ${officeIds.length} สำนักงาน`
         : 'ยังไม่ได้กำหนดสำนักงาน'
   const roleLine = `${roleLabel} · ${scope}`

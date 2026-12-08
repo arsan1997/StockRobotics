@@ -13,6 +13,36 @@
   .sync .src { display: flex; align-items: center; gap: 10px; }
   .sync .src .feed-icon { width: 36px; height: 36px; }
   .sync .src .feed-icon svg { width: 20px; height: 20px; }
+  .banners { display: grid; gap: 8px; margin-bottom: 16px; }
+  .banners .alert .btn { margin-left: auto; }
+  /* ชนิดหุ่นของโรงเรียน */
+  .rtypes { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .rtype { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rtype img { width: 22px; height: 22px; flex: none; }
+  .rtype .nm { font-weight: 500; }
+  .rtype .unknown-ic { width: 22px; height: 22px; border-radius: 4px; border: 1px dashed var(--line-strong); display: grid; place-items: center; color: var(--ink-2); font-size: 11px; }
+  .var-btn { min-height: 26px; padding: 2px 8px; font-size: var(--fs-xs); }
+  .rooms-btn { white-space: nowrap; }
+  .t td.kids-none { color: var(--warn-fg); font-weight: 600; }
+  /* dialog เลือกรุ่น */
+  .choice .opt-ic { width: 40px; height: 40px; flex: none; }
+  .choice label.with-ic { align-items: center; }
+  /* dialog ห้องเรียน */
+  .room-max > * { background: #FFF8F3; }
+  @media (max-width: 860px) {
+    .banners .alert { flex-wrap: wrap; }
+    .banners .alert .btn { margin-left: 28px; }
+    .filters .check { min-height: var(--tap); }
+    .var-btn { min-height: 36px; padding: 4px 10px; }
+    .rooms-btn { min-height: var(--tap); }
+    .t.stack-sm td .rtypes { align-items: flex-end; }
+    .t.stack-sm td .rtype { justify-content: flex-end; }
+  }
+  @container (width < 560px) {
+    .t.stack-sm td.rt-cell { display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+    .t.stack-sm td.rt-cell::before { float: none; flex: none; }
+    .t.stack-sm td.rt-cell .rtypes { align-items: flex-end; }
+  }
 </style>
 </head>
 <body data-page="directory" data-state="normal" data-role="admin">
@@ -24,7 +54,7 @@
       <div id="demo-bar"></div>
 
       <div class="page-head">
-        <div><h1>โรงเรียน / สำนักงาน</h1><p class="desc">รายชื่อดึงมาจากระบบ edu อัตโนมัติวันละครั้ง — แก้ไขในหน้านี้ไม่ได้ ต้องแก้ที่ระบบ edu</p></div>
+        <div><h1>โรงเรียน / สำนักงาน</h1><p class="desc">รายชื่อ จำนวนห้อง จำนวนเด็ก และชนิดหุ่น ดึงมาจากระบบ edu อัตโนมัติทุกวัน — แก้ได้ที่ระบบ edu เท่านั้น (ยกเว้น "รุ่นของหุ่น" ที่เลือกในหน้านี้)</p></div>
       </div>
 
       <!-- แถบดึงข้อมูล -->
@@ -32,53 +62,66 @@
         <div class="sync">
           <div class="src"><span class="feed-icon b-info" data-icon="refresh"></span>
             <div><strong>ข้อมูลจากระบบ edu</strong>
-              <div class="small muted" id="sync-text">ดึงล่าสุด: <strong>วันนี้ 06:00 น.</strong> (อัตโนมัติ) · 4 สำนักงาน · 126 โรงเรียน</div></div></div>
+              <div class="small muted" id="sync-text">ดึงล่าสุด: <strong>วันนี้ 05:00 น.</strong> (อัตโนมัติ) · 5 สำนักงาน · 48 โรงเรียน · 466 ห้อง · เด็ก 11,761 คน</div></div></div>
           <button class="btn btn-blue need-edit" type="button" id="sync" style="margin-left:auto" data-icon="refresh">ดึงข้อมูลล่าสุด</button>
         </div>
-        <div class="alert alert-ok" id="sync-ok" hidden style="margin-top:12px"><span data-icon="check"></span><div>ดึงข้อมูลเรียบร้อย — โรงเรียนใหม่ 2 แห่ง, อัปเดตจำนวนเด็ก 14 แห่ง</div></div>
-        <div class="alert alert-danger" data-show-state="error" style="margin-top:12px"><span data-icon="alert"></span><div class="grow"><strong>ดึงข้อมูลจาก edu ไม่สำเร็จ</strong> (ระบบ edu ไม่ตอบ) — รายชื่อด้านล่างยังเป็นข้อมูลเดิมจากวันนี้ 06:00 น. ลองใหม่อีกครั้งภายหลัง</div></div>
+        <div class="alert alert-ok" id="sync-ok" hidden role="status" style="margin-top:12px"><span data-icon="check"></span><div>ดึงข้อมูลเรียบร้อย — ไม่มีโรงเรียนใหม่, อัปเดตจำนวนเด็ก 6 แห่ง</div></div>
+        <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-top:12px"><span data-icon="alert"></span><div class="grow"><strong>ดึงข้อมูลจาก edu ไม่สำเร็จ</strong> (ระบบ edu ไม่ตอบ) — รายชื่อด้านล่างยังเป็นข้อมูลเดิมจากวันนี้ 05:00 น. ลองใหม่อีกครั้งภายหลัง</div></div>
       </div>
 
       <div class="tabs" role="tablist" aria-label="ประเภทข้อมูล">
-        <button role="tab" id="t-sch" aria-controls="p-sch" aria-selected="true">โรงเรียน <span class="count">126</span></button>
-        <button role="tab" id="t-off" aria-controls="p-off">สำนักงาน <span class="count">4</span></button>
+        <button role="tab" id="t-sch" aria-controls="p-sch" aria-selected="true" data-icon="school">โรงเรียน <span class="count">48</span></button>
+        <button role="tab" id="t-off" aria-controls="p-off" data-icon="building">สำนักงาน <span class="count">5</span></button>
       </div>
 
       <section id="p-sch" role="tabpanel" aria-labelledby="t-sch">
+        <div class="banners" data-show-state="normal error">
+          <div class="alert alert-warn" id="var-banner"><span data-icon="alert"></span>
+            <div class="grow">มี <strong id="var-count">0</strong> โรงเรียนที่<strong>ยังไม่เลือกรุ่น Code &amp; Go</strong> — edu ส่งมาแค่ "Code &amp; Go" ต้องเลือกว่าเป็นรุ่นใส่ถ่านหรือชาร์จ ไม่งั้นตอนไปทดสอบ / ให้โรงเรียน จะคำนวณของไม่ได้
+              <div class="xs" id="var-scope" style="margin-top:2px"></div></div>
+            <button class="btn btn-sm" type="button" id="var-only-btn" aria-pressed="false">แสดงเฉพาะโรงเรียนเหล่านี้</button></div>
+          <div class="alert alert-info" id="unknown-banner"><span data-icon="info"></span>
+            <div class="grow">ชนิดหุ่นที่ยังไม่มีในเว็บคลัง: <strong>Matatalab</strong> (2 โรงเรียน) — โรงเรียนเหล่านี้จะไม่มีตารางคำนวณ
+              <span class="admin-only">· <a href="items.html">เพิ่มชนิดหุ่นในหน้าจัดการอุปกรณ์</a> (ชื่อต้องตรงกับ edu)</span></div></div>
+        </div>
+
         <div class="filters">
           <div class="field grow"><label for="q">ค้นหาโรงเรียน</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="q" type="search" placeholder="ชื่อโรงเรียน"></div></div>
-          <div class="field"><label for="fo">สำนักงาน</label><select class="input" id="fo"><option>ทุกสำนักงาน</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
+          <div class="field"><label for="fo">สำนักงาน</label><select class="input" id="fo"><option value="">ทุกสำนักงาน</option><option>ขอนแก่น</option><option>ปัตตานี</option><option>หาดใหญ่</option><option>สุราษฎร์ธานี</option><option>กรุงเทพฯ</option></select></div>
+          <div class="field"><label for="ft">ชนิดหุ่น</label><select class="input" id="ft"><option value="">ทุกชนิด</option><option>Code &amp; Go</option><option>Botley</option><option>Botzees</option><option>mBot2</option><option value="?">ยังไม่มีในเว็บคลัง</option></select></div>
+          <label class="check" style="padding-bottom:4px"><input type="checkbox" id="var-only"> <span>เฉพาะที่ยังไม่เลือกรุ่น (<span id="var-count2">0</span>)</span></label>
         </div>
+
         <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div></div>
         <div class="card" data-show-state="empty"><div class="empty"><span data-icon="school"></span><h3>ยังไม่มีรายชื่อโรงเรียน</h3><p>กด "ดึงข้อมูลล่าสุด" เพื่อดึงรายชื่อจากระบบ edu ครั้งแรก</p></div></div>
         <div class="card" data-show-state="normal error">
           <div class="table-wrap">
             <table class="t stack-sm">
-              <thead><tr><th>โรงเรียน</th><th>สำนักงาน</th><th>ปี / เทอม</th><th class="num">ห้อง</th><th class="num">เด็ก</th><th>ของที่โรงเรียนมี</th></tr></thead>
-              <tbody>
-                <tr><th>โรงเรียนบ้านหนองบัว</th><td data-label="สำนักงาน">เชียงใหม่</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">2</td><td class="num" data-label="เด็ก">32</td><td data-label="ของที่โรงเรียนมี" class="small">หุ่น R1 20 · สนาม 10</td></tr>
-                <tr><th>โรงเรียนวัดศรีสุข</th><td data-label="สำนักงาน">ขอนแก่น</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">2</td><td class="num" data-label="เด็ก">33</td><td data-label="ของที่โรงเรียนมี" class="small">หุ่น R1 8 · สนาม 8</td></tr>
-                <tr><th>โรงเรียนอนุบาลเมืองใหม่</th><td data-label="สำนักงาน">กรุงเทพ</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">1</td><td class="num" data-label="เด็ก">30</td><td data-label="ของที่โรงเรียนมี" class="small muted">ยังไม่มี</td></tr>
-                <tr><th>โรงเรียนเทศบาล 3</th><td data-label="สำนักงาน">หาดใหญ่</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">3</td><td class="num" data-label="เด็ก">40</td><td data-label="ของที่โรงเรียนมี" class="small">หุ่น R1 30 · สนาม 30</td></tr>
-                <tr><th>โรงเรียนบ้านแม่ริม</th><td data-label="สำนักงาน">เชียงใหม่</td><td data-label="ปี / เทอม">2569 / 2</td><td class="num" data-label="ห้อง">3</td><td class="num n-warn" data-label="เด็ก">ไม่มีข้อมูล</td><td data-label="ของที่โรงเรียนมี" class="small muted">ยังไม่มี</td></tr>
-              </tbody>
+              <caption class="sr-only">รายชื่อโรงเรียน</caption>
+              <thead><tr><th scope="col">โรงเรียน</th><th scope="col">สำนักงาน</th><th scope="col">ชนิดหุ่น</th><th scope="col" class="num">ห้อง</th><th scope="col" class="num">เด็ก</th><th scope="col">ของที่โรงเรียนมี</th><th scope="col"><span class="sr-only">ห้องเรียน</span></th></tr></thead>
+              <tbody id="rows"></tbody>
             </table>
           </div>
-          <div class="card-foot small muted">แสดง 5 จาก 126 โรงเรียน · จำนวนเด็กนับเฉพาะนักเรียนที่ยังเรียนอยู่ (จากระบบ edu)</div>
+          <div class="card-foot small muted" id="foot"></div>
         </div>
       </section>
 
       <section id="p-off" role="tabpanel" aria-labelledby="t-off" hidden>
-        <div class="card">
+        <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div></div></div>
+        <div class="card" data-show-state="empty"><div class="empty"><span data-icon="building"></span><h3>ยังไม่มีสำนักงาน</h3><p>กด "ดึงข้อมูลล่าสุด" เพื่อดึงข้อมูลจากระบบ edu</p></div></div>
+        <div class="card" data-show-state="normal error">
           <div class="table-wrap">
             <table class="t stack-sm">
-              <thead><tr><th>สำนักงาน</th><th class="num">โรงเรียน</th><th class="num">เด็กรวม</th><th class="num">ของในสำนักงาน</th><th>เจ้าหน้าที่ที่ดูแล</th></tr></thead>
+              <caption class="sr-only">รายชื่อสำนักงาน</caption>
+              <thead><tr><th scope="col">สำนักงาน</th><th scope="col" class="num">โรงเรียน</th><th scope="col" class="num">ห้อง</th><th scope="col" class="num">เด็กรวม</th><th scope="col" class="num">ของในสำนักงาน</th><th scope="col">เจ้าหน้าที่ที่ดูแล</th></tr></thead>
               <tbody>
-                <tr><th>สำนักงานเชียงใหม่</th><td class="num" data-label="โรงเรียน">42</td><td class="num" data-label="เด็กรวม">1,284</td><td class="num" data-label="ของในสำนักงาน">515</td><td data-label="เจ้าหน้าที่ที่ดูแล">น้ำฝน</td></tr>
-                <tr><th>สำนักงานขอนแก่น</th><td class="num" data-label="โรงเรียน">31</td><td class="num" data-label="เด็กรวม">956</td><td class="num" data-label="ของในสำนักงาน">273</td><td data-label="เจ้าหน้าที่ที่ดูแล">น้ำฝน, ภูมิ</td></tr>
-                <tr><th>สำนักงานกรุงเทพ</th><td class="num" data-label="โรงเรียน">35</td><td class="num" data-label="เด็กรวม">1,102</td><td class="num" data-label="ของในสำนักงาน">608</td><td data-label="เจ้าหน้าที่ที่ดูแล">แพรวา</td></tr>
-                <tr><th>สำนักงานหาดใหญ่</th><td class="num" data-label="โรงเรียน">18</td><td class="num" data-label="เด็กรวม">540</td><td class="num" data-label="ของในสำนักงาน">235</td><td data-label="เจ้าหน้าที่ที่ดูแล">อาร์ม</td></tr>
+                <tr><th scope="row">สำนักงานขอนแก่น</th><td class="num" data-label="โรงเรียน">14</td><td class="num" data-label="ห้อง">136</td><td class="num" data-label="เด็กรวม">3,420</td><td class="num" data-label="ของในสำนักงาน">612</td><td data-label="เจ้าหน้าที่ที่ดูแล">น้ำฝน, ภูมิ</td></tr>
+                <tr><th scope="row">สำนักงานปัตตานี</th><td class="num" data-label="โรงเรียน">8</td><td class="num" data-label="ห้อง">76</td><td class="num" data-label="เด็กรวม">1,905</td><td class="num" data-label="ของในสำนักงาน">288</td><td data-label="เจ้าหน้าที่ที่ดูแล">ฟาตีมะห์</td></tr>
+                <tr><th scope="row">สำนักงานหาดใหญ่</th><td class="num" data-label="โรงเรียน">10</td><td class="num" data-label="ห้อง">98</td><td class="num" data-label="เด็กรวม">2,512</td><td class="num" data-label="ของในสำนักงาน">430</td><td data-label="เจ้าหน้าที่ที่ดูแล">อาร์ม</td></tr>
+                <tr><th scope="row">สำนักงานสุราษฎร์ธานี</th><td class="num" data-label="โรงเรียน">7</td><td class="num" data-label="ห้อง">66</td><td class="num" data-label="เด็กรวม">1,630</td><td class="num" data-label="ของในสำนักงาน">254</td><td data-label="เจ้าหน้าที่ที่ดูแล">ก้อง</td></tr>
+                <tr><th scope="row">สำนักงานกรุงเทพฯ</th><td class="num" data-label="โรงเรียน">9</td><td class="num" data-label="ห้อง">90</td><td class="num" data-label="เด็กรวม">2,294</td><td class="num" data-label="ของในสำนักงาน">519</td><td data-label="เจ้าหน้าที่ที่ดูแล">แพรวา</td></tr>
               </tbody>
+              <tfoot><tr><th scope="row">รวม</th><td class="num" data-label="โรงเรียน">48</td><td class="num" data-label="ห้อง">466</td><td class="num" data-label="เด็กรวม">11,761</td><td class="num" data-label="ของในสำนักงาน">2,103</td><td data-label=""></td></tr></tfoot>
             </table>
           </div>
         </div>
@@ -87,16 +130,176 @@
   </div>
 </div>
 <nav class="bottomnav" id="bottomnav"></nav>
+
+<!-- ========== dialog: เลือกรุ่นของหุ่น ========== -->
+<dialog class="dlg" id="dlg-var" aria-labelledby="var-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="var-title">เลือกรุ่นหุ่น</h1></div>
+  <form method="dialog" novalidate>
+    <div class="dlg-body stack" id="var-body"></div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok" id="var-save">บันทึกรุ่น</button></div>
+  </form>
+</dialog>
+
+<!-- ========== dialog: ห้องเรียนของโรงเรียน ========== -->
+<dialog class="dlg" id="dlg-rooms" aria-labelledby="rooms-title" closedby="any">
+  <div class="dlg-head"><h1 id="rooms-title">ห้องเรียน</h1></div>
+  <form method="dialog">
+    <div class="dlg-body" id="rooms-body"></div>
+    <div class="dlg-foot"><button class="btn" value="cancel" autofocus>ปิด</button></div>
+  </form>
+</dialog>
+
 <script src="app.js"></script>
 <script>
-  document.getElementById('sync').addEventListener('click', e => {
+  /* ---------- ชนิดหุ่นในเว็บคลัง (ตรงกับหน้าจัดการอุปกรณ์) ---------- */
+  // ชนิดที่มีหลายรุ่น: edu ส่งมาชื่อเดียว เว็บคลังให้เลือกรุ่นต่อโรงเรียน (ตอนนี้มีแค่ Code & Go)
+  const ROBOTS = {
+    'Code & Go': { img: 'code-and-go', variants: [
+      { v: 'ใส่ถ่าน', d: 'ใช้ถ่านในตัวหุ่น — ตอนให้โรงเรียนแถมถ่านชาร์จสำรอง', badge: 'battery' },
+      { v: 'ชาร์จ', d: 'ชาร์จในตัว — ชุดมีสายชาร์จ Code & Go', badge: 'plug' },
+    ] },
+    'Botley': { img: 'botley' },
+    'Botzees': { img: 'botzees' },
+    'mBot2': { img: 'mbot2' },
+  };
+  // เจ้าหน้าที่ตัวอย่าง (น้ำฝน) ดูแลสำนักงานขอนแก่น
+  const STAFF_OFFICES = ['ขอนแก่น'];
+  const ROOM_NAMES = ['อ.2/1', 'อ.2/2', 'อ.3/1', 'อ.3/2', 'ป.1/1', 'ป.1/2'];
+
+  /* ---------- โรงเรียนตัวอย่าง (14 จาก 48) ---------- */
+  const S = (name, office, types, variant, rooms, has = '') => ({ name, office, types, variant: variant ? { 'Code & Go': variant } : {}, rooms, has });
+  const SCHOOLS = [
+    S('โรงเรียนบ้านโนนทัน', 'ขอนแก่น', ['Code & Go'], 'ชาร์จ', [28, 30, 27], 'หุ่น Code & Go (ชาร์จ) 20 · สนามไวนิล Code & Go 20'),
+    S('โรงเรียนเทศบาลวัดกลาง', 'ขอนแก่น', ['Code & Go', 'Botley'], null, [32, 31, 29, 30]),
+    S('โรงเรียนอนุบาลขอนแก่น', 'ขอนแก่น', ['Botley'], null, [25, 26, 24], 'หุ่น Botley 10 · รีโมท Botley 10'),
+    S('โรงเรียนบ้านหนองแวง', 'ขอนแก่น', ['Code & Go'], 'ใส่ถ่าน', [0, 0]),
+    S('โรงเรียนเทศบาล 1 (บ้านจะบังติกอ)', 'ปัตตานี', ['Code & Go'], null, [30, 28]),
+    S('โรงเรียนบ้านตะลุโบะ', 'ปัตตานี', ['Botzees'], null, [22, 24]),
+    S('โรงเรียนเทศบาล 4 (บ้านหาดใหญ่)', 'หาดใหญ่', ['mBot2'], null, [35, 34, 36], 'หุ่น mBot2 6 · แท็บเล็ต 6'),
+    S('โรงเรียนบ้านคลองแห', 'หาดใหญ่', ['Code & Go', 'Botzees'], 'ใส่ถ่าน', [27, 29, 26], 'หุ่น Code & Go (ใส่ถ่าน) 15 · สนามแผ่นรองเมาส์ Code & Go 15 · ถ่านชาร์จ 12'),
+    S('โรงเรียนวัดคูเต่า', 'หาดใหญ่', ['Code & Go', 'Matatalab'], null, [18, 20]),
+    S('โรงเรียนอนุบาลสุราษฎร์ธานี', 'สุราษฎร์ธานี', ['Botley'], null, [31, 30, 33, 32]),
+    S('โรงเรียนบ้านดอนเกลี้ยง', 'สุราษฎร์ธานี', ['Code & Go'], 'ชาร์จ', []),
+    S('โรงเรียนวัดบางนาใน', 'กรุงเทพฯ', ['Code & Go'], null, [34, 36, 35]),
+    S('โรงเรียนสายน้ำทิพย์', 'กรุงเทพฯ', ['mBot2', 'Botzees'], null, [30, 32], 'หุ่น Botzees 8 · แท็บเล็ต 8 · สนามไวนิล Botzees 8'),
+    S('โรงเรียนวัดหัวลำโพง', 'กรุงเทพฯ', ['Matatalab'], null, [25]),
+  ];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const kidsOf = s => s.rooms.reduce((a, b) => a + b, 0);
+  const role = () => document.body.dataset.role;
+  const canEdit = s => role() === 'admin' || (role() === 'staff' && STAFF_OFFICES.includes(s.office));
+  // ชนิดหุ่นที่ต้องเลือกรุ่นแต่ยังไม่ได้เลือก
+  const missing = s => s.types.filter(t => ROBOTS[t]?.variants && !s.variant[t]);
+
+  function typeCell(s, i) {
+    const edit = canEdit(s);
+    return `<div class="rtypes">${s.types.map(t => {
+      const r = ROBOTS[t];
+      if (!r) return `<span class="rtype"><span class="unknown-ic" aria-hidden="true">?</span><span class="nm">${esc(t)}</span><span class="badge b-muted">ยังไม่มีในเว็บคลัง</span></span>`;
+      let v = '';
+      if (r.variants) {
+        const cur = s.variant[t];
+        v = cur ? `<span class="badge b-info">รุ่น${esc(cur)}</span>` : '<span class="badge b-warn">ยังไม่เลือกรุ่น</span>';
+        if (edit) v += ` <button class="btn btn-sm var-btn${cur ? ' btn-ghost' : ''}" type="button" data-var="${i}" aria-label="${cur ? 'เปลี่ยน' : 'เลือก'}รุ่น ${esc(t)} ของ${esc(s.name)}">${cur ? 'เปลี่ยน' : 'เลือกรุ่น'}</button>`;
+      }
+      return `<span class="rtype"><img src="assets/robots/${r.img}.svg" alt="" width="22" height="22"><span class="nm">${esc(t)}</span>${v}</span>`;
+    }).join('')}</div>`;
+  }
+
+  function render() {
+    const q = $('q').value.trim(), fo = $('fo').value, ft = $('ft').value, only = $('var-only').checked;
+    const nMissing = SCHOOLS.filter(s => missing(s).length).length;
+    $('var-count').textContent = nMissing; $('var-count2').textContent = nMissing;
+    $('var-banner').hidden = nMissing === 0;
+    $('var-only-btn').setAttribute('aria-pressed', only);
+    $('var-only-btn').textContent = only ? 'แสดงทุกโรงเรียน' : 'แสดงเฉพาะโรงเรียนเหล่านี้';
+    $('var-scope').textContent = role() === 'staff' ? `บัญชีนี้เลือกรุ่นได้เฉพาะโรงเรียนในสำนักงานที่ดูแล (${STAFF_OFFICES.join(', ')})` : role() === 'viewer' ? 'บัญชีนี้ดูได้อย่างเดียว — ให้แอดมินหรือเจ้าหน้าที่ของสำนักงานเป็นคนเลือก' : '';
+    const list = SCHOOLS.map((s, i) => ({ s, i })).filter(({ s }) =>
+      (!q || s.name.includes(q)) && (!fo || s.office === fo) &&
+      (!ft || (ft === '?' ? s.types.some(t => !ROBOTS[t]) : s.types.includes(ft))) && (!only || missing(s).length));
+    $('rows').innerHTML = list.length ? list.map(({ s, i }) => {
+      const kids = kidsOf(s);
+      return `<tr>
+        <th scope="row">${esc(s.name)}<span class="cell-sub">ปี 2569 / เทอม 2</span></th>
+        <td data-label="สำนักงาน">${esc(s.office)}</td>
+        <td data-label="ชนิดหุ่น" class="rt-cell">${typeCell(s, i)}</td>
+        <td class="num" data-label="ห้อง">${s.rooms.length || '<span class="n-zero">0</span>'}</td>
+        <td class="num${kids ? '' : ' kids-none'}" data-label="เด็ก">${kids ? kids.toLocaleString('th-TH') : 'ไม่มีข้อมูลเด็ก'}</td>
+        <td data-label="ของที่โรงเรียนมี" class="small${s.has ? '' : ' muted'}">${s.has ? esc(s.has) : 'ยังไม่มี'}</td>
+        <td class="r no-label"><button class="btn btn-sm btn-ghost rooms-btn" type="button" data-rooms="${i}" aria-label="ดูห้องเรียนของ${esc(s.name)}">ดูห้อง</button></td>
+      </tr>`;
+    }).join('') : `<tr><td colspan="7" class="no-label"><div class="empty" style="padding:24px 12px">${icon('search')}<h3>ไม่พบโรงเรียนตามที่เลือก</h3><p>ลองเปลี่ยนคำค้นหรือตัวกรอง</p></div></td></tr>`;
+    $('foot').textContent = `แสดง ${list.length} จาก 48 โรงเรียน (แบบตัวอย่าง) · จำนวนเด็กนับเฉพาะนักเรียนที่ยังเรียนอยู่ (จากระบบ edu) · "ของที่โรงเรียนมี" มาจากการย้ายของแบบ "ให้โรงเรียน" แก้ในหน้านี้ไม่ได้`;
+  }
+  ['q', 'fo', 'ft', 'var-only'].forEach(id => $(id).addEventListener('input', render));
+  $('var-only-btn').addEventListener('click', () => { $('var-only').checked = !$('var-only').checked; render(); });
+  // สลับสิทธิ์ในแถบดูแบบ → วาดใหม่ (ปุ่มเลือกรุ่นขึ้นกับสิทธิ์)
+  $('demo-bar').addEventListener('click', () => setTimeout(render));
+
+  /* ---------- เลือกรุ่น ---------- */
+  const dv = $('dlg-var'); let curSchool = null;
+  const BADGE = {
+    battery: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M7 10v4M10.5 10v4" stroke="#E8542A"/>',
+    plug: '<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z" fill="#FDEEE8"/><path d="M12 17v4"/>',
+  };
+  function openVar(s) {
+    curSchool = s;
+    $('var-title').textContent = 'เลือกรุ่นหุ่น — ' + s.name;
+    $('var-body').innerHTML = s.types.filter(t => ROBOTS[t]?.variants).map((t, k) => `
+      <div class="field"><span class="label" id="vl-${k}">${esc(t)} เป็นรุ่นไหน?</span>
+        <div class="choice choice-2" role="radiogroup" aria-labelledby="vl-${k}">
+          ${ROBOTS[t].variants.map(o => `<label class="with-ic"><input type="radio" name="v-${k}" data-type="${esc(t)}" value="${esc(o.v)}"${s.variant[t] === o.v ? ' checked' : ''}>
+            <svg class="opt-ic" viewBox="0 0 24 24" fill="none" stroke="#2B2B2B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE[o.badge]}</svg>
+            <span><span class="t">รุ่น${esc(o.v)}</span><span class="d">${esc(o.d)}</span></span></label>`).join('')}
+        </div></div>`).join('') +
+      `<p class="small muted">edu ส่งมาแค่ชื่อชนิดหุ่น — รุ่นที่เลือกใช้หาชุดอุปกรณ์ตอนไปทดสอบและตอนให้โรงเรียน · ดึงข้อมูลจาก edu ใหม่แล้วรุ่นที่เลือกไว้ไม่หาย</p>`;
+    dv.showModal();
+    (dv.querySelector('input:checked') || dv.querySelector('input')).focus();
+  }
+  dv.addEventListener('close', () => {
+    if (dv.returnValue === 'ok') {
+      const picked = [...dv.querySelectorAll('input:checked')];
+      picked.forEach(r => curSchool.variant[r.dataset.type] = r.value);
+      render();
+      if (picked.length) toast(`บันทึกรุ่นของ${curSchool.name}แล้ว`);
+    }
+    dv.returnValue = '';
+  });
+
+  /* ---------- ห้องเรียน ---------- */
+  const dr = $('dlg-rooms');
+  function openRooms(s) {
+    $('rooms-title').textContent = 'ห้องเรียน — ' + s.name;
+    const max = Math.max(0, ...s.rooms);
+    $('rooms-body').innerHTML = s.rooms.length ? `
+      <table class="t"><caption class="sr-only">จำนวนเด็กแต่ละห้อง</caption>
+        <thead><tr><th scope="col">ห้อง</th><th scope="col" class="num">เด็ก</th></tr></thead>
+        <tbody>${s.rooms.map((n, k) => `<tr class="${n && n === max ? 'room-max' : ''}"><th scope="row">${ROOM_NAMES[k]}${n && n === max ? ' <span class="badge b-orange">เด็กมากที่สุด</span>' : ''}</th><td class="num">${n ? n : '<span class="n-warn">ไม่มีข้อมูลเด็ก</span>'}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row">รวม</th><td class="num">${kidsOf(s).toLocaleString('th-TH')}</td></tr></tfoot>
+      </table>
+      <p class="small muted" style="margin-top:10px">${max ? `ตอนไปทดสอบ เว็บคำนวณของจากห้องที่เด็กมากที่สุด (${max} คน)` : 'ยังไม่มีจำนวนเด็กจาก edu — ตอนไปทดสอบต้องกรอกจำนวนเด็กเอง'}</p>`
+      : `<div class="empty" style="padding:24px 12px">${icon('school')}<h3>ยังไม่มีข้อมูลห้องเรียนจาก edu</h3><p>ตรวจที่ระบบ edu ว่าใส่ห้องเรียนของโรงเรียนนี้แล้วหรือยัง</p></div>`;
+    dr.showModal();
+  }
+  $('rows').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.var) openVar(SCHOOLS[b.dataset.var]);
+    if (b.dataset.rooms) openRooms(SCHOOLS[b.dataset.rooms]);
+  });
+
+  /* ---------- ดึงข้อมูลล่าสุด ---------- */
+  $('sync').addEventListener('click', e => {
     const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span> กำลังดึงข้อมูล… (ประมาณ 30 วินาที)';
     setTimeout(() => {
       b.disabled = false; b.innerHTML = icon('refresh') + 'ดึงข้อมูลล่าสุด';
-      document.getElementById('sync-text').innerHTML = 'ดึงล่าสุด: <strong>วันนี้ 14:22 น.</strong> (กดเองโดย ต้นกล้า) · 4 สำนักงาน · 128 โรงเรียน';
-      document.getElementById('sync-ok').hidden = false; toast('ดึงข้อมูลจาก edu เรียบร้อย');
+      $('sync-text').innerHTML = 'ดึงล่าสุด: <strong>วันนี้ 14:22 น.</strong> (กดเองโดย ต้นกล้า) · 5 สำนักงาน · 48 โรงเรียน · 466 ห้อง · เด็ก 11,761 คน';
+      $('sync-ok').hidden = false; toast('ดึงข้อมูลจาก edu เรียบร้อย');
     }, 1600);
   });
+
+  render();
 </script>
 </body>
 </html>

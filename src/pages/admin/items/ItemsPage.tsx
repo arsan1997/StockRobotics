@@ -606,8 +606,9 @@ export default function ItemsPage() {
 
       <div className="toolbar">
         <span className="sample small">
-          ลองคิดกับ <label htmlFor="sample-kids">ห้องเด็ก</label>{' '}
+          ลองคิดกับ{' '}
           <span className="num-unit">
+          <label htmlFor="sample-kids">ห้องเด็ก</label>
           <input
             className="input input-num"
             id="sample-kids"
@@ -621,8 +622,9 @@ export default function ItemsPage() {
           />
           คน
           </span>{' '}
-          · <label htmlFor="sample-give">ให้โรงเรียน</label>{' '}
+          ·{' '}
           <span className="num-unit">
+            <label htmlFor="sample-give">ให้โรงเรียน</label>
             <input
               className="input input-num"
               id="sample-give"
