@@ -6,7 +6,6 @@ import { errorText, isDuplicate, nameKey, saveItem, tidy, saveType, setTypeSpare
 // closedby ยังไม่มีใน type ของ React
 const closedBy = (v: 'any' | 'closerequest') => ({ closedby: v }) as Record<string, string>
 
-type FocusFallback = () => HTMLElement | null
 
 function Busy({ busy, children }: { busy: boolean; children: ReactNode }) {
   return busy ? (
@@ -30,51 +29,8 @@ function DialogError({ text }: { text: string | null }) {
   )
 }
 
-/* ================= ยืนยัน (ซ่อนรายการ / ซ่อนชนิดหุ่น / ลบบรรทัดในชุด) ================= */
-export interface ConfirmSpec {
-  title: string
-  body: ReactNode
-  ok: string
-  cancel?: string
-  onConfirm: () => void
-  fallbackFocus?: FocusFallback
-}
+export { ConfirmDialog, type ConfirmSpec } from '../../../components/ConfirmDialog'
 
-export function ConfirmDialog({ spec, onClosed }: { spec: ConfirmSpec; onClosed: () => void }) {
-  const { ref, close, onBackdropClick } = useModalDialog(onClosed, spec.fallbackFocus)
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    close()
-    spec.onConfirm()
-  }
-  return (
-    <dialog
-      ref={ref}
-      className="dlg"
-      aria-labelledby="cf-title"
-      aria-describedby="cf-body"
-      onClick={onBackdropClick}
-      {...closedBy('any')}
-    >
-      <div className="dlg-head">
-        <h1 id="cf-title">{spec.title}</h1>
-      </div>
-      <form onSubmit={onSubmit}>
-        <div className="dlg-body" id="cf-body">
-          {spec.body}
-        </div>
-        <div className="dlg-foot">
-          <button className="btn" type="button" onClick={close} data-autofocus>
-            {spec.cancel ?? 'ยกเลิก'}
-          </button>
-          <button className="btn btn-danger" type="submit">
-            {spec.ok}
-          </button>
-        </div>
-      </form>
-    </dialog>
-  )
-}
 
 /* ================= เพิ่ม/แก้ไขรายการอุปกรณ์ ================= */
 const UNITS = ['ตัว', 'แผ่น', 'ก้อน', 'อัน', 'เส้น', 'เครื่อง', 'ชุด', 'เล่ม']

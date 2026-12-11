@@ -429,7 +429,7 @@ export default function DirectoryPage() {
           </div>
           <div className="card-foot small muted" role="status">
             แสดง {list.length} จาก {schools.length} โรงเรียน · จำนวนเด็กนับเฉพาะนักเรียนที่ยังเรียนอยู่ (จากระบบ edu) ·
-            "ของที่โรงเรียนมี" มาจากการย้ายของแบบ "ให้โรงเรียน" แก้ในหน้านี้ไม่ได้
+            "ของที่โรงเรียนมี" มาจากการโอนของแบบ "ให้โรงเรียน" แก้ในหน้านี้ไม่ได้
           </div>
         </div>
       )}
@@ -541,7 +541,7 @@ export default function DirectoryPage() {
 
   return (
     <div className="directory-page">
-      <title>โรงเรียน / สำนักงาน — คลังอุปกรณ์กลาง</title>
+      <title>โรงเรียน / สำนักงาน — StockRobotics</title>
       <div className="page-head">
         <div>
           <h1>โรงเรียน / สำนักงาน</h1>

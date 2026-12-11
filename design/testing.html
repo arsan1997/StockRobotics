@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  .trip .types { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 2px; font-size: var(--fs-sm); }
+  .trip .rt { display: inline-flex; align-items: center; gap: 4px; }
+  .trip .rt img { width: 22px; height: 22px; }
+  .trip .items .chip.extra { border-style: dashed; }
+</style>
 </head>
 <body data-page="testing" data-state="normal" data-role="admin">
 <div class="app">
@@ -20,14 +26,14 @@
       <div class="page-head">
         <div>
           <h1>ไปทดสอบ</h1>
-          <p class="desc">นัดพาของไปทดสอบที่โรงเรียน → วันออกเดินทางติ๊กของที่พาไปจริง → กลับมาบันทึกของกลับ</p>
+          <p class="desc">นัดพาของไปทดสอบที่โรงเรียน → วันออกเดินทางติ๊กของที่พาไปจริง → หุ่นกลับครบ / บันทึกของที่เสียหรือหาย</p>
         </div>
         <div class="actions need-edit"><a class="btn btn-primary" href="testing-new.html" data-icon="plus">นัดไปทดสอบ</a></div>
       </div>
 
       <div class="filters">
         <div class="field"><label for="f-office">สำนักงาน</label>
-          <select class="input" id="f-office"><option>ทุกสำนักงาน</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
+          <select class="input" id="f-office"><option value="">ทุกสำนักงาน</option><option>ขอนแก่น</option><option>ปัตตานี</option><option>หาดใหญ่</option><option>สุราษฎร์ธานี</option><option>กรุงเทพฯ</option></select></div>
         <div class="field grow"><label for="f-q">ค้นหาโรงเรียน</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="f-q" type="search" placeholder="ชื่อโรงเรียน"></div></div>
       </div>
 
@@ -96,23 +102,33 @@
 
 <script src="app.js"></script>
 <script>
+  // ชื่ออุปกรณ์ตรงกับหน้าจัดการอุปกรณ์ · types = ชนิดหุ่น (+รุ่น) · extra = เพิ่มเอง (ไม่ได้คำนวณ)
+  const IMG = { 'Code & Go': 'code-and-go', Botley: 'botley', Botzees: 'botzees', mBot2: 'mbot2' };
   const TRIPS = [
-    { id: 1, school: 'โรงเรียนบ้านหนองบัว', office: 'เชียงใหม่', who: 'น้ำฝน', status: 'out', d: '4', m: 'ธ.ค.', dueText: 'ควรกลับ 6 ธ.ค.', late: 2, kids: 32, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 12], ['สนามฝึก', 'แผ่น', 22]] },
-    { id: 2, school: 'โรงเรียนวัดศรีสุข', office: 'ขอนแก่น', who: 'ภูมิ', status: 'out', d: '8', m: 'ธ.ค.', dueText: 'ควรกลับ 9 ธ.ค.', kids: 33, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 25], ['สนามฝึก', 'แผ่น', 25], ['แบตเตอรี่สำรอง', 'ก้อน', 25]] },
-    { id: 3, school: 'โรงเรียนบ้านแม่ริม', office: 'เชียงใหม่', who: 'น้ำฝน', status: 'booked', d: '8', m: 'ธ.ค.', dueText: 'นัดวันนี้ 13:00', today: true, kids: 58, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 30], ['สนามฝึก', 'แผ่น', 30], ['แบตเตอรี่สำรอง', 'ก้อน', 30], ['ชุดเซนเซอร์เสริม', 'ชุด', 4]] },
-    { id: 4, school: 'โรงเรียนเทศบาล 3', office: 'หาดใหญ่', who: 'อาร์ม', status: 'booked', d: '12', m: 'ธ.ค.', dueText: 'นัด 12 ธ.ค. 13:00', kids: 40, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 10], ['สนามฝึก', 'แผ่น', 10]] },
-    { id: 5, school: 'โรงเรียนสายน้ำผึ้ง', office: 'กรุงเทพ', who: 'แพรวา', status: 'back', d: '7', m: 'ธ.ค.', dueText: 'กลับ 7 ธ.ค.', kids: 28, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 28], ['สนามฝึก', 'แผ่น', 14]], result: 'ok' },
-    { id: 6, school: 'โรงเรียนบ้านป่าตึง', office: 'เชียงใหม่', who: 'น้ำฝน', status: 'back', d: '3', m: 'ธ.ค.', dueText: 'กลับ 3 ธ.ค.', kids: 20, items: [['หุ่นยนต์ รุ่น R1', 'ตัว', 20], ['สนามฝึก', 'แผ่น', 20]], result: 'หาย 1 · เสีย 2' },
+    { id: 1, school: 'โรงเรียนกรุณาศึกษา', office: 'ขอนแก่น', who: 'น้ำฝน', status: 'out', d: '4', m: 'ธ.ค.', dueText: 'ควรกลับ 6 ธ.ค.', late: 2, kids: 30, room: 'ห้อง ป.5/3', types: [['Code & Go', 'ชาร์จ']],
+      items: [['หุ่น Code & Go (ชาร์จ)', 'ตัว', 22], ['สายชาร์จ Code & Go', 'เส้น', 22], ['สนามไวนิล Code & Go', 'แผ่น', 20], ['สนามแผ่นรองเมาส์ Code & Go', 'แผ่น', 2]] },
+    { id: 2, school: 'โรงเรียนบ้านคลองแห', office: 'หาดใหญ่', who: 'อาร์ม', status: 'out', d: '8', m: 'ธ.ค.', dueText: 'ควรกลับ 9 ธ.ค.', kids: 29, room: 'ห้อง ป.1/2', types: [['Code & Go', 'ใส่ถ่าน'], ['Botzees']],
+      items: [['หุ่น Code & Go (ใส่ถ่าน)', 'ตัว', 16], ['สนามไวนิล Code & Go', 'แผ่น', 16], ['หุ่น Botzees', 'ตัว', 31], ['สายชาร์จหุ่น Botzees', 'เส้น', 31], ['แท็บเล็ต', 'เครื่อง', 31], ['สายชาร์จแท็บเล็ต', 'เส้น', 31], ['สนามไวนิล Botzees', 'แผ่น', 20], ['สนามแผ่นรองเมาส์ Botzees', 'แผ่น', 11], ['ถ่านชาร์จ', 'ก้อน', 24, 'extra']] },
+    { id: 3, school: 'โรงเรียนเทศบาลวัดกลาง', office: 'ขอนแก่น', who: 'ภูมิ', status: 'booked', d: '8', m: 'ธ.ค.', dueText: 'นัดวันนี้ 13:00', today: true, kids: 32, room: 'ห้อง อ.3/1', types: [['Code & Go', 'ชาร์จ'], ['Botley']],
+      items: [['หุ่น Code & Go (ชาร์จ)', 'ตัว', 26], ['สายชาร์จ Code & Go', 'เส้น', 26], ['สนามไวนิล Code & Go', 'แผ่น', 20], ['สนามแผ่นรองเมาส์ Code & Go', 'แผ่น', 6], ['หุ่น Botley', 'ตัว', 30], ['รีโมท Botley', 'อัน', 28], ['สนามไวนิล Botley', 'แผ่น', 12], ['สนามแผ่นรองเมาส์ Botley', 'แผ่น', 18], ['ถ่านชาร์จ', 'ก้อน', 30, 'extra']] },
+    { id: 4, school: 'โรงเรียนเทศบาล 4 (บ้านหาดใหญ่)', office: 'หาดใหญ่', who: 'อาร์ม', status: 'booked', d: '12', m: 'ธ.ค.', dueText: 'นัด 12 ธ.ค. 13:00 · ควรกลับ 12 ธ.ค.', kids: 36, room: 'ห้อง อ.3/2', types: [['mBot2']],
+      items: [['หุ่น mBot2', 'ตัว', 32], ['สายชาร์จหุ่น mBot2', 'เส้น', 32], ['แท็บเล็ต', 'เครื่อง', 32], ['สายชาร์จแท็บเล็ต', 'เส้น', 32], ['สนามไวนิล mBot2', 'แผ่น', 20], ['สนามแผ่นรองเมาส์ mBot2', 'แผ่น', 12]] },
+    { id: 5, school: 'โรงเรียนวัดบางนาใน', office: 'กรุงเทพฯ', who: 'แพรวา', status: 'back', d: '7', m: 'ธ.ค.', dueText: 'กลับ 7 ธ.ค.', kids: 36, room: 'ห้อง ป.1/2', types: [['Code & Go', 'ใส่ถ่าน']],
+      items: [['หุ่น Code & Go (ใส่ถ่าน)', 'ตัว', 38], ['สนามไวนิล Code & Go', 'แผ่น', 38], ['ถ่านชาร์จ', 'ก้อน', 40, 'extra']], result: 'ok' },
+    { id: 6, school: 'โรงเรียนอนุบาลสุราษฎร์ธานี', office: 'สุราษฎร์ธานี', who: 'ก้อง', status: 'back', d: '3', m: 'ธ.ค.', dueText: 'กลับ 3 ธ.ค.', kids: 33, room: 'ห้อง อ.3/1', types: [['Botley']],
+      items: [['หุ่น Botley', 'ตัว', 35], ['รีโมท Botley', 'อัน', 35], ['สนามไวนิล Botley', 'แผ่น', 35]], result: 'หาย 1 · เสีย 2' },
   ];
   const STATUS = { booked: ['นัดแล้ว', 'b-info'], out: ['ออกไปแล้ว', 'b-warn'], back: ['กลับแล้ว', 'b-ok'] };
-  const short = n => n.replace('หุ่นยนต์ รุ่น ', 'หุ่น ').replace('สำรอง', '').replace('ชุดเซนเซอร์เสริม', 'เซนเซอร์');
+  const short = n => n;
+  const typesHtml = t => `<div class="types">${t.types.map(([n, v]) => `<span class="rt"><img src="assets/robots/${IMG[n]}.svg" alt="" width="22" height="22">${n}${v ? ` (${v})` : ''}</span>`).join('')}</div>`;
   let tab = 'open', current = null;
 
   function render() {
     const counts = { open: 0, booked: 0, out: 0, back: 0 };
     TRIPS.forEach(t => { counts[t.status]++; if (t.status !== 'back') counts.open++; });
     Object.keys(counts).forEach(k => document.getElementById('c-' + k).textContent = counts[k]);
-    const list = TRIPS.filter(t => tab === 'open' ? t.status !== 'back' : t.status === tab);
+    const off = document.getElementById('f-office').value, q = document.getElementById('f-q').value.trim();
+    const list = TRIPS.filter(t => (tab === 'open' ? t.status !== 'back' : t.status === tab) && (!off || t.office === off) && (!q || t.school.includes(q)));
     document.getElementById('trips').innerHTML = list.length ? list.map(t => {
       const [sl, sc] = STATUS[t.status];
       let act = '';
@@ -123,13 +139,16 @@
         <div class="trip-date"><div class="d">${t.d}</div><div class="m">${t.m}</div></div>
         <div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="title">${t.school}</span><span class="badge ${sc}">${sl}</span>${t.late ? `<span class="badge b-danger">เกินกำหนด ${t.late} วัน</span>` : ''}${t.today ? '<span class="badge b-orange">ออกวันนี้</span>' : ''}</div>
-          <div class="meta"><span>สำนักงาน${t.office}</span><span>เด็ก ${t.kids} คน</span><span>${t.dueText}</span><span>ผู้รับผิดชอบ: ${t.who}</span></div>
-          <div class="items">${t.items.map(([n, u, q]) => `<span class="chip">${short(n)} <b>${q}</b></span>`).join('')}</div>
+          ${typesHtml(t)}
+          <div class="meta"><span>สำนักงาน${t.office}</span><span>เด็ก ${t.kids} คน (${t.room})</span><span>${t.dueText}</span><span>ผู้รับผิดชอบ: ${t.who}</span></div>
+          <div class="items">${t.items.map(([n, u, q, x]) => `<span class="chip${x ? ' extra' : ''}">${n} <b>${q}</b>${x ? ' <span class="xs muted">เพิ่มเอง</span>' : ''}</span>`).join('')}</div>
         </div>
         <div class="trip-actions">${act}</div>
       </div>`; }).join('') : `<div class="empty"><span>${icon('check')}</span><h3>ไม่มีรายการในสถานะนี้</h3></div>`;
   }
   document.getElementById('status-tabs').addEventListener('tabchange', e => { tab = e.detail.dataset.s; render(); });
+  document.getElementById('f-office').addEventListener('input', render);
+  document.getElementById('f-q').addEventListener('input', render);
 
   // ----- เช็กลิสต์พาไปจริง -----
   const stepper = (val, label) => `<div class="stepper stepper-lg"><button type="button" data-step="-" aria-label="ลด ${label}">−</button><input inputmode="numeric" value="${val}" aria-label="${label}"><button type="button" data-step="+" aria-label="เพิ่ม ${label}">+</button></div>`;
@@ -159,9 +178,9 @@
     current = TRIPS.find(t => t.id == b.dataset.id);
     if (b.dataset.act === 'out') {
       document.getElementById('out-school').textContent = `${current.school} · ออกจากสำนักงาน${current.office}`;
-      document.getElementById('out-list').innerHTML = current.items.map(([n, u, q]) => `
+      document.getElementById('out-list').innerHTML = current.items.map(([n, u, q, x]) => `
         <div class="check-row" data-plan="${q}">
-          <label class="check-tick"><input type="checkbox" aria-label="ยกขึ้นรถแล้ว ${n}"><span><strong>${n}</strong><span class="xs muted">คำนวณไว้ ${q} ${u}</span><span class="xs n-warn diff-note"></span></span></label>
+          <label class="check-tick"><input type="checkbox" aria-label="ยกขึ้นรถแล้ว ${n}"><span><strong>${n}</strong><span class="xs muted">${x ? 'เพิ่มเอง ' : 'คำนวณไว้ '}${q} ${u}</span><span class="xs n-warn diff-note"></span></span></label>
           ${stepper(q, 'จำนวนที่พาไปจริง ' + n)}
         </div>`).join('');
       initSteppers(document.getElementById('out-list'));
@@ -189,7 +208,7 @@
   });
   document.getElementById('dlg-out').addEventListener('close', e => {
     if (e.target.returnValue === 'ok') {
-      current.items = [...document.querySelectorAll('#out-list .check-row')].map((r, i) => [current.items[i][0], current.items[i][1], r.querySelector('[type=checkbox]').checked ? (parseInt(r.querySelector('.stepper input').value, 10) || 0) : 0]).filter(x => x[2] > 0);
+      current.items = [...document.querySelectorAll('#out-list .check-row')].map((r, i) => [current.items[i][0], current.items[i][1], r.querySelector('[type=checkbox]').checked ? (parseInt(r.querySelector('.stepper input').value, 10) || 0) : 0, current.items[i][3]]).filter(x => x[2] > 0);
       current.status = 'out'; current.today = false; current.dueText = 'ออกไปวันนี้ · ควรกลับวันนี้'; render();
       toast(`ออกไปทดสอบแล้ว — ตัดของจากสต็อกสำนักงาน${current.office}แล้ว`);
     }

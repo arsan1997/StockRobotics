@@ -231,7 +231,7 @@
         <td class="r no-label"><button class="btn btn-sm btn-ghost rooms-btn" type="button" data-rooms="${i}" aria-label="ดูห้องเรียนของ${esc(s.name)}">ดูห้อง</button></td>
       </tr>`;
     }).join('') : `<tr><td colspan="7" class="no-label"><div class="empty" style="padding:24px 12px">${icon('search')}<h3>ไม่พบโรงเรียนตามที่เลือก</h3><p>ลองเปลี่ยนคำค้นหรือตัวกรอง</p></div></td></tr>`;
-    $('foot').textContent = `แสดง ${list.length} จาก 48 โรงเรียน (แบบตัวอย่าง) · จำนวนเด็กนับเฉพาะนักเรียนที่ยังเรียนอยู่ (จากระบบ edu) · "ของที่โรงเรียนมี" มาจากการย้ายของแบบ "ให้โรงเรียน" แก้ในหน้านี้ไม่ได้`;
+    $('foot').textContent = `แสดง ${list.length} จาก 48 โรงเรียน (แบบตัวอย่าง) · จำนวนเด็กนับเฉพาะนักเรียนที่ยังเรียนอยู่ (จากระบบ edu) · "ของที่โรงเรียนมี" มาจากการโอนของแบบ "ให้โรงเรียน" แก้ในหน้านี้ไม่ได้`;
   }
   ['q', 'fo', 'ft', 'var-only'].forEach(id => $(id).addEventListener('input', render));
   $('var-only-btn').addEventListener('click', () => { $('var-only').checked = !$('var-only').checked; render(); });

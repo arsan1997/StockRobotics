@@ -14,21 +14,53 @@
   .school-opt:hover { background: #FAFBFC; }
   .school-opt:has(input:checked) { background: var(--brand-blue-tint); box-shadow: inset 3px 0 0 var(--brand-orange); }
   .school-opt input { width: 20px; height: 20px; accent-color: var(--brand-blue); }
+  .sch-info { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px 16px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--brand-blue-tint); }
+  .sch-info .has { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .sch-empty { padding: 16px; border-top: 1px solid var(--line); color: var(--ink-2); text-align: center; }
+  .types { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: var(--fs-sm); }
+  .rt { display: inline-flex; align-items: center; gap: 4px; }
+  .rt img { width: 20px; height: 20px; }
   .kids { text-align: right; font-variant-numeric: tabular-nums; }
   .kids strong { font-size: var(--fs-lg); display: block; line-height: 1.1; }
   .formula { font-size: var(--fs-xs); color: var(--ink-2); display: block; font-weight: 400; }
   .formula.n-ok { color: var(--ok-fg); font-weight: 600; } .formula.n-danger { color: var(--danger-fg); font-weight: 600; }
-  .bring { font-size: var(--fs-lg); font-weight: 700; color: var(--primary); }
-  .room { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line); min-height: var(--tap); cursor: pointer; }
+  .rooms { max-height: 380px; overflow-y: auto; }
+  .room { display: flex; align-items: center; gap: 12px; padding: 6px 16px; border-bottom: 1px solid var(--line); min-height: 40px; cursor: pointer; }
   .room:last-child { border-bottom: 0; }
   .room input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--brand-blue); }
   .room .n { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
   .room:has(input:not(:checked)) { color: var(--ink-2); background: #FAFAFB; }
-  .room.is-max .n::after { content: " · ห้องใหญ่สุด"; font-size: var(--fs-xs); color: var(--brand-orange); font-weight: 600; }
+  .room.is-max { background: #FFF8F3; }
+  .room.is-max .n::after { content: " · ห้องใหญ่สุด"; font-size: var(--fs-xs); color: var(--primary); font-weight: 600; }
   .total-box { display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; padding: 12px 16px; background: #F8F9FB; border-bottom: 1px solid var(--line); }
   .total-box .big { font-size: var(--fs-num); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
   .base-box { padding: 12px 16px; border-top: 1px solid var(--line); background: var(--brand-blue-tint); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .base-box .big { font-size: 22px; font-weight: 700; color: var(--brand-blue-dark); font-variant-numeric: tabular-nums; }
+  /* ชุดอุปกรณ์ต่อชนิดหุ่น */
+  .kit-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .kit-head img { width: 40px; height: 40px; flex: none; }
+  .kit-head h2 { font-size: var(--fs-md); }
+  .kit-head .spare { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); }
+  .kit-head .spare .stepper input { width: 44px; }
+  .t tr.split-row > td { background: #FAFBFC; padding-top: 4px; }
+  .split { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding-left: 14px; border-left: 2px solid var(--line); }
+  .split label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+  .split .sum { font-size: var(--fs-xs); font-weight: 600; }
+  .bring { width: 72px; }
+  .var-pick { padding: 12px 16px; }
+  .extra-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  .extra-row select.input { flex: 1 1 220px; width: auto; }
+  .extra-row .ready { font-size: var(--fs-xs); color: var(--ink-2); min-width: 90px; }
+  @media (max-width: 860px) {
+    .kit-head .spare { margin-left: 0; width: 100%; justify-content: space-between; }
+    .room { min-height: var(--tap); }
+    .split { padding-left: 0; border-left: 0; justify-content: flex-end; }
+    .extra-row .icon-btn { min-width: var(--tap); }
+    #add-extra { min-height: var(--tap); }
+  }
+  @container (width < 560px) {
+    .t.stack-sm tr.split-row { padding-top: 0; }
+  }
 </style>
 </head>
 <body data-page="testing" data-state="normal" data-role="admin">
@@ -36,8 +68,8 @@
   <aside class="sidebar" id="sidebar"></aside>
   <div class="main">
     <header class="topbar" id="topbar"></header>
-    <main class="content" style="max-width:1080px">
-      <div id="demo-bar" data-states="normal,error"></div>
+    <main class="content" style="max-width:1180px">
+      <div id="demo-bar" data-states="normal,empty,loading,error"></div>
 
       <p class="small" style="margin-bottom:6px"><a href="testing.html">← กลับไปรายการนัด</a></p>
       <div class="page-head"><div><h1>นัดไปทดสอบ</h1><p class="desc">เลือกโรงเรียน → เลือกห้องและดูว่าต้องพาไปเท่าไร → นัดวัน</p></div></div>
@@ -50,22 +82,22 @@
 
       <!-- ===== ขั้น 1 ===== -->
       <section id="s1">
-        <div class="filters">
-          <div class="field grow"><label for="q">ค้นหาโรงเรียน</label><div class="input-with-icon"><span data-icon="search"></span><input class="input" id="q" type="search" placeholder="พิมพ์ชื่อโรงเรียน"></div></div>
-          <div class="field"><label for="off">สำนักงาน</label><select class="input" id="off"><option>ทุกสำนักงานที่ฉันดูแล</option><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option></select></div>
+        <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:12px"><span data-icon="alert"></span><div class="grow"><strong>โหลดรายชื่อโรงเรียนไม่สำเร็จ</strong> — ตรวจอินเทอร์เน็ตแล้วลองใหม่</div></div>
+        <div class="card" data-show-state="loading"><div class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div></div>
+        <div class="card" data-show-state="empty"><div class="empty"><span data-icon="school"></span><h3>ยังไม่มีโรงเรียนในสำนักงานที่ดูแล</h3><p>รายชื่อโรงเรียนมาจากระบบ edu — ดูที่หน้า "โรงเรียน / สำนักงาน"</p><a class="btn" href="directory.html">ไปหน้าโรงเรียน / สำนักงาน</a></div></div>
+        <div class="card" data-show-state="normal error">
+          <div class="card-head"><h2>เลือกโรงเรียน</h2><span class="right xs muted">จำนวนเด็กและชนิดหุ่นจากระบบ edu · ดึงล่าสุด วันนี้ 05:00</span></div>
+          <div class="card-body"><div id="pick"></div></div>
+          <div id="sch-card"></div>
         </div>
-        <div class="card">
-          <div class="card-head"><h2>โรงเรียน</h2><span class="right xs muted">จำนวนเด็กจากระบบ edu · ดึงล่าสุด วันนี้ 06:00</span></div>
-          <div role="radiogroup" aria-label="เลือกโรงเรียน" id="school-list"></div>
-        </div>
-        <div class="action-bar sticky-mobile" style="margin-top:16px"><button class="btn btn-primary btn-lg" type="button" data-go="2">ถัดไป: เลือกห้อง + ดูของที่ต้องพา</button></div>
+        <div class="action-bar sticky-mobile" data-show-state="normal error" style="margin-top:16px"><span class="small muted" id="pick-need">เลือกโรงเรียนก่อน</span><button class="btn btn-primary btn-lg" type="button" data-go="2" id="next1" aria-disabled="true">ถัดไป: เลือกห้อง + ดูของที่ต้องพา</button></div>
       </section>
 
       <!-- ===== ขั้น 2 ===== -->
       <section id="s2" hidden>
         <div class="alert alert-warn" data-show-state="error" style="margin-bottom:12px"><span data-icon="alert"></span><div><strong>ยังไม่มีจำนวนเด็กจากระบบ edu</strong> สำหรับบางห้อง — กรอกจำนวนเด็กเองในช่องของห้องนั้น (ระบบจะจำไว้ว่ากรอกเอง)</div></div>
 
-        <div class="grid grid-2" style="align-items:start">
+        <div class="grid" style="grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start" id="s2-grid">
           <!-- ห้องเรียน -->
           <div class="card">
             <div class="card-head"><h2>ห้องที่ไปทดสอบ</h2><span class="right xs muted">ติ๊กออกได้ถ้าบางห้องไม่ไป</span></div>
@@ -73,12 +105,12 @@
               <div><div class="xs muted">โรงเรียน</div><strong id="sch-name"></strong><div class="xs muted" id="sch-off"></div></div>
               <div style="margin-left:auto;text-align:right"><div class="xs muted">เด็กทั้งโรงเรียน</div><span class="big" id="sch-total"></span> <span class="small muted">คน · <span id="sch-rooms"></span> ห้อง</span></div>
             </div>
-            <div id="rooms"></div>
+            <div id="rooms" class="rooms"></div>
             <div style="padding:12px 16px;border-top:1px solid var(--line)">
-              <div class="label small" style="font-weight:500;margin-bottom:6px">วิธีทดสอบ <span class="badge b-warn">รอผู้ใช้ยืนยัน</span></div>
-              <div class="choice">
-                <label><input type="radio" name="mode" value="all" checked><span><span class="t">ทุกห้องพร้อมกัน (รวมทุกห้อง)</span><span class="d">ต้องใช้ของตามจำนวนเด็กรวมของห้องที่เลือก</span></span></label>
-                <label><input type="radio" name="mode" value="one"><span><span class="t">ทดสอบทีละห้อง (ใช้ห้องที่เด็กมากที่สุด)</span><span class="d">ใช้ของชุดเดียววนไปทีละห้อง — พาไปเท่าห้องใหญ่สุด</span></span></label>
+              <div class="label small" style="font-weight:500;margin-bottom:6px" id="mode-lbl">วิธีทดสอบ</div>
+              <div class="choice" role="radiogroup" aria-labelledby="mode-lbl">
+                <label><input type="radio" name="mode" value="one" checked><span><span class="t">ทดสอบทีละห้อง (ใช้ห้องที่เด็กมากที่สุด)</span><span class="d">ใช้ของชุดเดียววนไปทีละห้อง — พาไปเท่าห้องใหญ่สุด</span></span></label>
+                <label><input type="radio" name="mode" value="all"><span><span class="t">ทุกห้องพร้อมกัน (รวมทุกห้อง)</span><span class="d">ต้องใช้ของตามจำนวนเด็กรวมของห้องที่เลือก</span></span></label>
               </div>
             </div>
             <div class="base-box"><span class="small">คำนวณจากเด็ก</span><span class="big" id="base">0</span><span class="small">คน</span><span class="xs muted" id="base-why"></span></div>
@@ -86,16 +118,13 @@
 
           <!-- คำนวณ -->
           <div class="stack">
-            <div class="alert alert-danger" id="short" hidden><span data-icon="alert"></span><div class="grow" id="short-text"></div><a class="btn btn-sm" href="move.html">ย้ายของมาเพิ่ม</a></div>
+            <div class="alert alert-danger" role="alert" id="s2-err" hidden><span data-icon="alert"></span><div class="grow" id="s2-err-text"></div></div>
+            <div class="alert alert-danger" id="short" hidden><span data-icon="alert"></span><div class="grow" id="short-text"></div><a class="btn btn-sm" href="move.html">โอนของมาเพิ่ม</a></div>
+            <div id="kits" class="stack"></div>
             <div class="card">
-              <div class="card-head"><h2>ต้องพาจากสำนักงาน</h2></div>
-              <div class="table-wrap">
-                <table class="t stack-sm" id="calc">
-                  <thead><tr><th>รายการ</th><th class="num">ต้องใช้</th><th class="num">โรงเรียนมีแล้ว</th><th class="num">ต้องพาไป</th><th class="num">สำนักงานมีอยู่</th></tr></thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-              <div class="card-foot xs muted">อัตรา: หุ่น 1 ตัว/เด็ก 1 คน · สนาม 1 แผ่น/หุ่น 1 ตัว · แบตเตอรี่ 1 ก้อน/หุ่น 1 ตัว (แอดมินแก้ได้ในหน้า "จัดการอุปกรณ์") · ช่อง "ต้องพาไป" แก้เองได้</div>
+              <div class="card-head"><h2>เพิ่มอุปกรณ์อื่น</h2><span class="right xs muted">ไม่คำนวณให้ — ใส่เอง</span></div>
+              <div id="extras"></div>
+              <div class="card-foot"><button class="btn btn-sm" type="button" id="add-extra" data-icon="plus">เพิ่มอุปกรณ์อื่น</button><span class="xs muted">เช่น ถ่านชาร์จสำรอง (ตอนไปทดสอบไม่คิดให้อัตโนมัติ)</span></div>
             </div>
           </div>
         </div>
@@ -109,7 +138,7 @@
             <div class="form-row">
               <div class="field"><label for="d1">วันไปทดสอบ <span class="req">*</span></label><input class="input" id="d1" type="date" value="2026-12-15"></div>
               <div class="field"><label for="t1">เวลา</label><input class="input" id="t1" type="time" value="09:00"></div>
-              <div class="field"><label for="d2">วันที่ของควรกลับ <span class="req">*</span></label><input class="input" id="d2" type="date" value="2026-12-15"><span class="hint">ใช้เตือนถ้าของยังไม่กลับ</span></div>
+              <div class="field"><label for="d2">วันที่ควรกลับ <span class="req">*</span></label><input class="input" id="d2" type="date" value="2026-12-15" aria-describedby="d2-hint"><span class="hint" id="d2-hint">ใช้เตือนถ้าหุ่นยังไม่กลับ</span></div>
             </div>
             <div class="field"><label for="who">ผู้รับผิดชอบ <span class="req">*</span></label><select class="input" id="who"><option>ต้นกล้า (ฉัน)</option><option>น้ำฝน</option><option>ภูมิ</option></select></div>
             <div class="field"><label for="note">หมายเหตุ</label><textarea class="input" id="note" placeholder="เช่น ติดต่อครูสมใจ ห้องคอมชั้น 2"></textarea></div>
@@ -144,84 +173,274 @@
 
 <script src="app.js"></script>
 <script>
-  // ข้อมูลสมมติ — ห้องและจำนวนเด็กมาจาก edu
+  /* ---------- รายการอุปกรณ์ (ชื่อตรงกับหน้าจัดการอุปกรณ์) ---------- */
+  const ITEMS = {
+    cgb: ['หุ่น Code & Go (ใส่ถ่าน)', 'ตัว'], cgc: ['หุ่น Code & Go (ชาร์จ)', 'ตัว'], cgcc: ['สายชาร์จ Code & Go', 'เส้น'],
+    cgfv: ['สนามไวนิล Code & Go', 'แผ่น'], cgfm: ['สนามแผ่นรองเมาส์ Code & Go', 'แผ่น'],
+    bt: ['หุ่น Botley', 'ตัว'], btr: ['รีโมท Botley', 'อัน'], btfv: ['สนามไวนิล Botley', 'แผ่น'], btfm: ['สนามแผ่นรองเมาส์ Botley', 'แผ่น'],
+    bz: ['หุ่น Botzees', 'ตัว'], bzc: ['สายชาร์จหุ่น Botzees', 'เส้น'], bzfv: ['สนามไวนิล Botzees', 'แผ่น'], bzfm: ['สนามแผ่นรองเมาส์ Botzees', 'แผ่น'],
+    mb: ['หุ่น mBot2', 'ตัว'], mbc: ['สายชาร์จหุ่น mBot2', 'เส้น'], mbfv: ['สนามไวนิล mBot2', 'แผ่น'], mbfm: ['สนามแผ่นรองเมาส์ mBot2', 'แผ่น'],
+    tab: ['แท็บเล็ต', 'เครื่อง'], tabc: ['สายชาร์จแท็บเล็ต', 'เส้น'], bat: ['ถ่านชาร์จ', 'ก้อน'],
+  };
+  const nm = id => ITEMS[id][0], un = id => ITEMS[id][1];
+
+  /* ---------- ชุดอุปกรณ์ต่อชนิดหุ่น (ตรงกับหน้าจัดการอุปกรณ์) ---------- */
+  // basis: student = ต่อเด็ก, item = ต่อรายการอื่น, fixed = คงที่ต่อครั้ง · use: both / test / give
+  const L = (items, basis, base, qty, use = 'both', label = '') => ({ items: [].concat(items), basis, base, qty, per: 1, use, label });
+  const FIELD = (v, m, robot) => L([v, m], 'item', robot, 1, 'both', 'สนาม');
+  const KITS = {
+    'Code & Go|ใส่ถ่าน': { name: 'Code & Go (ใส่ถ่าน)', img: 'code-and-go', spare: 2, lines: [L('cgb', 'student', null, 1), FIELD('cgfv', 'cgfm', 'cgb'), L('bat', 'fixed', null, 12, 'give')] },
+    'Code & Go|ชาร์จ':  { name: 'Code & Go (ชาร์จ)', img: 'code-and-go', spare: 2, lines: [L('cgc', 'student', null, 1), L('cgcc', 'item', 'cgc', 1), FIELD('cgfv', 'cgfm', 'cgc')] },
+    'Botley':  { name: 'Botley', img: 'botley', spare: 2, lines: [L('bt', 'student', null, 1), L('btr', 'item', 'bt', 1), FIELD('btfv', 'btfm', 'bt')] },
+    'Botzees': { name: 'Botzees', img: 'botzees', spare: 2, lines: [L('bz', 'student', null, 1), L('bzc', 'item', 'bz', 1), L('tab', 'item', 'bz', 1), L('tabc', 'item', 'tab', 1), FIELD('bzfv', 'bzfm', 'bz')] },
+    'mBot2':   { name: 'mBot2', img: 'mbot2', spare: 2, lines: [L('mb', 'student', null, 1), L('mbc', 'item', 'mb', 1), L('tab', 'item', 'mb', 1), L('tabc', 'item', 'tab', 1), FIELD('mbfv', 'mbfm', 'mb')] },
+  };
+  const VARIANTS = { 'Code & Go': [['ใส่ถ่าน', 'ใช้ถ่านในตัวหุ่น'], ['ชาร์จ', 'ชาร์จในตัว — มีสายชาร์จ']] };
+  const IMG = { 'Code & Go': 'code-and-go', Botley: 'botley', Botzees: 'botzees', mBot2: 'mbot2' };
+
+  /* ---------- ของพร้อมใช้ในสำนักงาน (good) ---------- */
+  const READY = {
+    'ขอนแก่น': { cgb: 18, cgc: 26, cgcc: 30, cgfv: 20, cgfm: 15, bt: 30, btr: 28, btfv: 12, btfm: 20, bz: 0, bzc: 0, bzfv: 0, bzfm: 0, mb: 0, mbc: 0, mbfv: 0, mbfm: 0, tab: 10, tabc: 10, bat: 140 },
+    'หาดใหญ่': { cgb: 24, cgc: 4, cgcc: 4, cgfv: 30, cgfm: 10, bt: 6, btr: 6, btfv: 6, btfm: 0, bz: 40, bzc: 40, bzfv: 20, bzfm: 20, mb: 32, mbc: 32, mbfv: 20, mbfm: 12, tab: 50, tabc: 50, bat: 96 },
+  };
+
+  /* ---------- โรงเรียน (ห้องและเด็กจาก edu, has = ของที่โรงเรียนมีแล้ว) ---------- */
+  const KARUNA = [['อ.2/1', 16], ['อ.2/2', 15], ['อ.3/1', 17], ['อ.3/2', 16], ['ป.1/1', 19], ['ป.1/2', 18], ['ป.2/1', 20], ['ป.2/2', 19], ['ป.3/1', 21], ['ป.3/2', 20],
+    ['ป.4/1', 22], ['ป.4/2', 21], ['ป.5/1', 23], ['ป.5/2', 22], ['ป.5/3', 30], ['ป.6/1', 24], ['ป.6/2', 23], ['ม.1/1', 12], ['ม.1/2', 11], ['ม.2/1', 10], ['ม.3/1', 10]];
   const SCHOOLS = [
-    { name: 'โรงเรียนบ้านแม่ริม', office: 'เชียงใหม่', rooms: [['ป.4/1', 20], ['ป.4/2', 18], ['ป.5/1', 20]], has: { r1: 28, fld: 30, bat: 20 } },
-    { name: 'โรงเรียนบ้านหนองบัว', office: 'เชียงใหม่', rooms: [['ป.5/1', 16], ['ป.5/2', 16]], has: { r1: 20, fld: 10, bat: 26 } },
-    { name: 'โรงเรียนวัดศรีสุข', office: 'ขอนแก่น', rooms: [['ป.4/1', 17], ['ป.6/1', 16]], has: { r1: 8, fld: 8, bat: 8 } },
-    { name: 'โรงเรียนบ้านป่าตึง', office: 'เชียงใหม่', rooms: [['ป.4/1', 12], ['ป.4/2', null]], has: { r1: 0, fld: 0, bat: 0 } },
+    { name: 'โรงเรียนกรุณาศึกษา', office: 'ขอนแก่น', types: ['Code & Go'], variant: { 'Code & Go': 'ชาร์จ' }, rooms: KARUNA, has: { cgc: 10, cgcc: 10, cgfv: 10 } },
+    { name: 'โรงเรียนเทศบาลวัดกลาง', office: 'ขอนแก่น', types: ['Code & Go', 'Botley'], variant: {}, rooms: [['อ.3/1', 32], ['อ.3/2', 31], ['ป.1/1', 29], ['ป.1/2', 30]], has: {} },
+    { name: 'โรงเรียนอนุบาลขอนแก่น', office: 'ขอนแก่น', types: ['Botley'], variant: {}, rooms: [['อ.2/1', 25], ['อ.2/2', 26], ['อ.3/1', 24]], has: { bt: 10, btr: 10 } },
+    { name: 'โรงเรียนบ้านหนองแวง', office: 'ขอนแก่น', types: ['Code & Go'], variant: { 'Code & Go': 'ใส่ถ่าน' }, rooms: [['อ.2/1', null], ['อ.3/1', null]], has: {} },
+    { name: 'โรงเรียนบ้านคลองแห', office: 'หาดใหญ่', types: ['Code & Go', 'Botzees'], variant: { 'Code & Go': 'ใส่ถ่าน' }, rooms: [['ป.1/1', 27], ['ป.1/2', 29], ['ป.2/1', 26]], has: { cgb: 15, cgfm: 15 } },
   ];
-  const READY = { เชียงใหม่: { r1: 44, fld: 17, bat: 59 }, ขอนแก่น: { r1: 18, fld: 5, bat: 20 } };
-  const ITEMS = [
-    { id: 'r1', name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', rate: 1, per: 'kid', perLabel: 'ต่อเด็ก 1 คน' },
-    { id: 'fld', name: 'สนามฝึก', unit: 'แผ่น', rate: 1, per: 'r1', perLabel: 'ต่อหุ่น 1 ตัว' },
-    { id: 'bat', name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', rate: 1, per: 'r1', perLabel: 'ต่อหุ่น 1 ตัว' },
-  ];
-  let sch = SCHOOLS[0], picked = [], override = {}, manual = {};
-  const kidsOf = (i) => manual[i] ?? sch.rooms[i][1] ?? 0;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let sch = null, picked = [], manual = {}, spare = {}, override = {}, split = {}, extras = [], lastCalc = null;
   const total = s => s.rooms.reduce((a, r) => a + (r[1] || 0), 0);
+  const kidsOf = i => manual[i] ?? sch.rooms[i][1] ?? 0;
+  // ชนิดหุ่นของโรงเรียน → key ของชุด (null = ต้องเลือกรุ่นก่อน, undefined = ไม่มีชุดในเว็บคลัง)
+  const kitKey = t => VARIANTS[t] ? (sch.variant[t] ? `${t}|${sch.variant[t]}` : null) : (KITS[t] ? t : undefined);
+  const typeChip = (s, t) => `<span class="rt">${IMG[t] ? `<img src="assets/robots/${IMG[t]}.svg" alt="" width="20" height="20">` : ''}${esc(t)}${VARIANTS[t] ? (s.variant[t] ? ` <span class="badge b-info">รุ่น${esc(s.variant[t])}</span>` : ' <span class="badge b-warn">ยังไม่เลือกรุ่น</span>') : ''}</span>`;
 
-  document.getElementById('school-list').innerHTML = SCHOOLS.map((s, i) => {
-    const missing = s.rooms.some(r => r[1] == null);
-    return `<label class="school-opt"><input type="radio" name="school" value="${i}"${i === 0 ? ' checked' : ''}><span><strong>${s.name}</strong><span class="cell-sub">สำนักงาน${s.office} · ${s.rooms.length} ห้อง (${s.rooms.map(r => r[0]).join(', ')}) · ปี 2569 เทอม 2</span></span><span class="kids"><strong>${total(s)}</strong><span class="xs ${missing ? 'n-warn' : 'muted'}">${missing ? 'บางห้องไม่มีจำนวน' : 'คน'}</span></span></label>`;
-  }).join('');
-  document.getElementById('school-list').addEventListener('change', e => { sch = SCHOOLS[+e.target.value]; picked = sch.rooms.map(() => true); override = {}; manual = {}; });
-  picked = sch.rooms.map(() => true);
+  /* ---------- ขั้น 1 ---------- */
+  // โรงเรียนที่ไม่มีห้องในข้อมูลตัวอย่าง: แบ่งเด็กเป็นห้องละ ~24 คน (ของจริงมาจาก edu)
+  function detail(d) {
+    let s = SCHOOLS.find(x => x.name === d.name);
+    if (!s) {
+      const n = Math.max(1, Math.round(d.kids / 24)), rooms = [];
+      for (let k = 0; k < n; k++) rooms.push([`ป.${Math.floor(k / 2) + 1}/${k % 2 + 1}`, d.kids ? Math.floor(d.kids / n) + (k < d.kids % n ? 1 : 0) : null]);
+      s = { name: d.name, office: d.office, types: d.types, variant: d.variant, rooms };
+      SCHOOLS.push(s);
+    }
+    // ของที่โรงเรียนมีแล้ว = ของดีใน school_stock (ทั้งหมด − เสีย)
+    const st = DEMO.SCHOOL_STOCK[s.name]; s.has = {};
+    if (st) Object.entries(st.items).forEach(([id, [t, b]]) => s.has[id] = t - b);
+    return s;
+  }
+  function renderPicked() {
+    const box = $('sch-card');
+    $('next1').setAttribute('aria-disabled', !sch); $('pick-need').hidden = !!sch;
+    if (!sch) { box.innerHTML = '<div class="sch-empty small">ยังไม่ได้เลือกโรงเรียน — เลือกสำนักงาน แล้วกดช่อง "โรงเรียน" เพื่อดูรายชื่อ หรือพิมพ์ค้นหา</div>'; return; }
+    const missing = sch.rooms.some(r => r[1] == null), trip = DEMO.TRIPS_OUT[sch.name];
+    const has = Object.entries(sch.has).filter(([, n]) => n > 0);
+    box.innerHTML = `<div class="sch-info" aria-live="polite">
+      <div><strong style="font-size:var(--fs-md)">${esc(sch.name)}</strong>
+        <div class="cell-sub">สำนักงาน${esc(sch.office)} · ${sch.rooms.length} ห้อง · ปี 2569 เทอม 2</div>
+        <div style="margin-top:6px">${robotChips(sch)}</div></div>
+      <div class="kids"><strong>${missing ? '—' : total(sch).toLocaleString('th-TH')}</strong><span class="xs ${missing ? 'n-warn' : 'muted'}">${missing ? 'ไม่มีข้อมูลเด็ก' : 'คน'}</span></div>
+      <div class="has"><span class="small muted">โรงเรียนมีแล้ว:</span> ${has.length ? has.map(([id, n]) => `<span class="chip">${esc(nm(id))} <b>${n}</b></span>`).join('') : '<span class="small muted">ยังไม่มีข้อมูล</span>'}</div>
+      ${trip ? `<div class="has"><span class="badge b-warn">มีนัดไปทดสอบที่ยังไม่กลับ</span> <span class="small">${esc(trip.text)}</span></div>` : ''}
+      ${sch.types.includes('Code & Go') && !sch.variant['Code & Go'] ? '<div class="has small n-warn">ยังไม่เลือกรุ่น Code & Go — เลือกได้ในขั้นถัดไป</div>' : ''}
+    </div>`;
+  }
+  sch = null;
+  const picker = schoolPicker($('pick'), { office: 'ขอนแก่น', onPick: d => { sch = d ? detail(d) : null; if (sch) resetTrip(); renderPicked(); } });
+  function resetTrip() { picked = sch.rooms.map(() => true); manual = {}; spare = {}; override = {}; split = {}; extras = []; }
 
+  /* ---------- ขั้น 2: ห้อง ---------- */
   function renderRooms() {
-    const editable = document.body.dataset.state === 'error' || sch.rooms.some(r => r[1] == null);
+    const err = document.body.dataset.state === 'error';
     const max = Math.max(...sch.rooms.map((r, i) => kidsOf(i)));
-    document.getElementById('sch-name').textContent = sch.name;
-    document.getElementById('sch-off').textContent = 'ของออกจากสำนักงาน' + sch.office;
-    document.getElementById('sch-total').textContent = sch.rooms.reduce((a, r, i) => a + kidsOf(i), 0);
-    document.getElementById('sch-rooms').textContent = sch.rooms.length;
-    document.getElementById('rooms').innerHTML = sch.rooms.map(([n, k], i) => `
+    $('sch-name').textContent = sch.name;
+    $('sch-off').textContent = 'ของออกจากสำนักงาน' + sch.office;
+    $('sch-total').textContent = sch.rooms.reduce((a, r, i) => a + kidsOf(i), 0).toLocaleString('th-TH');
+    $('sch-rooms').textContent = sch.rooms.length;
+    $('rooms').innerHTML = sch.rooms.map(([n, k], i) => `
       <label class="room ${kidsOf(i) === max && max ? 'is-max' : ''}"><input type="checkbox" data-room="${i}"${picked[i] ? ' checked' : ''}>
         <span>ห้อง <strong>${n}</strong></span>
-        ${editable && (k == null || document.body.dataset.state === 'error') ? `<span class="n"><input class="input input-num" data-kids="${i}" inputmode="numeric" value="${manual[i] ?? k ?? ''}" placeholder="กรอก" aria-label="จำนวนเด็กห้อง ${n}"> คน</span>` : `<span class="n">${k} คน</span>`}
+        ${k == null || (err && i === 0) ? `<span class="n"><input class="input input-num" data-kids="${i}" inputmode="numeric" value="${manual[i] ?? k ?? ''}" placeholder="กรอก" aria-label="จำนวนเด็กห้อง ${n}"> คน</span>` : `<span class="n">${k} คน</span>`}
       </label>`).join('');
   }
+
+  /* ---------- ขั้น 2: คำนวณชุด ---------- */
+  // คิดเฉพาะบรรทัดที่ใช้ตอนไปทดสอบ (both / test) · เด็ก + ชุดสำรอง · ปัดขึ้นทีละบรรทัด
+  function calcKit(kit, kids, sp) {
+    const lines = kit.lines.filter(l => l.use !== 'give');
+    const memo = {};
+    // จำนวนรวมของรายการหนึ่งในชุด (ใช้เป็นฐานของบรรทัดที่คิด "ต่อรายการอื่น")
+    const tot = id => memo[id] ??= lines.filter(l => l.items.length === 1 && l.items[0] === id).reduce((a, l) => a + need(l), 0);
+    const need = l => l.basis === 'fixed' ? l.qty : Math.ceil((l.basis === 'student' ? kids + sp : tot(l.base)) * l.qty / l.per - 1e-9);
+    return lines.map((l, k) => ({ key: k, items: l.items, label: l.items.length > 1 ? l.label : nm(l.items[0]), group: l.items.length > 1, need: need(l),
+      formula: `${l.qty} ${un(l.items[0])} ต่อ ${l.basis === 'student' ? 'เด็ก 1 คน' : l.basis === 'fixed' ? 'ครั้ง' : nm(l.base).replace(/ Code & Go.*| Botley| Botzees| mBot2/, '') + ' 1 ' + un(l.base)}` }));
+  }
+  const fmt = n => n.toLocaleString('th-TH');
+
   function calc() {
     const mode = document.querySelector('[name=mode]:checked').value;
     const chosen = sch.rooms.map((r, i) => i).filter(i => picked[i]);
     const kidsList = chosen.map(kidsOf);
     const base = mode === 'all' ? kidsList.reduce((a, b) => a + b, 0) : Math.max(0, ...kidsList);
-    document.getElementById('base').textContent = base;
-    document.getElementById('base-why').textContent = mode === 'all' ? `รวม ${chosen.length} ห้องที่เลือก` : 'ห้องที่เด็กมากที่สุดในห้องที่เลือก';
-    const need = {}, shortList = [], ready = READY[sch.office];
-    document.querySelector('#calc tbody').innerHTML = ITEMS.map(r => {
-      const b = r.per === 'kid' ? base : need[r.per];
-      need[r.id] = Math.ceil(b * r.rate);
-      const has = sch.has[r.id], auto = Math.max(0, need[r.id] - has), bring = override[r.id] ?? auto, short = bring > ready[r.id];
-      r.bring = bring;
-      if (short) shortList.push(`${r.name} ขาด ${bring - ready[r.id]} ${r.unit}`);
-      return `<tr class="${short ? 'row-danger' : ''}" data-id="${r.id}">
-        <th>${r.name}<span class="formula">${r.rate} ${r.unit} ${r.perLabel}</span></th>
-        <td class="num" data-label="ต้องใช้"><strong>${need[r.id]}</strong></td>
-        <td class="num" data-label="โรงเรียนมีแล้ว">−${has}</td>
-        <td class="num" data-label="ต้องพาไป"><input class="input input-num bring" inputmode="numeric" value="${bring}" aria-label="ต้องพาไป ${r.name}">${override[r.id] != null && override[r.id] !== auto ? `<span class="formula">คำนวณได้ ${auto} (แก้เอง)</span>` : ''}</td>
-        <td class="num" data-label="สำนักงานมีอยู่"><span class="${short ? 'n-danger' : ''}">${ready[r.id]}</span>${short ? '<span class="formula n-danger">ไม่พอ</span>' : '<span class="formula n-ok">พอ</span>'}</td>
-      </tr>`; }).join('');
-    document.getElementById('short').hidden = !shortList.length;
-    document.getElementById('short-text').innerHTML = `<strong>ของในสำนักงาน${sch.office}ไม่พอ:</strong> ${shortList.join(', ')} — ย้ายของมาจากสำนักงานอื่นก่อน หรือลดจำนวนที่พาไป`;
-    document.getElementById('sum-school').textContent = sch.name;
-    document.getElementById('sum-meta').textContent = `${chosen.length} ห้อง · คำนวณจากเด็ก ${base} คน · ออกจากสำนักงาน${sch.office}`;
-    document.getElementById('sum-items').innerHTML = ITEMS.map(r => `<li><span class="grow">${r.name}</span><strong class="tnum">${r.bring} ${r.unit}</strong></li>`).join('');
+    const maxRoom = chosen.find(i => kidsOf(i) === base);
+    $('base').textContent = fmt(base);
+    $('base-why').textContent = mode === 'all' ? `รวม ${chosen.length} ห้องที่เลือก` : (maxRoom != null && base ? `ห้อง ${sch.rooms[maxRoom][0]} (ห้องที่เด็กมากที่สุด)` : 'ห้องที่เด็กมากที่สุดในห้องที่เลือก');
+    const ready = READY[sch.office];
+    const used = {};   // รวมทุกชุด + อุปกรณ์อื่น ต่อรายการ (ใช้เช็กของพอไหม)
+    const add = (id, n) => used[id] = (used[id] || 0) + n;
+    const sections = sch.types.map(t => {
+      const key = kitKey(t);
+      if (key === null || key === undefined) return { t, key };
+      const kit = KITS[key], sp = spare[key] ?? kit.spare;
+      const rows = calcKit(kit, base, sp).map(r => {
+        const has = r.items.reduce((a, id) => a + (sch.has[id] || 0), 0);
+        const auto = Math.max(0, r.need - has), id = key + '|' + r.key;
+        const bring = override[id] ?? auto;
+        let parts = null;
+        if (r.group) {
+          // ค่าเริ่มต้น: ไวนิลก่อนเท่าที่มีพร้อมใช้ ที่เหลือเป็นแบบถัดไป
+          parts = split[id] || (() => { let left = bring; return r.items.map((x, k) => { const v = k === r.items.length - 1 ? left : Math.min(left, Math.max(0, ready[x] - (used[x] || 0))); left -= v; return v; }); })();
+          r.items.forEach((x, k) => add(x, parts[k]));
+        } else add(r.items[0], bring);
+        return { ...r, has, auto, bring, parts, id };
+      });
+      return { t, key, kit, sp, rows };
+    });
+    extras.forEach(x => x.id && add(x.id, x.qty));
+    lastCalc = { base, sections, used, chosen, mode };
+
+    $('kits').innerHTML = sections.map(s => {
+      if (s.key === null) return `<div class="card">
+        <div class="kit-head"><img src="assets/robots/${IMG[s.t]}.svg" alt="" width="40" height="40"><h2>${esc(s.t)}</h2><span class="badge b-warn">ยังไม่เลือกรุ่น</span></div>
+        <div class="var-pick"><p class="small" style="margin-bottom:8px">edu ส่งมาแค่ "${esc(s.t)}" — เลือกรุ่นของโรงเรียนนี้ก่อน เว็บถึงจะรู้ว่าต้องพาอะไรไป <span class="muted">(บันทึกให้โรงเรียนเลย เหมือนเลือกในหน้าโรงเรียน)</span></p>
+          <div class="choice choice-2" role="radiogroup" aria-label="รุ่น ${esc(s.t)} ของ${esc(sch.name)}">${VARIANTS[s.t].map(([v, d]) => `<label><input type="radio" name="var-${esc(s.t)}" data-variant="${esc(s.t)}" value="${v}"><span><span class="t">รุ่น${v}</span><span class="d">${d}</span></span></label>`).join('')}</div></div></div>`;
+      if (s.key === undefined) return `<div class="card"><div class="kit-head"><span class="badge b-muted">?</span><h2>${esc(s.t)}</h2></div><div class="card-body small">ยังไม่มีชุดอุปกรณ์ของ "${esc(s.t)}" ในเว็บคลัง — เพิ่มของเองใน "เพิ่มอุปกรณ์อื่น" ด้านล่าง หรือให้แอดมินเพิ่มชนิดหุ่นในหน้าจัดการอุปกรณ์</div></div>`;
+      return `<div class="card">
+        <div class="kit-head"><img src="assets/robots/${s.kit.img}.svg" alt="" width="40" height="40"><h2>${esc(s.kit.name)}</h2>
+          <div class="spare"><span id="sp-l-${esc(s.key)}">ชุดสำรอง</span><div class="stepper"><button type="button" data-step="-" aria-label="ลดชุดสำรอง ${esc(s.kit.name)}">−</button><input type="number" min="0" inputmode="numeric" value="${s.sp}" data-spare="${esc(s.key)}" aria-label="ชุดสำรอง ${esc(s.kit.name)}"><button type="button" data-step="+" aria-label="เพิ่มชุดสำรอง ${esc(s.kit.name)}">+</button></div><span class="xs muted">ชุด</span></div></div>
+        <div class="table-wrap"><table class="t stack-sm">
+          <caption class="sr-only">ของที่ต้องพาไปของ ${esc(s.kit.name)}</caption>
+          <thead><tr><th scope="col">รายการ</th><th scope="col" class="num">ต้องใช้</th><th scope="col" class="num">โรงเรียนมีแล้ว</th><th scope="col" class="num">ต้องพาไป</th><th scope="col" class="num">พร้อมใช้ในสำนักงาน</th></tr></thead>
+          <tbody>${s.rows.map(r => {
+            const rd = r.items.reduce((a, id) => a + ready[id], 0);
+            const short = r.group ? r.items.some(id => used[id] > ready[id]) : used[r.items[0]] > ready[r.items[0]];
+            const main = `<tr class="${short ? 'row-danger' : ''}">
+              <th scope="row">${esc(r.label)}${r.group ? ' <span class="badge b-outline">เลือกได้ 2 แบบ</span>' : ''}<span class="formula">${esc(r.formula)}</span></th>
+              <td class="num" data-label="ต้องใช้"><strong>${fmt(r.need)}</strong><span class="formula">${fmt(base)} + สำรอง ${s.sp}</span></td>
+              <td class="num" data-label="โรงเรียนมีแล้ว">${r.has ? '−' + fmt(r.has) : '<span class="n-zero">0</span>'}</td>
+              <td class="num" data-label="ต้องพาไป"><input class="input input-num bring" type="number" min="0" inputmode="numeric" value="${r.bring}" data-bring="${esc(r.id)}" aria-label="ต้องพาไป ${esc(r.label)} (${esc(s.kit.name)})">${override[r.id] != null && override[r.id] !== r.auto ? `<span class="formula">คำนวณได้ ${r.auto} (แก้เอง)</span>` : ''}</td>
+              <td class="num" data-label="พร้อมใช้ในสำนักงาน"><span class="${short ? 'n-danger' : ''}">${fmt(rd)}</span>${short ? '<span class="formula n-danger">ไม่พอ</span>' : '<span class="formula n-ok">พอ</span>'}</td>
+            </tr>`;
+            if (!r.group) return main;
+            const sum = r.parts.reduce((a, b) => a + b, 0), ok = sum === r.bring;
+            return main + `<tr class="split-row"><td colspan="5" class="no-label"><div class="split" role="group" aria-label="แบ่ง${esc(r.label)}ตามแบบ">
+              ${r.items.map((id, k) => `<label>${esc(nm(id).replace(r.label, '').replace(/ Code & Go| Botley| Botzees| mBot2/, ''))} <input class="input input-num" type="number" min="0" inputmode="numeric" value="${r.parts[k]}" data-split="${esc(r.id)}|${k}" aria-label="${esc(nm(id))}"> <span class="xs ${used[id] > ready[id] ? 'n-danger' : 'muted'}">พร้อมใช้ ${ready[id]}</span></label>`).join('')}
+              <span class="sum ${ok ? 'n-ok' : 'n-danger'}" aria-live="polite">รวม ${sum}/${r.bring}${ok ? '' : ' — ต้องรวมให้เท่ากับต้องพาไป'}</span></div></td></tr>`;
+          }).join('')}</tbody></table></div>
+        <div class="card-foot xs muted">ชุดสำรอง 1 ชุด = หุ่น 1 ตัว + ของที่คิดต่อหุ่น · ไม่รวมบรรทัด "ให้โรงเรียนเท่านั้น" · ช่อง "ต้องพาไป" แก้เองได้ · แก้ชุดได้ที่หน้า "จัดการอุปกรณ์"</div>
+      </div>`;
+    }).join('');
+    initSteppers($('kits'));
+
+    $('extras').innerHTML = extras.length ? extras.map((x, k) => `<div class="extra-row">
+        <select class="input" data-extra-item="${k}" aria-label="อุปกรณ์อื่น แถว ${k + 1}"><option value="">— เลือกอุปกรณ์ —</option>${Object.keys(ITEMS).map(id => `<option value="${id}"${x.id === id ? ' selected' : ''}>${esc(nm(id))}</option>`).join('')}</select>
+        <input class="input input-num" type="number" min="1" inputmode="numeric" value="${x.qty}" data-extra-qty="${k}" aria-label="จำนวน แถว ${k + 1}">
+        <span class="ready">${x.id ? `<span class="${used[x.id] > ready[x.id] ? 'n-danger' : ''}">พร้อมใช้ ${ready[x.id]} ${un(x.id)}</span>` : ''}</span>
+        <button class="btn btn-ghost icon-btn" type="button" data-extra-del="${k}" aria-label="ลบแถว ${k + 1}" style="color:var(--danger-fg)">${icon('x')}</button></div>`).join('')
+      : '<div class="card-body small muted">ยังไม่มี</div>';
+
+    const shortList = Object.keys(used).filter(id => used[id] > ready[id]).map(id => `${nm(id)} ขาด ${used[id] - ready[id]} ${un(id)}`);
+    $('short').hidden = !shortList.length;
+    $('short-text').innerHTML = `<strong>ของพร้อมใช้ในสำนักงาน${esc(sch.office)}ไม่พอ:</strong> ${shortList.map(esc).join(', ')} — โอนของมาจากสำนักงานอื่นก่อน หรือลดจำนวนที่พาไป`;
+    renderSummary();
   }
-  document.getElementById('rooms').addEventListener('change', e => { if (e.target.dataset.room != null) { picked[+e.target.dataset.room] = e.target.checked; override = {}; calc(); } });
-  document.getElementById('rooms').addEventListener('input', e => { if (e.target.dataset.kids != null) { manual[+e.target.dataset.kids] = parseInt(e.target.value, 10) || 0; override = {}; calc(); document.getElementById('sch-total').textContent = sch.rooms.reduce((a, r, i) => a + kidsOf(i), 0); } });
-  document.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', () => { override = {}; calc(); }));
-  document.getElementById('calc').addEventListener('change', e => { const tr = e.target.closest('tr'); override[tr.dataset.id] = parseInt(e.target.value, 10) || 0; calc(); });
-  new MutationObserver(() => { renderRooms(); calc(); }).observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+  function renderSummary() {
+    const c = lastCalc;
+    $('sum-school').textContent = sch.name;
+    $('sum-meta').textContent = `${c.mode === 'all' ? `รวม ${c.chosen.length} ห้อง` : 'ทีละห้อง'} · คำนวณจากเด็ก ${fmt(c.base)} คน · ออกจากสำนักงาน${sch.office}`;
+    const li = [];
+    c.sections.forEach(s => {
+      if (!s.rows) return;
+      li.push(`<li class="small" style="background:#F8F9FB;padding:6px 16px"><strong>${esc(s.kit.name)}</strong><span class="muted" style="margin-left:auto">สำรอง ${s.sp} ชุด</span></li>`);
+      s.rows.forEach(r => (r.group ? r.items.map((id, k) => [id, r.parts[k]]) : [[r.items[0], r.bring]]).filter(x => x[1] > 0)
+        .forEach(([id, n]) => li.push(`<li><span class="grow">${esc(nm(id))}</span><strong class="tnum">${n} ${un(id)}</strong></li>`)));
+    });
+    const ex = extras.filter(x => x.id && x.qty > 0);
+    if (ex.length) { li.push('<li class="small" style="background:#F8F9FB;padding:6px 16px"><strong>อุปกรณ์อื่น (เพิ่มเอง)</strong></li>'); ex.forEach(x => li.push(`<li><span class="grow">${esc(nm(x.id))}</span><strong class="tnum">${x.qty} ${un(x.id)}</strong></li>`)); }
+    $('sum-items').innerHTML = li.join('');
+  }
+
+  /* ---------- การโต้ตอบขั้น 2 ---------- */
+  // วาดใหม่แล้วคืนโฟกัสให้ช่องเดิม
+  function recalc() {
+    const a = document.activeElement, sel = a && ['data-bring', 'data-split', 'data-spare', 'data-extra-item', 'data-extra-qty'].map(k => a.hasAttribute?.(k) ? `[${k}="${a.getAttribute(k)}"]` : '').find(Boolean);
+    calc();
+    if (sel) document.querySelector(sel)?.focus();
+  }
+  $('rooms').addEventListener('change', e => { if (e.target.dataset.room != null) { picked[+e.target.dataset.room] = e.target.checked; override = {}; split = {}; calc(); } });
+  $('rooms').addEventListener('input', e => { if (e.target.dataset.kids != null) { manual[+e.target.dataset.kids] = parseInt(e.target.value, 10) || 0; override = {}; split = {}; calc(); $('sch-total').textContent = fmt(sch.rooms.reduce((a, r, i) => a + kidsOf(i), 0)); } });
+  document.querySelectorAll('[name=mode]').forEach(r => r.addEventListener('change', () => { override = {}; split = {}; calc(); }));
+  function onKitInput(e) {
+    const d = e.target.dataset, v = Math.max(0, parseInt(e.target.value, 10) || 0);
+    if (d.variant) { sch.variant[d.variant] = e.target.value; toast(`บันทึกรุ่น ${d.variant} ของ${sch.name}แล้ว`); calc(); return; }
+    if (d.spare) { spare[d.spare] = v; override = {}; split = {}; }
+    else if (d.bring) { override[d.bring] = v; delete split[d.bring]; }
+    else if (d.split) {
+      const p = d.split.split('|'), idx = +p.pop(), id = p.join('|');
+      const row = lastCalc.sections.flatMap(s => s.rows || []).find(r => r.id === id);
+      split[id] = [...row.parts]; split[id][idx] = v;
+    } else return;
+    recalc();
+  }
+  $('kits').addEventListener('change', onKitInput);
+  $('kits').addEventListener('input', e => { if (!e.isTrusted) onKitInput(e); });   // ปุ่ม + / − ของ stepper
+  $('add-extra').addEventListener('click', () => { extras.push({ id: extras.some(x => x.id === 'bat') ? '' : 'bat', qty: 10 }); calc(); $('extras').querySelector(`[data-extra-item="${extras.length - 1}"]`).focus(); });
+  $('extras').addEventListener('change', e => {
+    const d = e.target.dataset;
+    if (d.extraItem != null) extras[+d.extraItem].id = e.target.value;
+    if (d.extraQty != null) extras[+d.extraQty].qty = Math.max(0, parseInt(e.target.value, 10) || 0);
+    recalc();
+  });
+  $('extras').addEventListener('click', e => { const b = e.target.closest('[data-extra-del]'); if (b) { extras.splice(+b.dataset.extraDel, 1); calc(); $('add-extra').focus(); } });
+  new MutationObserver(() => { if (!$('s2').hidden) { renderRooms(); calc(); } }).observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
+
+  // ตรวจก่อนไปขั้น 3: ต้องเลือกรุ่นครบ และแบ่งสนามให้รวมเท่ากับที่ต้องพา
+  function checkStep2() {
+    const errs = [];
+    lastCalc.sections.forEach(s => {
+      if (s.key === null) errs.push(`เลือกรุ่น ${esc(s.t)} ก่อน`);
+      (s.rows || []).filter(r => r.group && r.parts.reduce((a, b) => a + b, 0) !== r.bring).forEach(r => errs.push(`${esc(s.kit.name)}: แบ่ง${esc(r.label)}ให้รวมเท่ากับ ${r.bring}`));
+    });
+    $('s2-err').hidden = !errs.length;
+    $('s2-err-text').innerHTML = '<strong>ยังไปต่อไม่ได้</strong> — ' + errs.join(' · ');
+    if (errs.length) { $('s2-err').scrollIntoView({ block: 'center' }); (document.querySelector('[data-variant]') || $('kits').querySelector('.sum.n-danger')?.closest('.split').querySelector('input'))?.focus(); }
+    return !errs.length;
+  }
 
   function go(n) {
-    if (n === 2) { renderRooms(); calc(); }
-    [1, 2, 3, 4].forEach(i => document.getElementById('s' + i).hidden = i !== n);
+    if (n === 2 && !sch) { $('pick').querySelector('input').focus(); toast('เลือกโรงเรียนก่อน'); return; }
+    if (n === 2) { $('s2-err').hidden = true; renderRooms(); calc(); }
+    if (n === 3 && !checkStep2()) return;
+    [1, 2, 3, 4].forEach(i => $('s' + i).hidden = i !== n);
     document.querySelectorAll('#steps li').forEach((li, i) => { li.className = i + 1 < n ? 'done' : i + 1 === n ? 'now' : ''; });
     scrollTo({ top: 0 });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
-  document.getElementById('save').addEventListener('click', () => { document.getElementById('done-text').textContent = `${sch.name} · 15 ธ.ค. 2569 09:00 · ผู้รับผิดชอบ ต้นกล้า`; go(4); toast('บันทึกนัดไปทดสอบแล้ว'); });
+  $('save').addEventListener('click', () => { $('done-text').textContent = `${sch.name} · 15 ธ.ค. 2569 09:00 · ควรกลับ 15 ธ.ค. · ผู้รับผิดชอบ ต้นกล้า`; go(4); toast('บันทึกนัดไปทดสอบแล้ว'); });
+  // จอแคบ: ห้องอยู่บน ตารางอยู่ล่าง
+  const mq = matchMedia('(max-width: 1100px)'), fit = () => $('s2-grid').style.gridTemplateColumns = mq.matches ? '1fr' : 'minmax(0,360px) minmax(0,1fr)';
+  mq.addEventListener('change', fit); fit();
+  renderPicked();
 </script>
 </body>
 </html>

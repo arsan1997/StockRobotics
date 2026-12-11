@@ -59,16 +59,16 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
-      <title>เข้าสู่ระบบ — คลังอุปกรณ์กลาง</title>
+      <title>เข้าสู่ระบบ — StockRobotics</title>
       <aside className="login-side">
         <div>
-          <div className="login-side-tag">STOCK HUB</div>
+          <div className="login-side-tag">STOCKROBOTICS</div>
           <h2>คลังอุปกรณ์กลาง ของทีม School Robotics</h2>
         </div>
         <ul>
           <li>ดูของทุกสำนักงานได้ในหน้าเดียว</li>
           <li>นัดไปทดสอบ เว็บคำนวณให้ว่าต้องพาของไปเท่าไร</li>
-          <li>บันทึกทุกครั้งว่าใครย้ายของ ใครตรวจนับ</li>
+          <li>บันทึกทุกครั้งว่าใครโอนของ ใครตรวจนับ</li>
         </ul>
         <div className="login-side-note">ใช้ภายในองค์กรเท่านั้น</div>
       </aside>
@@ -78,7 +78,7 @@ export function LoginPage() {
           <img src="/school-robotics-logo.webp" alt="School Robotics" width={156} height={56} />
           <h1>เข้าสู่ระบบ</h1>
           <p className="muted" style={{ marginBottom: 20 }}>
-            คลังอุปกรณ์กลาง (Stock Hub)
+            คลังอุปกรณ์กลาง (StockRobotics)
           </p>
 
           {shown &&

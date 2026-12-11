@@ -1,4 +1,4 @@
-# Stock Hub — เว็บคลังอุปกรณ์กลาง
+# StockRobotics — เว็บคลังอุปกรณ์กลาง
 
 ## เว็บนี้คืออะไร / ใครใช้
 เว็บคลังอุปกรณ์กลางขององค์กร ใช้กับ 2 โครงการ: **หุ่นยนต์** และ **จินตะ**
@@ -22,8 +22,10 @@
 - `npm run lint` — ตรวจโค้ด (ตอนนี้ใช้ไม่ได้: Windows บล็อก oxlint)
 - `node scripts/test-edu-sync.mjs` — ทดสอบตัวดึงข้อมูล EDU ด้วยข้อมูลจำลอง
 - Supabase project ของเว็บคลัง: `StockRobotics` (ref `rmimhijfalezzjktlwku`) — CLI ล็อกอินไว้แล้ว
-  รัน SQL: `npx supabase db query --remote=rmimhijfalezzjktlwku -f <ไฟล์>` (ถามผู้ใช้ก่อนทุกครั้ง)
-- Edge Function `sync-directory`: deploy ด้วย `--no-verify-jwt` (ตรวจสิทธิ์เองในโค้ด)
+  รัน SQL: `npx supabase@3.5.0 db query --remote=rmimhijfalezzjktlwku -f <ไฟล์>` (ถามผู้ใช้ก่อนทุกครั้ง)
+  ใช้ `supabase@3.5.0` เสมอ — เวอร์ชัน 3.6.0 โดน Windows บล็อก (spawn UNKNOWN)
+- Edge Function `sync-directory` และ `admin-users`: deploy ด้วย `--no-verify-jwt` (ตรวจสิทธิ์เองในโค้ด)
+- ขึ้นเว็บ: Firebase project `stock-robotics` → https://stock-robotics.web.app (`firebase deploy --only hosting` หลัง `npm run build`)
 
 ## ค่าตั้งค่า / ความลับ
 - หน้าเว็บอ่านค่าจาก `.env.local` (ดูตัวอย่าง `.env.example`): ใส่ได้แค่ `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY`
@@ -74,7 +76,7 @@
 
 ## กฎหน้าตา
 - กะทัดรัด ตัวหนังสือ ~14px
-- ใช้คำ: "ไปทดสอบ", "ย้ายของ", "หุ่นกลับครบ" — ห้ามใช้คำว่า เบิก/คืน
+- ใช้คำ: "ไปทดสอบ", "โอนของ", "หุ่นกลับครบ" — ห้ามใช้คำว่า เบิก/คืน
 - ตอนนี้ยังไม่แสดงป้าย/ตัวกรองโครงการ (ทำ Robotics อย่างเดียว) — จะเพิ่มตอนทำจินตะ
 - แบบหน้าจอเก็บใน `design/` — ต้องให้ผู้ใช้อนุมัติก่อนเขียนโค้ดหน้านั้น
 

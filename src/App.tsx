@@ -7,11 +7,17 @@ import { ConfigMissingScreen } from './components/Screens'
 import { isSupabaseConfigured } from './lib/supabase'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 
 // หน้าของแอดมิน โหลดแยกไฟล์ (คนทั่วไปไม่ต้องโหลด)
 const ItemsPage = lazy(() => import('./pages/admin/items/ItemsPage'))
+const UsersPage = lazy(() => import('./pages/admin/users/UsersPage'))
 const DirectoryPage = lazy(() => import('./pages/directory/DirectoryPage'))
+const CountPage = lazy(() => import('./pages/count/CountPage'))
+const MovePage = lazy(() => import('./pages/move/MovePage'))
+const TestingPage = lazy(() => import('./pages/testing/TestingPage'))
+const TripNewPage = lazy(() => import('./pages/testing/TripNewPage'))
+const OverviewPage = lazy(() => import('./pages/overview/OverviewPage'))
+const HistoryPage = lazy(() => import('./pages/history/HistoryPage'))
 
 function PageLoading() {
   return (
@@ -31,11 +37,62 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<AppShell />}>
-              <Route index element={<PlaceholderPage title="ภาพรวม" desc="ของในทุกสำนักงาน" />} />
-              <Route path="testing" element={<PlaceholderPage title="ไปทดสอบ" desc="นัดพาหุ่นไปทดสอบที่โรงเรียน" />} />
-              <Route path="move" element={<PlaceholderPage title="ย้ายของ" desc="ย้ายของระหว่างสำนักงาน" />} />
-              <Route path="count" element={<PlaceholderPage title="ตรวจนับ" desc="นับของในคลังเทียบกับระบบ" />} />
-              <Route path="history" element={<PlaceholderPage title="ประวัติ" desc="ทุกการบันทึก ใครทำ เมื่อไร" />} />
+              <Route
+                index
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <OverviewPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="testing"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <TestingPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="testing/new"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <TripNewPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="testing/:id/edit"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <TripNewPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="move"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <MovePage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="count"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <CountPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="history"
+                element={
+                  <Suspense fallback={<PageLoading />}>
+                    <HistoryPage />
+                  </Suspense>
+                }
+              />
               <Route
                 path="directory"
                 element={
@@ -54,7 +111,14 @@ function App() {
                     </Suspense>
                   }
                 />
-                <Route path="users" element={<PlaceholderPage title="จัดการผู้ใช้" />} />
+                <Route
+                  path="users"
+                  element={
+                    <Suspense fallback={<PageLoading />}>
+                      <UsersPage />
+                    </Suspense>
+                  }
+                />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>

@@ -169,7 +169,7 @@ export default function ItemsPage() {
         body: (
           <>
             <p>
-              <strong>{it.name}</strong> จะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ
+              <strong>{it.name}</strong> จะไม่แสดงในหน้าโอนของ / ไปทดสอบ / ตรวจนับ
             </p>
             {used.length > 0 && (
               <div className="alert alert-warn" style={{ marginTop: 10 }}>
@@ -420,7 +420,7 @@ export default function ItemsPage() {
       )}
       <p className="xs muted" style={{ marginTop: 8 }}>
         ของทั้งหมด = รวมทุกสำนักงาน (พร้อมใช้ + เสีย + ไปทดสอบอยู่) · ถ่านที่อยู่ในตัวหุ่นนับรวมกับหุ่นแล้ว — "ถ่านชาร์จ"
-        ในรายการนี้คือถ่านสำรอง · รายการที่ซ่อนจะไม่แสดงในหน้าย้ายของ / ไปทดสอบ / ตรวจนับ และไม่ถูกคำนวณในชุด
+        ในรายการนี้คือถ่านสำรอง · รายการที่ซ่อนจะไม่แสดงในหน้าโอนของ / ไปทดสอบ / ตรวจนับ และไม่ถูกคำนวณในชุด
         แต่ประวัติเดิมยังอยู่ครบ (ไม่มีการลบถาวร)
       </p>
     </>
@@ -686,7 +686,7 @@ export default function ItemsPage() {
 
   return (
     <div className="items-page">
-      <title>จัดการอุปกรณ์ — คลังอุปกรณ์กลาง</title>
+      <title>จัดการอุปกรณ์ — StockRobotics</title>
       <div className="page-head">
         <div>
           <h1>จัดการอุปกรณ์</h1>

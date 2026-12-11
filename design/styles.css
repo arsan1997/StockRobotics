@@ -563,3 +563,42 @@ dialog.dlg > form { display: flex; flex-direction: column; min-height: 0; flex: 
   .filters .field, .filters .grow { flex: 1 1 100%; min-width: 0; }
   select.input { text-overflow: ellipsis; }
 }
+/* ---------- รูปหุ่น + ชนิดหุ่น (ใช้ร่วมหลายหน้า) ---------- */
+.rchips { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.rchip { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); }
+.rchip img { flex: none; }
+.rchip-unknown { width: 20px; height: 20px; border: 1px dashed var(--line-strong); border-radius: 4px; display: grid; place-items: center; font-size: 11px; color: var(--ink-2); }
+/* ---------- ตัวเลือกโรงเรียน: สำนักงาน + ช่องค้นหา/รายชื่อ ---------- */
+.picker { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.combo { position: relative; }
+.combo .input { padding-left: 32px; padding-right: 40px; }
+.combo-ic svg { position: absolute; left: 9px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; color: var(--ink-2); pointer-events: none; }
+.combo-btn { position: absolute; right: 1px; top: 1px; bottom: 1px; width: 38px; border: 0; border-left: 1px solid var(--line); background: #F7F8FA; border-radius: 0 var(--radius) var(--radius) 0; cursor: pointer; color: var(--ink-2); display: grid; place-items: center; }
+.combo-btn svg { width: 16px; height: 16px; rotate: 90deg; }
+.combo .input[aria-expanded="true"] ~ .combo-btn svg { rotate: -90deg; }
+.combo-list { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); max-height: 320px; overflow-y: auto; }
+.combo-list [role=option] { padding: 7px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; min-height: 40px; justify-content: center; }
+.combo-list [role=option]:hover, .combo-list [role=option].is-active { background: var(--brand-blue-tint); }
+.combo-list [role=option][aria-selected="true"] { box-shadow: inset 3px 0 0 var(--brand-orange); font-weight: 600; }
+.combo-list .o-meta { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 400; display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+.combo-list .o-empty { padding: 10px 12px; color: var(--ink-2); font-size: var(--fs-sm); }
+.combo-list .o-all { color: var(--brand-blue); font-weight: 500; border-top: 1px solid var(--line); }
+@media (max-width: 860px) {
+  .picker { grid-template-columns: 1fr; }
+  .combo-btn { width: 44px; }
+  .combo .input { padding-right: 48px; }
+  .combo-list [role=option] { min-height: var(--tap); }
+}
+/* ---------- ตัวกรองตามชนิดหุ่น (ชิป) ---------- */
+.gchips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin-bottom: var(--s3); scrollbar-width: thin; }
+.gchips button { flex: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: var(--fs-sm); min-height: 36px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: 18px; background: #fff; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.gchips button:hover { background: #F7F8FA; }
+.gchips button img { flex: none; }
+.gchips .gc-n { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-2); background: #EEF0F3; border-radius: 9px; padding: 0 7px; font-variant-numeric: tabular-nums; }
+.gchips button.is-done .gc-n { background: var(--ok-bg); color: var(--ok-fg); }
+.gchips button[aria-pressed="true"] { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; font-weight: 600; }
+.gchips button[aria-pressed="true"] .gc-n { background: rgba(255,255,255,.22); color: #fff; }
+@media (max-width: 860px) {
+  .gchips { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; scrollbar-width: none; }
+  .gchips button { min-height: var(--tap); }
+}

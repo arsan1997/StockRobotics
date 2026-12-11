@@ -4,11 +4,12 @@ import { useAuth } from '../auth/context'
 import { supabase } from '../lib/supabase'
 import { ROLE_LABEL } from '../auth/types'
 import { Icon } from './Icon'
+import { PageErrorBoundary } from './PageErrorBoundary'
 import { NAV_ADMIN, NAV_MAIN, labelForPath, type NavItem } from './nav'
 
 function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   return items.map((i) => (
-    <NavLink key={i.to} to={i.to} end className="nav-link" onClick={onNavigate}>
+    <NavLink key={i.to} to={i.to} end={i.to === "/"} className="nav-link" onClick={onNavigate}>
       <Icon name={i.icon} />
       <span>{i.label}</span>
     </NavLink>
@@ -78,7 +79,7 @@ export function AppShell() {
   const roleLine = `${roleLabel} · ${scope}`
 
   const main4 = NAV_MAIN.slice(0, 4)
-  const inMore = !main4.some((i) => i.to === location.pathname)
+  const inMore = !main4.some((i) => location.pathname === i.to || (i.to !== '/' && location.pathname.startsWith(i.to + '/')))
 
   const handleSignOut = async () => {
     sheetRef.current?.close()
@@ -99,7 +100,7 @@ export function AppShell() {
       <aside className="sidebar">
         <div className="sidebar-logo">
           <img src="/school-robotics-logo.webp" alt="School Robotics" width={110} height={40} />
-          <div className="app-name">คลังอุปกรณ์กลาง · Stock Hub</div>
+          <div className="app-name">คลังอุปกรณ์กลาง · StockRobotics</div>
         </div>
         <nav aria-label="เมนูหลัก">
           <div className="nav-group">
@@ -149,13 +150,15 @@ export function AppShell() {
         </header>
 
         <main className="content" id="main-content" tabIndex={-1}>
-          <Outlet />
+          <PageErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </PageErrorBoundary>
         </main>
       </div>
 
       <nav className="bottomnav" aria-label="เมนูหลัก (มือถือ)">
         {main4.map((i) => (
-          <NavLink key={i.to} to={i.to} end>
+          <NavLink key={i.to} to={i.to} end={i.to === "/"}>
             <Icon name={i.icon} />
             <span>{i.label}</span>
           </NavLink>

@@ -40,8 +40,25 @@
   .install img { width: 40px; height: 40px; object-fit: cover; object-position: left center; border-radius: 8px; }
   .offline-bar { display: flex; align-items: center; gap: 10px; background: #1F2937; color: #fff; padding: 10px 14px; border-radius: var(--radius); margin-bottom: 12px; font-size: var(--fs-sm); }
   .offline-bar svg { width: 18px; height: 18px; color: #FBBF24; flex: none; }
+  .mode-row { margin-bottom: var(--s4); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+  .tags .badge { font-weight: 500; }
+  .ccard-head img { width: 26px; height: 26px; flex: none; }
+  .add-card { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); min-height: 120px; background: #FAFBFC; }
+  .is-locked .big-stepper button { cursor: not-allowed; opacity: .5; }
+  .last-line { font-size: var(--fs-sm); color: var(--ink-2); margin: -4px 0 12px; }
   @media (max-width: 860px) {
-    .count-grid { grid-template-columns: 1fr; }
+    .mode-row .seg { display: flex; width: 100%; }
+    .mode-row .seg button { flex: 1; justify-content: center; min-height: var(--tap); }
+    .count-grid { grid-template-columns: 1fr; gap: 8px; }
+    .ccard { padding: 8px 12px; }
+    .ccard-head { margin-bottom: 4px; }
+    .sysline { margin-bottom: 4px; font-size: var(--fs-xs); }
+    .crow { padding: 3px 0; }
+    .big-stepper button { width: 48px; min-height: 46px; font-size: 22px; }
+    .big-stepper input { width: 70px; font-size: 20px; }
+    .ccard-foot { margin-top: 4px; padding-top: 4px; min-height: 36px; }
+    .ccard-foot .btn-sm { min-height: var(--tap); }
     .save-bar { bottom: calc(62px + env(safe-area-inset-bottom)); }
     .save-bar { padding: 8px 10px; gap: 10px; flex-wrap: nowrap; }
     .save-bar .progress { flex: 1 1 auto; min-width: 0; }
@@ -68,27 +85,42 @@
       <div class="offline-bar" role="status" data-show-state="offline"><span data-icon="alert"></span><div><strong>ไม่มีเน็ต</strong> — นับต่อได้ตามปกติ จะบันทึกเมื่อกลับมาออนไลน์</div></div>
 
       <div class="page-head">
-        <div><h1>ตรวจนับ</h1><p class="desc">นับของที่อยู่ในสำนักงานจริง กรอก "ทั้งหมด" กับ "เสีย" ต่อรายการ</p></div>
+        <div><h1>ตรวจนับ</h1><p class="desc" id="desc">นับของที่อยู่จริง กรอก "ทั้งหมด" กับ "เสีย" ต่อรายการ</p></div>
       </div>
+
+      <div class="mode-row"><span class="seg" role="group" aria-label="ตรวจนับที่ไหน" id="mode">
+        <button type="button" data-v="office" aria-pressed="true"><span data-icon="building"></span>สต็อกสำนักงาน</button>
+        <button type="button" data-v="school" aria-pressed="false"><span data-icon="school"></span>สต็อกโรงเรียน</button></span></div>
 
       <div class="alert alert-info viewer-note" style="margin-bottom:12px"><span data-icon="info"></span><div>บัญชีนี้ดูได้อย่างเดียว บันทึกผลตรวจนับไม่ได้</div></div>
       <div class="alert alert-ok" id="done" hidden role="status" style="margin-bottom:12px"><span data-icon="check"></span><div class="grow" id="done-text">บันทึกผลตรวจนับแล้ว — ตัวเลขในระบบถูกปรับตามที่นับได้</div><a class="btn btn-sm" href="history.html">ดูในประวัติ</a></div>
       <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:12px"><span data-icon="alert"></span><div class="grow"><strong>บันทึกไม่สำเร็จ</strong> ตัวเลขที่นับยังอยู่ครบ ลองกดบันทึกอีกครั้ง</div></div>
 
-      <div class="filters">
-        <div class="field"><label for="office">สำนักงานที่ตรวจนับ</label>
-          <select class="input" id="office"><option>สำนักงานเชียงใหม่</option><option>สำนักงานขอนแก่น</option><option>สำนักงานกรุงเทพ</option><option>สำนักงานหาดใหญ่</option></select></div>
-        <div class="small muted" style="padding-bottom:8px">ตรวจนับล่าสุด: 5 ธ.ค. 2569 โดย น้ำฝน</div>
+      <!-- สต็อกสำนักงาน -->
+      <div id="m-office">
+        <div class="filters">
+          <div class="field"><label for="office">สำนักงานที่ตรวจนับ</label><select class="input" id="office"></select></div>
+          <div class="small muted" style="padding-bottom:8px" id="office-last"></div>
+        </div>
+        <div class="alert alert-info" style="margin-bottom:12px"><span data-icon="info"></span><div>นับเฉพาะของที่ <strong>อยู่ในสำนักงานตอนนี้</strong> · "ทั้งหมด" รวมของเสียด้วย · ของที่ไปทดสอบอยู่ไม่ต้องนับ</div></div>
       </div>
-
-      <div class="alert alert-info" style="margin-bottom:12px"><span data-icon="info"></span><div>นับเฉพาะของที่ <strong>อยู่ในสำนักงานตอนนี้</strong> · "ทั้งหมด" รวมของเสียด้วย · ของที่ไปทดสอบอยู่ไม่ต้องนับ</div></div>
+      <!-- สต็อกโรงเรียน -->
+      <div id="m-school" hidden>
+        <div class="card card-body" style="margin-bottom:12px"><div id="pick"></div></div>
+        <p class="last-line" id="school-last"></p>
+        <div class="alert alert-info" id="school-info" style="margin-bottom:12px"><span data-icon="info"></span><div>นับ<strong>ของของโรงเรียน</strong>ที่อยู่ที่โรงเรียนตอนนี้ · "ทั้งหมด" รวมของเสียด้วย · ไม่ต้องนับของที่สำนักงานพามาทดสอบ · บันทึกแล้วตัวเลขของโรงเรียนจะถูกปรับตามที่นับได้ และเก็บในประวัติว่าใครนับ</div></div>
+        <div class="alert alert-warn" id="variant-note" hidden style="margin-bottom:12px"><span data-icon="alert"></span><div>โรงเรียนนี้ยังไม่เลือกรุ่น Code &amp; Go — แสดงของของทั้ง 2 รุ่น (นับเฉพาะที่มีจริง) · เลือกรุ่นได้ที่หน้า <a href="directory.html">โรงเรียน / สำนักงาน</a></div></div>
+        <div class="card" id="no-school"><div class="empty"><span data-icon="school"></span><h3>เลือกโรงเรียนที่จะตรวจนับ</h3><p>เลือกสำนักงาน แล้วกดช่อง "โรงเรียน" เพื่อดูรายชื่อ หรือพิมพ์ค้นหา</p></div></div>
+      </div>
+      <div class="alert alert-info" id="lock-note" hidden style="margin-bottom:12px"><span data-icon="lock"></span><div id="lock-text"></div></div>
 
       <div class="count-grid" data-show-state="loading"><div class="ccard"><div class="skel w-50"></div><div class="skel"></div><div class="skel h-lg"></div></div><div class="ccard"><div class="skel w-50"></div><div class="skel"></div><div class="skel h-lg"></div></div></div>
       <div class="card" data-show-state="empty"><div class="empty"><span data-icon="box"></span><h3>สำนักงานนี้ยังไม่มีรายการอุปกรณ์</h3><p>ให้แอดมินเพิ่มรายการอุปกรณ์ก่อน แล้วค่อยกลับมาตรวจนับ</p></div></div>
 
-      <div data-show-state="normal offline error">
+      <div data-show-state="normal offline error" id="count-area">
+        <div id="gchips"></div>
         <div class="count-grid" id="cards"></div>
-        <div class="save-bar need-edit">
+        <div class="save-bar need-edit" id="save-bar">
           <div class="progress"><div class="small">นับแล้ว <strong id="p-n">0/0</strong> · ต่างจากระบบ <strong id="p-d">0</strong></div><div class="bar"><i id="p-bar"></i></div></div>
           <button class="btn btn-primary btn-lg" type="button" id="save">บันทึก</button>
         </div>
@@ -110,17 +142,65 @@
   </form>
 </dialog>
 
+<dialog class="dlg" id="dlg-add" aria-labelledby="add-title" closedby="closerequest">
+  <div class="dlg-head"><h1 id="add-title">เพิ่มรายการที่จะนับ</h1></div>
+  <form method="dialog">
+    <div class="dlg-body stack">
+      <div class="field"><label for="add-item">รายการอุปกรณ์</label><select class="input" id="add-item" aria-describedby="add-hint"></select>
+        <span class="hint" id="add-hint">ใช้เมื่อโรงเรียนมีของที่ไม่อยู่ในชุดของชนิดหุ่น เช่น ถ่านชาร์จ</span></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>ยกเลิก</button><button class="btn btn-primary" value="ok">เพิ่ม</button></div>
+  </form>
+</dialog>
+
 <script src="app.js"></script>
 <script>
-  // ระบบ: [ทั้งหมดในสำนักงาน (ไม่รวมที่ไปทดสอบ), เสีย]
-  const ROWS = [
-    { name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', sys: [48, 4], out: 12, c: ['47', '5'] },
-    { name: 'สนามฝึก', unit: 'แผ่น', sys: [18, 1], out: 22, c: ['18', '1'] },
-    { name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', sys: [68, 9], out: 12, c: ['68', '12'] },
-    { name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', sys: [15, 0], out: 0, c: ['', ''] },
-    { name: 'สายชาร์จ USB', unit: 'เส้น', sys: [40, 2], out: 0, c: ['', ''] },
-    { name: 'คู่มือนักเรียน', unit: 'เล่ม', sys: [200, 0], out: 0, c: ['', ''] },
-  ];
+  const $ = id => document.getElementById(id);
+  const { OFFICES, STAFF_OFFICES, ITEMS, ITEM_IMG, KIT_ITEMS, SCHOOL_STOCK, OFFICE_STOCK } = DEMO;
+  let mode = new URLSearchParams(location.search).get('mode') === 'school' ? 'school' : 'office';
+  let office = 'ขอนแก่น', school = null, ROWS = [], chips = { match: () => true, render() {} };
+  const COUNTS = {};   // ตัวเลขที่นับไว้ต่อสำนักงาน/โรงเรียน (เก็บในเครื่อง — สลับไปมาแล้วไม่หาย)
+  const LAST = { office: { 'ขอนแก่น': ['5 ธ.ค. 2569', 'น้ำฝน'], 'หาดใหญ่': ['3 ธ.ค. 2569', 'อาร์ม'] }, school: {} };
+  Object.entries(SCHOOL_STOCK).forEach(([n, st]) => { if (st.counted) LAST.school[n] = st.counted; });
+  const role = () => document.body.dataset.role;
+  const canEdit = off => role() === 'admin' || (role() === 'staff' && STAFF_OFFICES.includes(off));
+  const row = (id, sys, out, tags = []) => ({ id, name: ITEMS[id][0], unit: ITEMS[id][1], sys, out, tags, c: ['', ''] });
+
+  // รายการที่ต้องนับ: สำนักงาน = ทุกรายการ / โรงเรียน = ของในชุดของชนิดหุ่น + ของที่โรงเรียนมี + ที่เพิ่มเอง
+  function officeRows() { return Object.keys(ITEMS).map(id => { const [t, b, x] = OFFICE_STOCK[office][id]; return row(id, [t, b], x); }); }
+  function schoolRows(s) {
+    const st = SCHOOL_STOCK[s.name]?.items || {}, map = new Map();
+    const tag = (id, t) => { if (!map.has(id)) map.set(id, []); if (t && !map.get(id).includes(t)) map.get(id).push(t); };
+    s.types.forEach(t => {
+      const keys = t === 'Code & Go' ? (s.variant[t] ? [t + '|' + s.variant[t]] : ['Code & Go|ใส่ถ่าน', 'Code & Go|ชาร์จ']) : [t];
+      keys.forEach(k => (KIT_ITEMS[k] || []).forEach(id => tag(id, 'ชุด ' + (k.includes('|') ? k.replace('|', ' (') + ')' : k))));
+    });
+    Object.keys(st).forEach(id => tag(id, 'มีที่โรงเรียน'));
+    (s.added || []).forEach(id => tag(id, 'เพิ่มเอง'));
+    return [...map].map(([id, tags]) => row(id, st[id] ? [...st[id]] : [0, 0], 0, tags));
+  }
+  function load() {
+    const key = mode === 'office' ? 'o:' + office : school ? 's:' + school.name : null;
+    ROWS = key ? (mode === 'office' ? officeRows() : schoolRows(school)) : [];
+    if (key) { COUNTS[key] = COUNTS[key] || {}; ROWS.forEach(r => { r.c = COUNTS[key][r.id] || (COUNTS[key][r.id] = ['', '']); }); }
+    const off = mode === 'office' ? office : school?.office, edit = !!off && canEdit(off);
+    $('m-office').hidden = mode !== 'office'; $('m-school').hidden = mode !== 'school';
+    document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mode));
+    $('desc').textContent = mode === 'office' ? 'นับของที่อยู่ในสำนักงานจริง กรอก "ทั้งหมด" กับ "เสีย" ต่อรายการ' : 'ไปที่โรงเรียน นับของของโรงเรียน กรอก "ทั้งหมด" กับ "เสีย" ต่อรายการ';
+    const last = (l, who) => l ? 'ตรวจนับล่าสุด: ' + l[0] + ' โดย ' + l[1] : 'ยังไม่เคยตรวจนับ' + who;
+    $('office-last').textContent = last(LAST.office[office], 'สำนักงานนี้');
+    $('school-last').textContent = school ? school.name + ' · ' + last(LAST.school[school.name], 'โรงเรียนนี้') : '';
+    $('school-last').hidden = !school; $('school-info').hidden = !school; $('no-school').hidden = !!school;
+    $('variant-note').hidden = !(mode === 'school' && school && school.types.includes('Code & Go') && !school.variant['Code & Go']);
+    $('count-area').classList.toggle('mode-off', mode === 'school' && !school);
+    // สิทธิ์: เจ้าหน้าที่บันทึกได้เฉพาะสำนักงาน/โรงเรียนในสำนักงานที่ดูแล · ดูอย่างเดียว = viewer-note เดิม
+    const lock = !!off && !edit && role() === 'staff';
+    $('lock-note').hidden = !lock;
+    $('lock-text').textContent = 'ดูได้อย่างเดียว — บัญชีนี้ตรวจนับได้เฉพาะ' + (mode === 'school' ? 'โรงเรียนใน' : '') + 'สำนักงานที่ดูแล (' + STAFF_OFFICES.join(', ') + ')';
+    $('cards').classList.toggle('is-locked', !edit);
+    $('save-bar').classList.toggle('mode-off', !edit);
+    render();
+  }
   const fmt = n => n > 0 ? '+' + n : String(n);
   const counted = r => r.c[0] !== '' || r.c[1] !== '';
   function status(r) {
@@ -132,23 +212,28 @@
     const parts = []; if (dt) parts.push(`ทั้งหมด ${fmt(dt)}`); if (db) parts.push(`เสีย ${fmt(db)}`);
     return ['is-diff', '<span class="badge b-warn">ต่างจากระบบ</span>', `<span class="diff ${dt < 0 ? 'n-danger' : 'n-warn'}">ต่าง: ${parts.join(' · ')}</span>`];
   }
-  const big = (i, k, val, ph, label) => `<div class="big-stepper"><button type="button" data-i="${i}" data-k="${k}" data-d="-1" aria-label="ลด ${label}">−</button><input inputmode="numeric" pattern="[0-9]*" data-i="${i}" data-k="${k}" value="${val}" placeholder="${ph}" aria-label="${label}"><button type="button" data-i="${i}" data-k="${k}" data-d="1" aria-label="เพิ่ม ${label}">+</button></div>`;
+  const locked = () => $('cards').classList.contains('is-locked');
+  const big = (i, k, val, ph, label) => { const d = locked() ? ' disabled' : ''; return `<div class="big-stepper"><button type="button" data-i="${i}" data-k="${k}" data-d="-1" aria-label="ลด ${label}"${d}>−</button><input inputmode="numeric" pattern="[0-9]*" data-i="${i}" data-k="${k}" value="${val}" placeholder="${ph}" aria-label="${label}"${d}><button type="button" data-i="${i}" data-k="${k}" data-d="1" aria-label="เพิ่ม ${label}"${d}>+</button></div>`; };
   function card(r, i) {
     const [cls, badge, diff] = status(r);
     return `<article class="ccard ${cls}" data-i="${i}">
-      <div class="ccard-head"><h2>${r.name} <span class="muted xs">(${r.unit})</span></h2><span class="state">${badge}</span></div>
-      <div class="sysline">ในระบบ: ทั้งหมด <strong>${r.sys[0]}</strong> · เสีย <strong>${r.sys[1]}</strong>${r.out ? ` · ไปทดสอบอยู่ ${r.out} (ไม่ต้องนับ)` : ''}</div>
+      <div class="ccard-head">${ITEM_IMG[r.id] ? `<img src="assets/robots/${ITEM_IMG[r.id]}.svg" alt="" width="26" height="26">` : ''}<div><h2>${escHtml(r.name)} <span class="muted xs">(${r.unit})</span></h2>${r.tags.length ? `<div class="tags">${r.tags.map(t => `<span class="badge ${t === 'เพิ่มเอง' ? 'b-orange' : t === 'มีที่โรงเรียน' ? 'b-ok' : 'b-outline'}">${escHtml(t)}</span>`).join('')}</div>` : ''}</div><span class="state">${badge}</span></div>
+      <div class="sysline">ในระบบ: ${mode === 'school' && !r.sys[0] && !r.sys[1] ? 'ยังไม่มี (0)' : `ทั้งหมด <strong>${r.sys[0]}</strong> · เสีย <strong>${r.sys[1]}</strong>`}${r.out ? ` · ไปทดสอบอยู่ ${r.out} (ไม่ต้องนับ)` : ''}</div>
       <div class="crow"><span class="lbl">ทั้งหมด<small>รวมของเสีย</small></span>${big(i, 0, r.c[0], r.sys[0], 'นับได้ทั้งหมด ' + r.name)}</div>
       <div class="crow"><span class="lbl">เสีย</span>${big(i, 1, r.c[1], r.sys[1], 'นับได้เสีย ' + r.name)}</div>
-      <div class="ccard-foot">${diff}${counted(r) ? '' : `<button class="btn btn-sm need-edit" type="button" data-same="${i}">${icon('check')}ตรงกับระบบ</button>`}</div>
+      <div class="ccard-foot">${diff}${counted(r) || locked() ? '' : `<button class="btn btn-sm need-edit" type="button" data-same="${i}">${icon('check')}ตรงกับระบบ</button>`}</div>
     </article>`;
   }
-  function render() { document.getElementById('cards').innerHTML = ROWS.map(card).join(''); progress(); }
+  function render() {
+    $('cards').innerHTML = ROWS.map((r, i) => chips.match(r.id) ? card(r, i) : '').join('') + (mode === 'school' && school && !locked() ? `<div class="add-card need-edit"><button class="btn" type="button" id="add-btn">${icon('plus')}เพิ่มรายการ</button></div>` : '');
+    progress();
+  }
   function refresh(i) { const el = document.querySelector(`.ccard[data-i="${i}"]`); const f = document.activeElement; const k = f?.dataset?.k; el.outerHTML = card(ROWS[i], i); if (k != null && f.tagName === 'INPUT') { const n = document.querySelector(`input[data-i="${i}"][data-k="${k}"]`); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } progress(); }
   function progress() {
+    chips.render();
     const n = ROWS.filter(counted).length, d = ROWS.filter(r => counted(r) && status(r)[0] !== 'is-ok').length;
     document.getElementById('p-n').textContent = `${n}/${ROWS.length}`; document.getElementById('p-d').textContent = d;
-    document.getElementById('p-bar').style.width = (n / ROWS.length * 100) + '%';
+    document.getElementById('p-bar').style.width = (ROWS.length ? n / ROWS.length * 100 : 0) + '%';
   }
   const cards = document.getElementById('cards');
   cards.addEventListener('click', e => {
@@ -162,7 +247,7 @@
   document.getElementById('save').addEventListener('click', () => {
     const c = ROWS.filter(counted); if (!c.length) { toast('ยังไม่ได้กรอกตัวเลขที่นับ'); return; }
     const diff = c.filter(r => status(r)[0] !== 'is-ok');
-    document.getElementById('c-intro').innerHTML = `สำนักงานเชียงใหม่ · นับแล้ว ${c.length}/${ROWS.length} รายการ · ระบบจะปรับตัวเลขตามที่นับได้ <strong>${diff.length}</strong> รายการ:`;
+    document.getElementById('c-intro').innerHTML = `${mode === 'office' ? 'สำนักงาน' + office : escHtml(school.name)} · นับแล้ว ${c.length}/${ROWS.length} รายการ · ระบบจะปรับตัวเลขตามที่นับได้ <strong>${diff.length}</strong> รายการ:`;
     document.getElementById('c-list').innerHTML = diff.length ? diff.map(r => `<li><span class="grow">${r.name}</span><span class="small">ทั้งหมด ${r.sys[0]} → <strong>${+r.c[0] || 0}</strong> · เสีย ${r.sys[1]} → <strong>${+r.c[1] || 0}</strong></span></li>`).join('') : '<li>ทุกรายการที่นับตรงกับระบบ</li>';
     document.getElementById('c-ok').textContent = document.body.dataset.state === 'offline' ? 'เก็บไว้ในเครื่องก่อน' : 'ยืนยัน บันทึก';
     dlg.showModal();
@@ -170,13 +255,54 @@
   dlg.addEventListener('close', () => {
     if (dlg.returnValue === 'ok') {
       const off = document.body.dataset.state === 'offline';
-      document.getElementById('done-text').textContent = off ? 'เก็บผลตรวจนับไว้ในเครื่องแล้ว — จะส่งขึ้นระบบอัตโนมัติเมื่อกลับมาออนไลน์' : 'บันทึกผลตรวจนับสำนักงานเชียงใหม่แล้ว — ตัวเลขในระบบถูกปรับตามที่นับได้';
+      document.getElementById('done-text').textContent = off ? 'เก็บผลตรวจนับไว้ในเครื่องแล้ว — จะส่งขึ้นระบบอัตโนมัติเมื่อกลับมาออนไลน์' : (mode === 'office' ? 'บันทึกผลตรวจนับสำนักงาน' + office + 'แล้ว — ตัวเลขในระบบถูกปรับตามที่นับได้' : 'บันทึกผลตรวจนับ' + school.name + 'แล้ว — ตัวเลขของโรงเรียนถูกปรับตามที่นับได้ และบันทึกในประวัติว่าใครนับ');
+      if (!off) {
+        const now = ['วันนี้', ROLES[role()].user];
+        if (mode === 'office') LAST.office[office] = now; else LAST.school[school.name] = now;
+        ROWS.forEach(r => { if (!counted(r)) return; r.sys[0] = +r.c[0] || 0; r.sys[1] = +r.c[1] || 0;
+          if (mode === 'office') { OFFICE_STOCK[office][r.id][0] = r.sys[0]; OFFICE_STOCK[office][r.id][1] = r.sys[1]; }
+          else { const st = SCHOOL_STOCK[school.name] || (SCHOOL_STOCK[school.name] = { items: {} }); st.items[r.id] = [...r.sys]; }
+          r.c[0] = ''; r.c[1] = ''; });
+        load();
+      }
       document.getElementById('done').hidden = false; toast(off ? 'เก็บไว้ในเครื่องแล้ว' : 'บันทึกผลตรวจนับแล้ว'); scrollTo({ top: 0, behavior: 'smooth' });
     }
     dlg.returnValue = '';
   });
   new MutationObserver(() => { document.getElementById('save').textContent = document.body.dataset.state === 'offline' ? 'บันทึก (ส่งทีหลัง)' : 'บันทึก'; }).observe(document.body, { attributes: true, attributeFilter: ['data-state'] });
-  render();
+  /* ---------- ตัวกรองตามชนิดหุ่น: นับทีละกลุ่ม (จำกลุ่มที่เลือกล่าสุด) ---------- */
+  chips = groupChips($('gchips'), {
+    key: 'count', label: 'กรองรายการตามชนิดหุ่น',
+    ids: () => ROWS.map(r => r.id),
+    groups: () => mode === 'school' && school ? school.types : null,
+    done: id => counted(ROWS.find(r => r.id === id)),
+    onChange: () => render(),
+  });
+  /* ---------- สลับโหมด / เลือกที่ตรวจนับ ---------- */
+  $('office').innerHTML = OFFICES.map(o => '<option value="' + o + '">สำนักงาน' + o + '</option>').join('');
+  $('office').value = office;
+  $('office').addEventListener('change', e => { office = e.target.value; $('done').hidden = true; load(); });
+  $('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; $('done').hidden = true; history.replaceState(null, '', mode === 'school' ? '?mode=school' : location.pathname); load(); });
+  schoolPicker($('pick'), { office: 'ขอนแก่น', onPick: s => { school = s; $('done').hidden = true; load(); } });
+  // เพิ่มรายการที่โรงเรียนมี แต่ไม่อยู่ในชุด
+  const da = $('dlg-add');
+  cards.addEventListener('click', e => {
+    if (!e.target.closest('#add-btn')) return;
+    const have = ROWS.map(r => r.id), rest = Object.keys(ITEMS).filter(id => !have.includes(id));
+    $('add-item').innerHTML = rest.map(id => '<option value="' + id + '">' + escHtml(ITEMS[id][0]) + '</option>').join('');
+    da.showModal();
+  });
+  da.addEventListener('close', () => {
+    if (da.returnValue === 'ok' && $('add-item').value) {
+      (school.added = school.added || []).push($('add-item').value); load(); toast('เพิ่มรายการแล้ว');
+      const all = document.querySelectorAll('.ccard'); all[all.length - 1]?.querySelector('input')?.focus();
+    }
+    da.returnValue = '';
+  });
+  // สลับสิทธิ์ในแถบดูแบบ → ตรวจสิทธิ์ใหม่
+  $('demo-bar').addEventListener('click', () => setTimeout(load));
+  load();
 </script>
+<style>.mode-off { display: none !important; }</style>
 </body>
 </html>

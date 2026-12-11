@@ -46,7 +46,7 @@ function icon(name, cls = '') {
 const NAV_MAIN = [
   { id: 'overview', href: 'overview.html', label: 'ภาพรวม', icon: 'home' },
   { id: 'testing', href: 'testing.html', label: 'ไปทดสอบ', icon: 'truck', count: 2 },
-  { id: 'move', href: 'move.html', label: 'ย้ายของ', icon: 'swap' },
+  { id: 'move', href: 'move.html', label: 'โอนของ', icon: 'swap' },
   { id: 'count', href: 'count.html', label: 'ตรวจนับ', icon: 'clipboard' },
   { id: 'history', href: 'history.html', label: 'ประวัติ', icon: 'history' },
   { id: 'directory', href: 'directory.html', label: 'โรงเรียน / สำนักงาน', icon: 'school' },
@@ -57,7 +57,7 @@ const NAV_ADMIN = [
 ];
 const ROLES = {
   admin: { label: 'แอดมิน', user: 'ต้นกล้า', initial: 'ต', scope: 'ทุกสำนักงาน' },
-  staff: { label: 'เจ้าหน้าที่', user: 'น้ำฝน', initial: 'น', scope: 'เชียงใหม่, ขอนแก่น' },
+  staff: { label: 'เจ้าหน้าที่', user: 'น้ำฝน', initial: 'น', scope: 'ขอนแก่น, ปัตตานี' },
   viewer: { label: 'ดูอย่างเดียว', user: 'ผู้บริหาร ก.', initial: 'ผ', scope: 'ทุกสำนักงาน' },
 };
 
@@ -257,3 +257,209 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!document.body.dataset.role) document.body.dataset.role = 'admin';
   renderShell(); renderDemoBar(); applyState(); fillIcons(); initTabs(); initSeg(); initDialogs(); initSteppers();
 });
+
+/* =========================================================
+   ข้อมูลตัวอย่างที่ใช้ร่วมกันหลายหน้า (ภาพรวม / ตรวจนับ / นัดไปทดสอบ)
+   ชื่อสำนักงาน โรงเรียน 48 แห่ง และชื่ออุปกรณ์ ตรงกับระบบจริง — ตัวเลขเป็นตัวอย่าง
+   ========================================================= */
+const DEMO = (() => {
+  const OFFICES = ['กรุงเทพฯ', 'ขอนแก่น', 'ปัตตานี', 'สุราษฎร์ธานี', 'หาดใหญ่'];
+  const STAFF_OFFICES = ['ขอนแก่น', 'ปัตตานี'];   // สำนักงานที่เจ้าหน้าที่ตัวอย่าง (น้ำฝน) ดูแล
+  const ITEMS = {
+    cgb: ['หุ่น Code & Go (ใส่ถ่าน)', 'ตัว'], cgc: ['หุ่น Code & Go (ชาร์จ)', 'ตัว'], cgcc: ['สายชาร์จ Code & Go', 'เส้น'],
+    cgfv: ['สนามไวนิล Code & Go', 'แผ่น'], cgfm: ['สนามแผ่นรองเมาส์ Code & Go', 'แผ่น'],
+    bt: ['หุ่น Botley', 'ตัว'], btr: ['รีโมท Botley', 'อัน'], btfv: ['สนามไวนิล Botley', 'แผ่น'], btfm: ['สนามแผ่นรองเมาส์ Botley', 'แผ่น'],
+    bz: ['หุ่น Botzees', 'ตัว'], bzc: ['สายชาร์จหุ่น Botzees', 'เส้น'], bzfv: ['สนามไวนิล Botzees', 'แผ่น'], bzfm: ['สนามแผ่นรองเมาส์ Botzees', 'แผ่น'],
+    mb: ['หุ่น mBot2', 'ตัว'], mbc: ['สายชาร์จหุ่น mBot2', 'เส้น'], mbfv: ['สนามไวนิล mBot2', 'แผ่น'], mbfm: ['สนามแผ่นรองเมาส์ mBot2', 'แผ่น'],
+    tab: ['แท็บเล็ต', 'เครื่อง'], tabc: ['สายชาร์จแท็บเล็ต', 'เส้น'], bat: ['ถ่านชาร์จ', 'ก้อน'],
+  };
+  const IMG = { 'Code & Go': 'code-and-go', Botley: 'botley', Botzees: 'botzees', mBot2: 'mbot2' };
+  const ITEM_IMG = { cgb: 'code-and-go', cgc: 'code-and-go', bt: 'botley', btr: 'botley-remote', bz: 'botzees', mb: 'mbot2' };
+  // ของในชุดของแต่ละชนิดหุ่น (ใช้เลือกว่าต้องนับอะไรที่โรงเรียน)
+  const KIT_ITEMS = {
+    'Code & Go|ใส่ถ่าน': ['cgb', 'cgfv', 'cgfm', 'bat'], 'Code & Go|ชาร์จ': ['cgc', 'cgcc', 'cgfv', 'cgfm'],
+    Botley: ['bt', 'btr', 'btfv', 'btfm'], Botzees: ['bz', 'bzc', 'tab', 'tabc', 'bzfv', 'bzfm'], mBot2: ['mb', 'mbc', 'tab', 'tabc', 'mbfv', 'mbfm'],
+  };
+  // ชนิดหุ่น: C = Code & Go (ยังไม่เลือกรุ่น), Cb = ใส่ถ่าน, Cc = ชาร์จ, B / Z / M = Botley / Botzees / mBot2, อื่นๆ = ชนิดที่ยังไม่มีในเว็บคลัง
+  const T = { C: ['Code & Go'], Cb: ['Code & Go', 'ใส่ถ่าน'], Cc: ['Code & Go', 'ชาร์จ'], B: ['Botley'], Z: ['Botzees'], M: ['mBot2'] };
+  const S = (office, list) => list.map(([name, code, kids]) => {
+    const types = [], variant = {};
+    code.split('+').forEach(c => { const [t, v] = T[c] || [c]; types.push(t); if (v) variant[t] = v; });
+    return { name: 'โรงเรียน' + name, office, types, variant, kids };
+  });
+  const SCHOOLS = [
+    ...S('กรุงเทพฯ', [['วัดบางนาใน', 'C', 312], ['สายน้ำทิพย์', 'M+Z', 248], ['วัดหัวลำโพง', 'Matatalab', 96], ['วัดธาตุทอง', 'Cc', 410], ['วัดสะพาน', 'B', 205],
+      ['บ้านบางกะปิ', 'Cb', 188], ['วัดยานนาวา', 'Z', 264], ['ประชาอุทิศ', 'Cc+B', 330], ['วัดดอกไม้', 'M', 241]]),
+    ...S('ขอนแก่น', [['กรุณาศึกษา', 'Cc', 389], ['เทศบาลวัดกลาง', 'C+B', 122], ['อนุบาลขอนแก่น', 'B', 75], ['บ้านหนองแวง', 'Cb', 0], ['บ้านโนนทัน', 'Cc', 85],
+      ['เทศบาลบ้านสามเหลี่ยม', 'Cb', 412], ['บ้านศิลา', 'B', 268], ['บ้านโคกน้อย', 'Cb', 154], ['บ้านเหล่านาดี', 'Z', 296], ['บ้านหนองไผ่', 'Cc', 210],
+      ['บ้านท่าพระ', 'B', 330], ['เทศบาลโนนชัย', 'Cc+M', 455], ['บ้านดอนหญ้านาง', 'Cb', 120], ['บ้านแดงใหญ่', 'M', 504]]),
+    ...S('ปัตตานี', [['เทศบาล 1 (บ้านจะบังติกอ)', 'C', 58], ['บ้านตะลุโบะ', 'Z', 46], ['บ้านปะกาฮะรัง', 'Cb', 312], ['อนุบาลปัตตานี', 'Cc+B', 420], ['บ้านบานา', 'B', 285],
+      ['บ้านรูสะมิแล', 'Cb', 240], ['บ้านกรือเซะ', 'Z', 198], ['บ้านตันหยงลุโละ', 'Cc', 346]]),
+    ...S('สุราษฎร์ธานี', [['อนุบาลสุราษฎร์ธานี', 'B', 126], ['บ้านดอนเกลี้ยง', 'Cc', 0], ['บ้านบางใบไม้', 'Cb', 320], ['วัดโพธาวาส', 'Z', 284], ['บ้านขุนทะเล', 'Cc+B', 410],
+      ['บ้านมะขามเตี้ย', 'M', 250], ['บ้านบางกุ้ง', 'Cb', 240]]),
+    ...S('หาดใหญ่', [['เทศบาล 4 (บ้านหาดใหญ่)', 'M', 105], ['บ้านคลองแห', 'Cb+Z', 82], ['วัดคูเต่า', 'C+Matatalab', 38], ['บ้านควนลัง', 'Cc', 360], ['บ้านทุ่งลุง', 'B', 290],
+      ['วัดโคกสมานคุณ', 'Cb', 410], ['บ้านพรุ', 'Z', 275], ['บ้านน้ำน้อย', 'Cc', 214], ['อนุบาลหาดใหญ่', 'Cc+B', 480], ['บ้านคลองหวะ', 'M', 258]]),
+  ];
+  // ของที่โรงเรียนมี (school_stock): { รายการ: [ทั้งหมด, เสีย] } — โรงเรียนอื่นยังไม่มีข้อมูล (ข้อมูลเดิมยังไม่ได้ย้ายมา)
+  const SCHOOL_STOCK = {
+    'โรงเรียนกรุณาศึกษา': { items: { cgc: [20, 2], cgcc: [20, 0], cgfv: [20, 1] }, counted: ['5 ธ.ค. 2569', 'น้ำฝน'] },
+    'โรงเรียนบ้านโนนทัน': { items: { cgc: [20, 0], cgfv: [20, 0] } },
+    'โรงเรียนอนุบาลขอนแก่น': { items: { bt: [10, 1], btr: [10, 0], btfm: [10, 0] }, counted: ['2 ธ.ค. 2569', 'ภูมิ'] },
+    'โรงเรียนอนุบาลปัตตานี': { items: { cgc: [12, 0], cgcc: [12, 1], bt: [10, 0], btr: [10, 0], btfv: [10, 0] }, counted: ['3 ธ.ค. 2569', 'ฟาตีมะห์'] },
+    'โรงเรียนบ้านคลองแห': { items: { cgb: [15, 0], cgfm: [15, 0], bat: [12, 0] } },
+    'โรงเรียนเทศบาล 4 (บ้านหาดใหญ่)': { items: { mb: [6, 0], tab: [6, 1], tabc: [6, 0] }, counted: ['28 พ.ย. 2569', 'อาร์ม'] },
+    'โรงเรียนอนุบาลหาดใหญ่': { items: { cgc: [25, 3], cgcc: [25, 0], cgfv: [25, 0], bt: [15, 0], btr: [14, 0] }, counted: ['30 พ.ย. 2569', 'อาร์ม'] },
+    'โรงเรียนสายน้ำทิพย์': { items: { bz: [8, 0], tab: [8, 0], bzfv: [8, 2] }, counted: ['1 ธ.ค. 2569', 'แพรวา'] },
+    'โรงเรียนบ้านขุนทะเล': { items: { cgc: [6, 0] } },
+  };
+  // นัดไปทดสอบที่ยังไม่กลับ
+  const TRIPS_OUT = {
+    'โรงเรียนกรุณาศึกษา': { text: 'ออกไป 4 ธ.ค. · ควรกลับ 6 ธ.ค.', late: 5, who: 'น้ำฝน', items: { cgc: 22, cgcc: 22, cgfv: 20, cgfm: 2 } },
+    'โรงเรียนบ้านคลองแห': { text: 'ออกไป 8 ธ.ค. · ควรกลับ 9 ธ.ค.', late: 2, who: 'อาร์ม', items: { cgb: 16, cgfv: 16, bz: 31, bzc: 31, tab: 31, tabc: 31, bzfv: 20, bzfm: 11, bat: 24 } },
+  };
+  // ของในสำนักงาน: [ทั้งหมด (ไม่รวมที่ไปทดสอบ), เสีย, ไปทดสอบอยู่]
+  const BASE = { cgb: 60, cgc: 70, cgcc: 76, cgfv: 80, cgfm: 50, bt: 72, btr: 70, btfv: 44, btfm: 46, bz: 44, bzc: 46, bzfv: 30, bzfm: 30,
+    mb: 30, mbc: 32, mbfv: 22, mbfm: 14, tab: 76, tabc: 80, bat: 600 };
+  const W = { 'กรุงเทพฯ': .22, 'ขอนแก่น': .28, 'ปัตตานี': .14, 'สุราษฎร์ธานี': .13, 'หาดใหญ่': .23 };
+  const OFFICE_STOCK = {};
+  OFFICES.forEach((o, oi) => {
+    OFFICE_STOCK[o] = {};
+    Object.keys(BASE).forEach((id, ii) => {
+      const total = Math.round(BASE[id] * W[o] * (0.8 + ((oi * 7 + ii * 3) % 5) / 10));
+      const broken = (oi + ii) % 4 === 0 ? Math.min(3, Math.floor(total / 10)) : 0;
+      OFFICE_STOCK[o][id] = [total, broken, 0];
+    });
+  });
+  // ของที่ไปทดสอบอยู่ตามนัดด้านบน
+  [['ขอนแก่น', 'โรงเรียนกรุณาศึกษา'], ['หาดใหญ่', 'โรงเรียนบ้านคลองแห']].forEach(([o, s]) => Object.entries(TRIPS_OUT[s].items).forEach(([id, n]) => OFFICE_STOCK[o][id][2] = n));
+  return { OFFICES, STAFF_OFFICES, ITEMS, IMG, ITEM_IMG, KIT_ITEMS, SCHOOLS, SCHOOL_STOCK, TRIPS_OUT, OFFICE_STOCK };
+})();
+
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* รูปหุ่น + ชื่อชนิด + ป้ายรุ่น (Code & Go) — ใช้ร่วมทุกหน้า */
+function robotChips(s, size = 20) {
+  return `<span class="rchips">${s.types.map(t => {
+    const img = DEMO.IMG[t];
+    const v = t === 'Code & Go' ? (s.variant[t] ? ` <span class="badge b-info">รุ่น${escHtml(s.variant[t])}</span>` : ' <span class="badge b-warn">ยังไม่เลือกรุ่น</span>') : '';
+    return `<span class="rchip">${img ? `<img src="assets/robots/${img}.svg" alt="" width="${size}" height="${size}">` : '<span class="rchip-unknown" aria-hidden="true">?</span>'}${escHtml(t)}${img ? '' : ' <span class="badge b-muted">ยังไม่มีในเว็บคลัง</span>'}${v}</span>`;
+  }).join('')}</span>`;
+}
+
+/* ---------- ตัวเลือกโรงเรียน: เลือกสำนักงาน → กดดูรายชื่อ หรือพิมพ์ค้นหา ----------
+   schoolPicker(element, { office, onPick(school), schools })  คืน { set(name), office() } */
+function schoolPicker(root, opt = {}) {
+  const p = root.id || 'sp', schools = opt.schools || DEMO.SCHOOLS;
+  let office = opt.office || '', picked = null, active = -1, shown = [];
+  const count = o => schools.filter(s => !o || s.office === o).length;
+  root.classList.add('picker');
+  root.innerHTML = `
+    <div class="field picker-office"><label for="${p}-off">สำนักงาน</label>
+      <select class="input" id="${p}-off"><option value="">ทุกสำนักงาน (${count('')})</option>${DEMO.OFFICES.map(o => `<option value="${o}">${o} (${count(o)})</option>`).join('')}</select></div>
+    <div class="field picker-school"><label for="${p}-q" id="${p}-lbl">โรงเรียน</label>
+      <div class="combo">
+        <span class="combo-ic" aria-hidden="true">${icon('search')}</span>
+        <input class="input" id="${p}-q" type="text" role="combobox" aria-expanded="false" aria-controls="${p}-list" aria-autocomplete="list" autocomplete="off" placeholder="แตะเพื่อดูรายชื่อ หรือพิมพ์ค้นหา" aria-describedby="${p}-hint">
+        <button type="button" class="combo-btn" id="${p}-btn" tabindex="-1" aria-label="แสดงรายชื่อโรงเรียน">${icon('arrow')}</button>
+        <ul class="combo-list" id="${p}-list" role="listbox" aria-labelledby="${p}-lbl" hidden></ul>
+      </div>
+      <span class="hint" id="${p}-hint"></span></div>`;
+  const off = root.querySelector('select'), q = root.querySelector('input'), list = root.querySelector('ul'), btn = root.querySelector('.combo-btn'), hint = root.querySelector('.hint');
+  off.value = office;
+  const setHint = () => { hint.textContent = office ? `สำนักงาน${office} มี ${count(office)} โรงเรียน — กดช่องโรงเรียนเพื่อดูทั้งหมด` : `ทั้งหมด ${count('')} โรงเรียน — เลือกสำนักงานก่อนจะหาง่ายขึ้น`; };
+  function open(show = true) {
+    const term = picked && q.value === picked.name ? '' : q.value.trim();
+    shown = schools.filter(s => (!office || s.office === office) && (!term || s.name.includes(term)));
+    const others = office && term ? schools.filter(s => s.office !== office && s.name.includes(term)).length : 0;
+    active = shown.findIndex(s => s === picked);
+    list.innerHTML = shown.map((s, i) => `<li role="option" id="${p}-o${i}" aria-selected="${s === picked}" data-i="${i}">
+        <span class="o-name">${escHtml(s.name)}</span>
+        <span class="o-meta">${office ? '' : escHtml(s.office) + ' · '}${s.types.map(t => DEMO.IMG[t] ? `<img src="assets/robots/${DEMO.IMG[t]}.svg" alt="" width="16" height="16">` : '').join('')} ${escHtml(s.types.join(', '))} · ${s.kids ? `เด็ก ${s.kids.toLocaleString('th-TH')}` : 'ไม่มีข้อมูลเด็ก'}</span></li>`).join('')
+      + (shown.length ? '' : `<li class="o-empty" role="presentation">ไม่พบ "${escHtml(term)}"${office ? `ในสำนักงาน${escHtml(office)}` : ''}</li>`)
+      + (others ? `<li role="option" id="${p}-all" class="o-all" data-all="1" aria-selected="false">ค้นหาในทุกสำนักงาน (พบอีก ${others} แห่ง)</li>` : '');
+    list.hidden = !show; q.setAttribute('aria-expanded', show);
+    move(active);
+  }
+  function close() { list.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
+  function move(i) {
+    const opts = [...list.querySelectorAll('[role=option]')];
+    active = Math.max(-1, Math.min(i, opts.length - 1));
+    opts.forEach((o, k) => o.classList.toggle('is-active', k === active));
+    if (active >= 0) { q.setAttribute('aria-activedescendant', opts[active].id); opts[active].scrollIntoView({ block: 'nearest' }); } else q.removeAttribute('aria-activedescendant');
+  }
+  function choose(li) {
+    if (!li) return;
+    if (li.dataset.all) { office = ''; off.value = ''; setHint(); open(); return; }
+    picked = shown[+li.dataset.i]; q.value = picked.name; close();
+    opt.onPick && opt.onPick(picked);
+  }
+  off.addEventListener('change', () => {
+    office = off.value; setHint();
+    if (picked && office && picked.office !== office) { picked = null; q.value = ''; opt.onPick && opt.onPick(null); }
+    q.focus(); open();
+  });
+  q.addEventListener('click', () => open());
+  q.addEventListener('input', () => open());
+  q.addEventListener('keydown', e => {
+    const n = list.querySelectorAll('[role=option]').length;
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) open(); else move((active + 1) % Math.max(n, 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (!list.hidden) move(active <= 0 ? n - 1 : active - 1); }
+    else if (e.key === 'Enter' && !list.hidden) { e.preventDefault(); choose(list.querySelectorAll('[role=option]')[active]); }
+    else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); if (picked) q.value = picked.name; }
+  });
+  q.addEventListener('blur', () => setTimeout(() => { if (!root.contains(document.activeElement)) { close(); if (picked) q.value = picked.name; } }, 120));
+  btn.addEventListener('click', () => { if (list.hidden) { q.focus(); open(); } else close(); });
+  list.addEventListener('mousedown', e => e.preventDefault());
+  list.addEventListener('click', e => choose(e.target.closest('[role=option]')));
+  setHint();
+  return {
+    set(name) { picked = schools.find(s => s.name === name) || null; q.value = picked ? picked.name : ''; if (picked) { office = picked.office; off.value = office; setHint(); } },
+    office: () => office,
+  };
+}
+
+/* ---------- ตัวกรองรายการตามชนิดหุ่น (ใช้ในตรวจนับ / ภาพรวม / โอนของ) ----------
+   กลุ่มมาจากชุดอุปกรณ์ของแต่ละชนิดหุ่น (Code & Go รวมทั้ง 2 รุ่น)
+   "อื่นๆ" = ของที่ไม่ได้อยู่ในชุดเดียว เช่น แท็บเล็ต (ใช้ร่วม Botzees/mBot2) และถ่านชาร์จสำรอง
+   ของที่ใช้ร่วม (แท็บเล็ต, สายชาร์จแท็บเล็ต) แสดงทั้งใน Botzees, mBot2 และ อื่นๆ */
+DEMO.GROUPS = {
+  'Code & Go': ['cgb', 'cgc', 'cgcc', 'cgfv', 'cgfm'],
+  Botley: ['bt', 'btr', 'btfv', 'btfm'],
+  Botzees: ['bz', 'bzc', 'bzfv', 'bzfm', 'tab', 'tabc'],
+  mBot2: ['mb', 'mbc', 'mbfv', 'mbfm', 'tab', 'tabc'],
+};
+DEMO.inGroup = (g, id) => g === 'all' ? true : g === 'other'
+  ? Object.values(DEMO.GROUPS).filter(l => l.includes(id)).length !== 1
+  : (DEMO.GROUPS[g] || []).includes(id);
+
+/* groupChips(element, { key, label, ids(): รายการที่มีในหน้า, groups(): ชนิดหุ่นที่จะแสดง (ไม่ใส่ = ทุกชนิดที่มีของ),
+     done(id): นับแล้วไหม (ไม่ใส่ = แสดงแค่จำนวน), onChange(g) })  คืน { render(), value(), match(id) } */
+function groupChips(root, opt) {
+  const store = 'stockhub.group.' + opt.key;
+  let val = localStorage.getItem(store) || 'all';
+  root.classList.add('gchips');
+  root.setAttribute('role', 'group');
+  root.setAttribute('aria-label', opt.label || 'กรองตามชนิดหุ่น');
+  function render() {
+    const ids = opt.ids(), wanted = (opt.groups && opt.groups()) || Object.keys(DEMO.GROUPS);
+    const groups = [['all', 'ทั้งหมด'], ...wanted.filter(g => DEMO.GROUPS[g]).map(g => [g, g]), ['other', 'อื่นๆ']]
+      .filter(([g]) => ids.some(id => DEMO.inGroup(g, id)));
+    if (!groups.some(([g]) => g === val)) val = 'all';
+    root.innerHTML = groups.map(([g, label]) => {
+      const mine = ids.filter(id => DEMO.inGroup(g, id)), n = mine.length;
+      const d = opt.done ? mine.filter(opt.done).length : null;
+      const img = DEMO.IMG[g];
+      return `<button type="button" data-g="${escHtml(g)}" aria-pressed="${g === val}"${d != null && d === n ? ' class="is-done"' : ''}>
+        ${img ? `<img src="assets/robots/${img}.svg" alt="" width="18" height="18">` : ''}<span>${escHtml(label)}</span>
+        <span class="gc-n">${d != null ? `${d}/${n}` : n}</span>${d != null ? `<span class="sr-only">${d === n ? ' นับครบแล้ว' : ' รายการนับแล้ว'}</span>` : ''}</button>`;
+    }).join('');
+  }
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button[data-g]'); if (!b) return;
+    val = b.dataset.g; localStorage.setItem(store, val); render();
+    root.querySelector(`[data-g="${CSS.escape(val)}"]`).focus();
+    opt.onChange && opt.onChange(val);
+  });
+  render();
+  return { render, value: () => val, match: id => DEMO.inGroup(val, id) };
+}

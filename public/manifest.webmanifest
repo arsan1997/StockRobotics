@@ -1,0 +1,16 @@
+{
+  "name": "StockRobotics — คลังอุปกรณ์กลาง",
+  "short_name": "StockRobotics",
+  "description": "คลังอุปกรณ์กลางของทีม School Robotics",
+  "lang": "th",
+  "start_url": "/count",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#3F5AA8",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

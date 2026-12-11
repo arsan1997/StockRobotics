@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ย้ายของ — คลังอุปกรณ์กลาง</title>
+<title>โอนของ — คลังอุปกรณ์กลาง</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,12 +33,12 @@
 
       <div class="page-head">
         <div>
-          <h1>ย้ายของ</h1>
-          <p class="desc">ย้ายระหว่างสำนักงาน · ให้ของโรงเรียน · เปลี่ยนหุ่นเสียให้โรงเรียน</p>
+          <h1>โอนของ</h1>
+          <p class="desc">โอนระหว่างสำนักงาน · ให้ของโรงเรียน · เปลี่ยนหุ่นเสียให้โรงเรียน</p>
         </div>
       </div>
 
-      <div class="alert alert-info viewer-note" style="margin-bottom:16px"><span data-icon="info"></span><div>บัญชีนี้ดูได้อย่างเดียว บันทึกการย้ายของไม่ได้</div></div>
+      <div class="alert alert-info viewer-note" style="margin-bottom:16px"><span data-icon="info"></span><div>บัญชีนี้ดูได้อย่างเดียว บันทึกการโอนของไม่ได้</div></div>
 
       <div class="alert alert-ok" id="done" hidden role="status" style="margin-bottom:16px">
         <span data-icon="check"></span>
@@ -48,36 +48,37 @@
 
       <div class="alert alert-danger" role="alert" data-show-state="error" style="margin-bottom:16px">
         <span data-icon="alert"></span>
-        <div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — ยังไม่มีการย้ายของใดๆ ข้อมูลที่กรอกไว้ยังอยู่ ลองกดบันทึกอีกครั้ง</div>
+        <div class="grow"><strong>บันทึกไม่สำเร็จ</strong> — ยังไม่มีการโอนของใดๆ ข้อมูลที่กรอกไว้ยังอยู่ ลองกดบันทึกอีกครั้ง</div>
       </div>
 
-      <div class="tabs" role="tablist" aria-label="ประเภทการย้าย">
-        <button role="tab" id="t-move" aria-controls="p-move" aria-selected="true" data-icon="swap">ย้ายระหว่างสำนักงาน</button>
+      <div class="tabs" role="tablist" aria-label="ประเภทการโอน">
+        <button role="tab" id="t-move" aria-controls="p-move" aria-selected="true" data-icon="swap">โอนระหว่างสำนักงาน</button>
         <button role="tab" id="t-give" aria-controls="p-give" data-icon="gift">ให้ของโรงเรียน</button>
         <button role="tab" id="t-swap" aria-controls="p-swap" data-icon="wrench">เปลี่ยนหุ่นเสีย</button>
       </div>
 
-      <!-- ================= ย้ายระหว่างสำนักงาน ================= -->
+      <!-- ================= โอนระหว่างสำนักงาน ================= -->
       <section id="p-move" role="tabpanel" aria-labelledby="t-move">
         <div class="grid grid-main-side">
           <div class="stack">
             <div class="card card-body">
               <div class="form-row">
                 <div class="field"><label for="m-from">จากสำนักงาน <span class="req">*</span></label>
-                  <select class="input" id="m-from"><option value="cm">สำนักงานเชียงใหม่</option><option value="kk">สำนักงานขอนแก่น</option><option value="bkk">สำนักงานกรุงเทพ</option><option value="hy">สำนักงานหาดใหญ่</option></select></div>
+                  <select class="input" id="m-from"><option value="กรุงเทพฯ">สำนักงานกรุงเทพฯ</option><option value="ขอนแก่น" selected>สำนักงานขอนแก่น</option><option value="ปัตตานี">สำนักงานปัตตานี</option><option value="สุราษฎร์ธานี">สำนักงานสุราษฎร์ธานี</option><option value="หาดใหญ่">สำนักงานหาดใหญ่</option></select></div>
                 <div class="field" id="f-to"><label for="m-to">ไปสำนักงาน <span class="req">*</span></label>
-                  <select class="input" id="m-to"><option value="">— เลือก —</option><option value="cm">สำนักงานเชียงใหม่</option><option value="kk" selected>สำนักงานขอนแก่น</option><option value="bkk">สำนักงานกรุงเทพ</option><option value="hy">สำนักงานหาดใหญ่</option></select>
+                  <select class="input" id="m-to"><option value="">— เลือก —</option><option value="กรุงเทพฯ">สำนักงานกรุงเทพฯ</option><option value="ขอนแก่น">สำนักงานขอนแก่น</option><option value="ปัตตานี" selected>สำนักงานปัตตานี</option><option value="สุราษฎร์ธานี">สำนักงานสุราษฎร์ธานี</option><option value="หาดใหญ่">สำนักงานหาดใหญ่</option></select>
                   <span class="err">ต้องเป็นคนละสำนักงานกับต้นทาง</span></div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-head">
-                <h2>เลือกของที่จะย้าย</h2>
+                <h2>เลือกของที่จะโอน</h2>
               </div>
               <div data-show-state="loading" class="card-body"><div class="skel"></div><div class="skel w-70"></div><div class="skel"></div><div class="skel w-50"></div></div>
+              <div style="padding:10px 16px 0" data-show-state="normal error"><div id="move-chips"></div></div>
               <div id="move-items" data-show-state="normal error"></div>
-              <div class="card-foot small muted">ใส่จำนวนเฉพาะรายการที่จะย้าย · ย้ายได้เฉพาะของที่ "พร้อมใช้" (ไม่รวมของเสียและของที่ไปทดสอบอยู่)</div>
+              <div class="card-foot small muted">ใส่จำนวนเฉพาะรายการที่จะโอน · โอนได้เฉพาะของที่ "พร้อมใช้" (ไม่รวมของเสียและของที่ไปทดสอบอยู่)</div>
             </div>
 
             <div class="card card-body">
@@ -86,13 +87,13 @@
           </div>
 
           <aside class="card sticky-mobile side-sticky need-edit">
-            <div class="card-head hide-sm"><h2>สรุปการย้าย</h2></div>
+            <div class="card-head hide-sm"><h2>สรุปการโอน</h2></div>
             <div class="card-body">
               <div class="route hide-sm" id="move-route"></div>
               <ul class="sum-list hide-sm" id="move-sum" style="margin-top:10px"></ul>
               <div class="action-bar" style="margin-top:12px;justify-content:space-between">
                 <span class="small"><strong id="move-count">0</strong> รายการ · <strong id="move-qty">0</strong> ชิ้น</span>
-                <button class="btn btn-primary" id="move-save" type="button" disabled>บันทึกการย้าย</button>
+                <button class="btn btn-primary" id="move-save" type="button" disabled>บันทึกการโอน</button>
               </div>
             </div>
           </aside>
@@ -107,16 +108,17 @@
             <div class="card card-body">
               <div class="form-row">
                 <div class="field"><label for="g-from">ของออกจากสำนักงาน <span class="req">*</span></label>
-                  <select class="input" id="g-from"><option value="cm">สำนักงานเชียงใหม่</option><option value="kk">สำนักงานขอนแก่น</option><option value="bkk">สำนักงานกรุงเทพ</option><option value="hy">สำนักงานหาดใหญ่</option></select></div>
+                  <select class="input" id="g-from"><option value="กรุงเทพฯ">สำนักงานกรุงเทพฯ</option><option value="ขอนแก่น" selected>สำนักงานขอนแก่น</option><option value="ปัตตานี">สำนักงานปัตตานี</option><option value="สุราษฎร์ธานี">สำนักงานสุราษฎร์ธานี</option><option value="หาดใหญ่">สำนักงานหาดใหญ่</option></select></div>
                 <div class="field"><label for="g-school">ให้โรงเรียน <span class="req">*</span></label>
-                  <div class="input-with-icon"><span data-icon="search"></span><input class="input" id="g-school" list="schools" placeholder="พิมพ์ชื่อโรงเรียน" value="โรงเรียนบ้านดอนแก้ว"></div>
-                  <span class="hint">มีอยู่แล้ว: หุ่น R1 15 · สนาม 15</span></div>
+                  <div class="input-with-icon"><span data-icon="search"></span><input class="input" id="g-school" list="schools" placeholder="พิมพ์ชื่อโรงเรียน" value="โรงเรียนบ้านโนนทัน"></div>
+                  <span class="hint">มีอยู่แล้ว: หุ่น Code &amp; Go (ชาร์จ) 20 · สนามไวนิล Code &amp; Go 20</span></div>
               </div>
             </div>
             <div class="card">
               <div class="card-head">
                 <h2>ของที่ให้</h2>
               </div>
+              <div style="padding:10px 16px 0"><div id="give-chips"></div></div>
               <div id="give-items"></div>
             </div>
             <div class="card card-body"><div class="field"><label for="g-note">หมายเหตุ (ไม่บังคับ)</label><textarea class="input" id="g-note" placeholder="เช่น ให้สำหรับเทอม 2/2569"></textarea></div></div>
@@ -141,14 +143,14 @@
             <div class="card card-body stack">
               <div class="form-row">
                 <div class="field"><label for="s-school">โรงเรียน <span class="req">*</span></label>
-                  <div class="input-with-icon"><span data-icon="search"></span><input class="input" id="s-school" list="schools" value="โรงเรียนบ้านหนองบัว"></div>
-                  <span class="hint">โรงเรียนมีหุ่น R1 อยู่ 20 ตัว</span></div>
+                  <div class="input-with-icon"><span data-icon="search"></span><input class="input" id="s-school" list="schools" value="โรงเรียนกรุณาศึกษา"></div>
+                  <span class="hint">โรงเรียนมีหุ่น Code &amp; Go (ชาร์จ) อยู่ 20 ตัว (เสีย 2)</span></div>
                 <div class="field"><label for="s-from">ของใหม่ออกจากสำนักงาน <span class="req">*</span></label>
-                  <select class="input" id="s-from"><option value="cm">สำนักงานเชียงใหม่ (พร้อมใช้ 44)</option><option value="kk">สำนักงานขอนแก่น (พร้อมใช้ 18)</option></select></div>
+                  <select class="input" id="s-from"><option>สำนักงานขอนแก่น (พร้อมใช้ 26)</option><option>สำนักงานปัตตานี (พร้อมใช้ 12)</option></select></div>
               </div>
               <div class="form-row">
                 <div class="field"><label for="s-item">อุปกรณ์ที่เสีย <span class="req">*</span></label>
-                  <select class="input" id="s-item"><option>หุ่นยนต์ รุ่น R1</option><option>แบตเตอรี่สำรอง</option><option>ชุดเซนเซอร์เสริม</option></select>
+                  <select class="input" id="s-item"><option>หุ่น Code &amp; Go (ชาร์จ)</option><option>สายชาร์จ Code &amp; Go</option><option>สนามไวนิล Code &amp; Go</option></select>
                   <span class="hint">แสดงเฉพาะของชนิด "ยืมแล้วกลับ"</span></div>
                 <div class="field"><label for="s-qty">จำนวนที่เปลี่ยน <span class="req">*</span></label>
                   <div class="stepper"><button type="button" data-step="-" aria-label="ลด">−</button><input id="s-qty" inputmode="numeric" value="2"><button type="button" data-step="+" aria-label="เพิ่ม">+</button></div></div>
@@ -173,16 +175,14 @@
         </div>
       </section>
 
-      <datalist id="schools">
-        <option value="โรงเรียนบ้านหนองบัว"><option value="โรงเรียนวัดศรีสุข"><option value="โรงเรียนอนุบาลเมืองใหม่"><option value="โรงเรียนเทศบาล 3"><option value="โรงเรียนบ้านดอนแก้ว"><option value="โรงเรียนสายน้ำผึ้ง">
-      </datalist>
+      <datalist id="schools"></datalist>
     </main>
   </div>
 </div>
 <nav class="bottomnav" id="bottomnav"></nav>
 
 <dialog class="dlg" id="confirm" aria-labelledby="confirm-title" closedby="any">
-  <div class="dlg-head"><h1 id="confirm-title">ยืนยันการย้ายของ</h1></div>
+  <div class="dlg-head"><h1 id="confirm-title">ยืนยันการโอนของ</h1></div>
   <div class="dlg-body" id="confirm-body"></div>
   <form method="dialog" class="dlg-foot">
     <button class="btn" value="cancel" autofocus>กลับไปแก้</button>
@@ -192,23 +192,24 @@
 
 <script src="app.js"></script>
 <script>
-  const OFF = { cm: 'เชียงใหม่', kk: 'ขอนแก่น', bkk: 'กรุงเทพ', hy: 'หาดใหญ่' };
-  // พร้อมใช้ (= ทั้งหมด − เสีย − ไปทดสอบอยู่)
-  const ITEMS = [
-    { id: 'r1', name: 'หุ่นยนต์ รุ่น R1', unit: 'ตัว', ready: { cm: 44, kk: 18, bkk: 31, hy: 30 } },
-    { id: 'fld', name: 'สนามฝึก', unit: 'แผ่น', ready: { cm: 17, kk: 5, bkk: 16, hy: 19 } },
-    { id: 'bat', name: 'แบตเตอรี่สำรอง', unit: 'ก้อน', ready: { cm: 59, kk: 20, bkk: 38, hy: 33 } },
-    { id: 'sen', name: 'ชุดเซนเซอร์เสริม', unit: 'ชุด', ready: { cm: 15, kk: 9, bkk: 12, hy: 0 } },
-    { id: 'bk1', name: 'คู่มือนักเรียน', unit: 'เล่ม', give: true, ready: { cm: 200, kk: 58, bkk: 310, hy: 90 } },
-  ];
-  const state = { move: { q: { r1: 10, bat: 10 } }, give: { q: { bk1: 35 } } };
-
+  const OFF = Object.fromEntries(DEMO.OFFICES.map(o => [o, o]));
+  // พร้อมใช้ (= ทั้งหมดในสำนักงาน − เสีย · ไม่รวมที่ไปทดสอบอยู่) — ชื่ออุปกรณ์ตรงกับหน้าจัดการอุปกรณ์
+  const ITEMS = Object.keys(DEMO.ITEMS).map(id => ({ id, name: DEMO.ITEMS[id][0], unit: DEMO.ITEMS[id][1],
+    ready: Object.fromEntries(DEMO.OFFICES.map(o => [o, DEMO.OFFICE_STOCK[o][id][0] - DEMO.OFFICE_STOCK[o][id][1]])) }));
+  const state = { move: { q: { bt: 10, btr: 10 } }, give: { q: { cgc: 20, cgcc: 20, cgfv: 20 } } };
+  document.getElementById('schools').innerHTML = DEMO.SCHOOLS.map(x => `<option value="${escHtml(x.name)}">`).join('');
+  // ตัวกรองตามชนิดหุ่น — แยกจำของแท็บโอนของกับแท็บให้โรงเรียน
+  const chips = {};
+  ['move', 'give'].forEach(kind => chips[kind] = groupChips(document.getElementById(kind + '-chips'), {
+    key: 'move-' + kind, label: 'กรองรายการตามชนิดหุ่น', ids: () => ITEMS.map(i => i.id),
+    onChange: () => renderPick(kind, document.getElementById(kind === 'move' ? 'm-from' : 'g-from').value),
+  }));
   function renderPick(kind, office) {
     const box = document.getElementById(kind + '-items'), st = state[kind];
-    box.innerHTML = ITEMS.map(i => {
+    box.innerHTML = ITEMS.filter(i => chips[kind].match(i.id) || (st.q[i.id] || 0) > 0).map(i => {
       const q = st.q[i.id] || 0, max = i.ready[office], err = q > max;
       return `<div class="pick-row ${q ? 'is-picked' : ''} ${err ? 'is-error' : ''}" data-id="${i.id}">
-        <div><div class="name">${i.name} ${i.give ? '<span class="badge b-outline">ให้แล้วไม่กลับ</span>' : ''}</div>
+        <div><div class="name">${DEMO.ITEM_IMG[i.id] ? `<img src="assets/robots/${DEMO.ITEM_IMG[i.id]}.svg" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:4px">` : ''}${escHtml(i.name)}${chips[kind].match(i.id) ? '' : ' <span class="badge b-muted">เลือกไว้แล้ว</span>'}</div>
           <div class="avail">พร้อมใช้ที่${OFF[office]} <strong class="tnum">${max}</strong> ${i.unit}</div>
           <div class="err">เกินจำนวนที่พร้อมใช้ (มี ${max})</div></div>
         <div class="stepper"><button type="button" data-step="-" aria-label="ลด ${i.name}">−</button><input inputmode="numeric" aria-label="จำนวน ${i.name}" value="${q}"><button type="button" data-step="+" aria-label="เพิ่ม ${i.name}">+</button></div>
@@ -263,7 +264,7 @@
   function ask(title, html, done) { document.getElementById('confirm-title').textContent = title; document.getElementById('confirm-body').innerHTML = html; pending = done; dlg.returnValue = ''; dlg.showModal(); }
   document.getElementById('move-save').addEventListener('click', () => {
     const f = document.getElementById('m-from').value, t = document.getElementById('m-to').value;
-    ask('ยืนยันการย้ายของ', `<div class="route" style="margin-bottom:10px">${OFF[f]} ${icon('arrow')} ${OFF[t]}</div><ul class="sum-list">${document.getElementById('move-sum').innerHTML}</ul><p class="small muted" style="margin-top:10px">บันทึกในชื่อ <strong>ต้นกล้า</strong> · ของจะถูกหักจาก${OFF[f]}และเพิ่มที่${OFF[t]}ทันที</p>`, `ย้ายของจาก${OFF[f]}ไป${OFF[t]} เรียบร้อย (${document.getElementById('move-qty').textContent} ชิ้น)`);
+    ask('ยืนยันการโอนของ', `<div class="route" style="margin-bottom:10px">${OFF[f]} ${icon('arrow')} ${OFF[t]}</div><ul class="sum-list">${document.getElementById('move-sum').innerHTML}</ul><p class="small muted" style="margin-top:10px">บันทึกในชื่อ <strong>ต้นกล้า</strong> · ของจะถูกหักจาก${OFF[f]}และเพิ่มที่${OFF[t]}ทันที</p>`, `โอนของจาก${OFF[f]}ไป${OFF[t]} เรียบร้อย (${document.getElementById('move-qty').textContent} ชิ้น)`);
   });
   document.getElementById('give-save').addEventListener('click', () => {
     const s = document.getElementById('g-school').value;

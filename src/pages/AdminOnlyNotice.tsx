@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 export function AdminOnlyNotice() {
   return (
     <>
-      <title>ไม่มีสิทธิ์ — คลังอุปกรณ์กลาง</title>
+      <title>ไม่มีสิทธิ์ — StockRobotics</title>
       <div className="card">
         <div className="empty">
           <Icon name="lock" />

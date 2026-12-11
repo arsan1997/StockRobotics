@@ -4,7 +4,7 @@
 //   2) ตั้งเวลาวันละครั้ง (pg_cron) — ส่ง header x-cron-secret ให้ตรงกับ Secret SYNC_CRON_SECRET
 // deploy: supabase functions deploy sync-directory --no-verify-jwt   (ตรวจสิทธิ์เองในโค้ดนี้)
 // Secrets ที่ต้องมี: EDU_API_URL, EDU_API_CLIENT, EDU_API_KEY, SYNC_CRON_SECRET (ไม่บังคับ: ALLOWED_ORIGINS)
-import { createClient } from 'npm:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { fetchAllFromEdu } from '../_shared/eduDirectory.ts'
 
 const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? 'http://localhost:5173,http://localhost:5174')
@@ -22,7 +22,17 @@ function cors(req: Request) {
 const json = (req: Request, status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } })
 
-const chunks = <T>(list: T[], size = 500) =>
+// เทียบ secret แบบใช้เวลาเท่ากันเสมอ (กันเดาทีละตัวอักษรจากเวลาตอบ)
+const enc = new TextEncoder()
+async function sameSecret(a: string, b: string) {
+  const [x, y] = await Promise.all([a, b].map((s) => crypto.subtle.digest('SHA-256', enc.encode(s))))
+  const u = new Uint8Array(x), v = new Uint8Array(y)
+  let d = 0
+  for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i]
+  return d === 0
+}
+
+const chunks =<T>(list: T[], size = 500) =>
   Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, i * size + size))
 
 Deno.serve(async (req) => {
@@ -38,7 +48,7 @@ Deno.serve(async (req) => {
   const cronSecret = Deno.env.get('SYNC_CRON_SECRET')
   const sentSecret = req.headers.get('x-cron-secret')
   if (sentSecret) {
-    if (!cronSecret || sentSecret !== cronSecret) return json(req, 401, { error: 'ไม่ได้รับอนุญาต' })
+    if (!cronSecret || !(await sameSecret(sentSecret, cronSecret))) return json(req, 401, { error: 'ไม่ได้รับอนุญาต' })
   } else {
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
     if (!token) return json(req, 401, { error: 'กรุณาเข้าสู่ระบบ' })
@@ -149,7 +159,9 @@ Deno.serve(async (req) => {
     await finish('success', notes || 'สำเร็จ', counts)
     return json(req, 200, { ok: true, ...counts, unknownRobotTypes, missingStudentCounts: missingCounts })
   } catch (e) {
-    const message = e instanceof Error ? e.message : 'ดึงข้อมูลไม่สำเร็จ'
+    // ไม่ส่งข้อความผิดพลาดดิบของระบบออกไป (ทุกคนอ่าน sync_runs ได้) — ดูรายละเอียดใน log ของ Edge Function
+    console.error(e)
+    const message = 'ดึงข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง'
     await finish('error', message)
     return json(req, 500, { error: message })
   }

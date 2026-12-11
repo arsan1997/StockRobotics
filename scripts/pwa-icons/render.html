@@ -1,0 +1,18 @@
+<html><body><pre id="out"></pre><script>
+const inner = '<g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 8v6"/><circle cx="24" cy="7" r="2" fill="#fff"/><rect x="11" y="14" width="26" height="20" rx="5"/><path d="M11 20H8v8h3M37 20h3v8h-3"/><circle cx="19" cy="22" r="2.4"/><circle cx="29" cy="22" r="2.4"/><path d="M19 28.5c3 2 7 2 10 0"/></g>';
+// ปกติ: รูปเต็มกรอบ (ขยับลงให้อยู่กลาง) / maskable: ย่อ 70% ให้อยู่ในเขตปลอดภัยของไอคอนแบบตัดขอบ
+const svg = (t) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#E8542A"/><g transform="${t}">${inner}</g></svg>`;
+const jobs = [['icon-192', 192, 'translate(0 4)'], ['icon-512', 512, 'translate(0 4)'], ['maskable-512', 512, 'translate(7.2 9.2) scale(0.7)'], ['apple-touch-icon', 180, 'translate(0 4)']];
+(async () => {
+  const out = {};
+  for (const [name, size, t] of jobs) {
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(t));
+    await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    c.getContext('2d').drawImage(img, 0, 0, size, size);
+    out[name] = c.toDataURL('image/png').split(',')[1];
+  }
+  document.getElementById('out').textContent = JSON.stringify(out);
+})();
+</script></body></html>

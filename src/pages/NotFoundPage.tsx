@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 export function NotFoundPage() {
   return (
     <>
-      <title>ไม่พบหน้านี้ — คลังอุปกรณ์กลาง</title>
+      <title>ไม่พบหน้านี้ — StockRobotics</title>
       <div className="card">
         <div className="empty">
           <Icon name="search" />
