@@ -48,7 +48,9 @@
 - แก้แล้ว: ไม่แสดง error ดิบ (โอนของ/ประวัติ), ทุกหน้า Cache-Control no-cache ยกเว้น /assets (ต้องเช็กบน preview channel — emulator ไม่ส่ง header)
 - deploy preview channel แล้ว (https://stock-robotics--test-jto3iqii.web.app หมดอายุ 18 ธ.ค.) — header แคช/HSTS/X-Frame ถูกต้อง ✅
 - ทดสอบ CSP แบบบังคับในเครื่อง (ล็อกอิน + ไล่ทุกหน้า): ไม่มีอะไรถูกบล็อก, ฟอนต์/รูปขึ้นครบ ✅ → เปลี่ยน firebase.json เป็น Content-Security-Policy (บังคับ) แล้ว
-- ขั้นต่อไป: ผู้ใช้ตั้งค่า Supabase (ปิดสมัครเอง/anonymous, รหัส ≥ 8, ALLOWED_ORIGINS) → deploy จริง (ต้องขออนุญาต)
+- ผู้ใช้ตั้งค่า Supabase แล้ว: ปิดสมัครเอง ✅ ปิด anonymous ✅ (ทดสอบจริง), ALLOWED_ORIGINS ตรงค่า ✅ (เทียบ sha256), รหัสขั้นต่ำ 8 (ตรวจไม่ได้)
+- **ขึ้นเว็บจริงแล้ว 11 ธ.ค.** https://stock-robotics.web.app (commit 298a5ba) — header CSP บังคับ/HSTS/no-cache ถูกต้อง, CORS admin-users ยอมเว็บจริง ✅
+- ยังไม่ได้ทดสอบบนเว็บจริง: ล็อกอิน + ใช้งานจริง, ติดตั้ง PWA บนมือถือจริง (เบราว์เซอร์ในแอปลงทะเบียน service worker บน https ไม่ได้ทุกเว็บ — ไม่ใช่บั๊กของเว็บ)
 - ยังไม่ทำ (ต่ำ): L1 คนทั่วไปเห็นไอดีทุกคน, L2 แอดมินลดสิทธิ์กันพร้อมกัน, L3 นัดข้ามสำนักงาน, L5 แคช assets เก่าใน SW, L9 sync ซ่อนโรงเรียนถ้า edu ส่งไม่ครบ
 
 ## ค้างจากรอบก่อน
