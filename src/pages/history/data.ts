@@ -197,5 +197,6 @@ export async function loadAll(f: Filters, lk: Lookups, onProgress?: (n: number) 
 export function errorText(e: unknown): string {
   const err = e as { message?: string; code?: string } | null
   if (typeof navigator !== 'undefined' && !navigator.onLine) return 'ไม่มีอินเทอร์เน็ต'
-  return err?.message ? `(${err.message})` : ''
+  if (err?.message) console.warn('[history]', err.message)
+  return 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'
 }

@@ -157,7 +157,8 @@ function errorText(e: { message?: string; code?: string } | null | undefined): s
   if (['22023', '42501', 'P0002'].includes(code) && e?.message) return e.message
   const msg = e?.message ?? ''
   if (/fetch|network|load failed/i.test(msg)) return 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'
-  return 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง' + (msg ? ` (${msg})` : '')
+  if (msg) console.warn('[move]', msg)
+  return 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง'
 }
 
 async function call(fn: string, args: Record<string, unknown>): Promise<SaveResult> {
