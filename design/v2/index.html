@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>สต็อกหุ่นยนต์ — แบบใหม่ (ร่าง)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light;
+    --orange:#E8542A; --blue:#3F5AA8; --ink:#1F2328; --muted:#6B7280;
+    --line:#ECEDEF; --soft:#F6F7F9; --bg:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink)}
+  body{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;font-size:16px;line-height:1.5;
+       -webkit-tap-highlight-color:transparent;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,select,textarea{color:var(--ink)}
+  input::placeholder{color:#9AA0A8}
+  .wrap{max-width:520px;margin:0 auto;padding:0 20px}
+
+  /* หัว */
+  header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+         padding-top:env(safe-area-inset-top)}
+  .bar{display:flex;align-items:center;gap:10px;height:56px}
+  .bar img{height:28px}
+  .bar h1{font-size:18px;font-weight:600}
+  .back{display:none;width:40px;height:40px;margin-left:-10px;border-radius:50%;font-size:26px;line-height:1}
+  .back:active{background:var(--soft)}
+  header.sub .back{display:block}
+  header.sub .bar img{display:none}
+
+  /* เลือกสำนักงาน */
+  .chips{padding:4px 0 14px}
+  .osel{display:flex;align-items:center;gap:10px}
+  .osel span{font-size:14px;color:var(--muted);flex:none}
+  .osel select{flex:1;max-width:320px;height:46px;border:0;border-radius:14px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%231F2328%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") no-repeat right 14px center/18px;padding:0 44px 0 16px;font:inherit;font-size:16px;font-weight:600;color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}
+  .osel select:focus{outline:none;box-shadow:0 0 0 2px var(--blue)}
+  .osel.one b{font-size:16px}
+
+  /* ตัวเลขรวม */
+  .hero{padding:20px 0 24px}
+  .hero .label{color:var(--muted);font-size:15px}
+  .hero .big{font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-1px}
+  .hero .big small{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:6px}
+
+  /* การ์ดหุ่น */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px;min-height:168px}
+  .card img{width:52px;height:52px}
+  .card .name{font-size:15px;color:var(--muted);margin-top:auto}
+  .card .num{font-size:36px;font-weight:700;line-height:1.1}
+  .card .num small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
+  button.card{text-align:left}
+  button.card:active{background:#ECEEF1}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .card .top i{font-style:normal;font-size:22px;color:#B8BCC2;line-height:1}
+  .card .split{margin-top:6px;border-top:1px solid #E3E5E8;padding-top:6px;font-size:13px;color:var(--muted)}
+  .card .split div{display:flex;justify-content:space-between}
+  .card .split b{color:var(--ink);font-weight:600;font-size:14px}
+  .card.zero .num{color:#C4C7CC}
+
+  /* ปุ่มไปหน้าโรงเรียน */
+  .go{display:flex;align-items:center;justify-content:space-between;width:100%;margin:24px 0 8px;
+      padding:18px 20px;border-radius:20px;background:var(--soft);color:var(--ink);text-align:left}
+  .go b{font-size:17px;font-weight:600;display:block}
+  .go span{font-size:14px;color:var(--muted)}
+  .go i{font-style:normal;font-size:26px;color:#B8BCC2}
+
+  /* รายชื่อโรงเรียน */
+  .search{width:100%;height:48px;border-radius:14px;border:0;background:var(--soft);padding:0 16px;
+          font:inherit;font-size:16px;margin:4px 0 8px;outline:none}
+  .search:focus{box-shadow:0 0 0 2px var(--blue)}
+  .count-line{color:var(--muted);font-size:14px;padding:8px 0}
+  .list{list-style:none}
+  .row{display:flex;align-items:center;gap:12px;width:100%;padding:16px 0;border-bottom:1px solid var(--line);text-align:left}
+  .row:active{background:var(--soft)}
+  .row .t{flex:1;min-width:0}
+  .row .t b{display:block;font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .t span{font-size:13px;color:var(--muted)}
+  .row .n{font-size:22px;font-weight:700}
+  .row .n small{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
+  .row .arrow{color:#C4C7CC;font-size:22px}
+  .office-h{font-size:13px;color:var(--muted);padding:20px 0 0;font-weight:500}
+
+  /* หน้าโรงเรียน */
+  .school-h{padding:12px 0 4px}
+  .school-h h2{font-size:24px;font-weight:700;line-height:1.3}
+  .school-h p{color:var(--muted);font-size:15px}
+  .lines{margin-top:16px}
+  .line{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .line img{width:44px;height:44px}
+  .line .nm{flex:1;font-size:16px}
+  .line .nm span{display:block;font-size:13px;color:var(--muted)}
+  .line .q{font-size:28px;font-weight:700}
+  .line .q small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+  .line.tap{width:100%;text-align:left}
+  .line.tap:active{background:var(--soft)}
+  .line .arrow{color:#C4C7CC;font-size:22px;margin-left:-4px}
+  .hint{font-size:13px;color:var(--muted);text-align:center;padding:16px 0}
+  .robot-h{display:flex;align-items:center;gap:14px;padding:12px 0 8px}
+  .robot-h img{width:64px;height:64px;background:var(--soft);border-radius:18px;padding:8px}
+  .robot-h h2{font-size:24px;font-weight:700;line-height:1.2}
+  .robot-h p{color:var(--muted);font-size:14px}
+  .group{font-size:13px;font-weight:500;color:var(--muted);padding:22px 0 2px}
+  .ico{width:44px;height:44px;flex:none;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+  .ico svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .q.nil{color:#C4C7CC}
+  /* เพิ่มของ */
+  .rpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+  .rpick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--soft);
+                font-size:12px;color:var(--muted);border:2px solid transparent}
+  .rpick img{width:40px;height:40px}
+  .rpick .on{border-color:var(--blue);background:#fff;color:var(--ink);font-weight:600}
+  .mini{display:flex;align-items:center;gap:4px;flex:none}
+  .mini button{width:38px;height:38px;border-radius:12px;background:var(--soft);font-size:20px}
+  .mini input{width:56px;height:38px;border:0;border-radius:12px;background:var(--soft);text-align:center;font:inherit;font-size:18px;font-weight:700;outline:none;-moz-appearance:textfield}
+  .mini input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .mini input:focus{box-shadow:0 0 0 2px var(--blue)}
+  .addrow.has .mini input{background:#EEF1FA;color:var(--blue)}
+  .addrow .nm{min-width:0}
+  .link{color:var(--blue);font-size:13px;font-weight:600;padding:4px 0}
+  .savebar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);z-index:4}
+  .savebar .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+  .savebar .sum{flex:1;font-size:13px;color:var(--muted);line-height:1.4}
+  .savebar .sum b{display:block;color:var(--ink);font-size:14px}
+  .savebar .btn{flex:none;width:120px}
+  .btn.main:disabled{background:#D5D8DD;color:#fff}
+  /* โอนของ */
+  .twin{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .twin button{display:flex;align-items:center;gap:10px;height:60px;padding:0 14px;border-radius:18px;border:1px solid var(--line);font-weight:600;font-size:16px}
+  .twin button:active{background:var(--soft)}
+  .twin .hico{width:36px;height:36px}
+  .route{display:flex;align-items:center;gap:10px;margin-top:4px;padding:14px 16px;border-radius:18px;background:var(--soft)}
+  .route div{flex:1}.route small{display:block;font-size:12px;color:var(--muted)}
+  .route b{font-size:18px}.route b.none{color:var(--orange);font-size:15px;font-weight:500}
+  .route i{font-style:normal;font-size:22px;color:var(--blue)}
+  .rpick em{font-style:normal;font-size:11px;color:var(--muted)}
+  .rpick button:disabled{opacity:.35}
+  .addrow.off{opacity:.4}
+  .addrow.bad .mini input{background:#FDECEA;color:#D33A2C;box-shadow:0 0 0 2px #D33A2C}
+  .addrow.bad .have{color:#D33A2C}
+  /* นำออก / ตรวจนับ / ยกเลิก */
+  .card .brk{font-size:12px;color:#D33A2C;margin-top:2px}
+  .reasons{display:grid;gap:8px;margin-top:8px}
+  .reasons input{display:none}
+  .reasons span{display:block;padding:12px 14px;border-radius:14px;border:2px solid var(--line);cursor:pointer}
+  .reasons b{display:block;font-size:16px}.reasons small{font-size:13px;color:var(--muted)}
+  .reasons input:checked+span{border-color:#D33A2C;background:#FFF7F6}
+  .btn.danger{background:#D33A2C}
+  .btn.main.danger:disabled{background:#D5D8DD}
+  .tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:#EEF1FA;font-size:14px;color:var(--ink)}
+  .tip small{color:var(--muted)}
+  .cnt .diff{font-weight:600}
+  .cnt.ok .diff{color:#2E9E5B}.cnt.ok .mini input{background:#E8F6EE;color:#2E9E5B}
+  .cnt.short .diff,.cnt.short .mini input{color:#D33A2C}.cnt.short .mini input{background:#FDECEA}
+  .cnt.extra .diff,.cnt.extra .mini input{color:var(--blue)}.cnt.extra .mini input{background:#EEF1FA}
+  .hrow.struck .t b{text-decoration:line-through;color:var(--muted)}
+  .hrow.struck .hico{opacity:.45}
+  .cancelled{margin-top:14px;padding:12px 14px;border-radius:14px;background:#F1F2F4;font-size:14px}
+  .cancelled small{color:var(--muted)}
+  .nocancel{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+  .effect{margin-top:14px;padding:12px 14px;border-radius:14px;background:#FFF7F6;font-size:14px;display:flex;flex-direction:column;gap:2px}
+  .effect b{margin-bottom:4px}
+  .twin2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .twin2 button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:18px;border:1px solid var(--line);text-align:left}
+  .twin2 button:active{background:var(--soft)}
+  .twin2 .hico{width:40px;height:40px}
+  .twin2 b{display:block;font-size:16px}.twin2 small{font-size:12px;color:var(--muted);line-height:1.35;display:block}
+  /* ปุ่มบันทึกของ + แผ่นเลือก */
+  .record{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:16px 18px;border-radius:20px;
+          background:var(--ink);color:#fff;text-align:left}
+  .record:active{opacity:.9}
+  .record .plus{width:40px;height:40px;flex:none;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:22px}
+  .record b{display:block;font-size:17px;font-weight:600}
+  .record span{font-size:12.5px;opacity:.7}
+  .acts-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .act{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:18px;border:1px solid var(--line);text-align:left}
+  .act:active{background:var(--soft)}
+  .act .hico{width:48px;height:48px}.act .hico svg{width:24px;height:24px}
+  .act div{flex:1}.act b{display:block;font-size:17px}.act span{font-size:13px;color:var(--muted)}
+  .act i{font-style:normal;font-size:22px;color:#C4C7CC}
+  /* แก้ตัวเลข / หุ่นโรงเรียน */
+  .adj.has .mini input{background:#EEF1FA;color:var(--blue)}
+  .adj .was s{color:var(--muted)} .adj .was b{color:var(--blue)}
+  .lastby{font-size:13px;color:var(--muted);padding:10px 0 0}
+  .sgroup{margin-top:18px;border:1px solid var(--line);border-radius:18px;padding:4px 14px 8px}
+  .sg-h{display:flex;align-items:center;gap:10px;padding:10px 0 2px}
+  .sg-h img{width:32px;height:32px}.sg-h b{font-size:17px}
+  .sgroup .line:last-of-type{border-bottom:0}
+  details summary{list-style:none;cursor:pointer;padding:10px 0 4px;font-size:14px;color:var(--blue);font-weight:500}
+  details summary::before{content:"＋ "} details[open] summary::before{content:"− "}
+  details summary::-webkit-details-marker{display:none}
+  details summary small{color:var(--muted);font-weight:400}
+  .unknown-box{margin-top:20px;padding:28px 20px;border-radius:20px;background:var(--soft);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .unknown-box .q-ico{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;color:#B8BCC2}
+  .unknown-box b{font-size:17px}.unknown-box span{font-size:14px;color:var(--muted);margin-bottom:10px}
+  .unknown-box .btn{width:100%;flex:none}
+  .unk{color:var(--orange)!important;font-weight:500}
+  #sf{margin:4px 0}
+  .fchips .warn{border-color:var(--orange);color:var(--orange)}
+  .fchips .warn.on{background:var(--orange);color:#fff}
+  /* สิทธิ์ */
+  .ro{margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--soft);display:flex;flex-direction:column;gap:2px}
+  .ro b{font-size:15px}.ro span{font-size:13px;color:var(--muted)}.ro .link{align-self:flex-start;margin-top:4px}
+  button.draft{border:0;font:inherit;font-size:11px;cursor:pointer}
+  /* ไปทดสอบ */
+  .outnote{font-size:14px;color:var(--blue);margin-top:2px}
+  .card .outc{font-size:12px;color:var(--blue);margin-top:2px}
+  .trip{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:8px;border-radius:16px;background:#EEF1FA}
+  .trip.late{background:#FFF1EC}
+  .trip .t{flex:1;min-width:0}.trip b{display:block;font-size:15px}
+  .trip span{display:block;font-size:13px;color:var(--muted)}
+  .trip .due{color:var(--blue);font-weight:500}
+  .btn.sm{flex:none;height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+  .schoolcard{display:flex;align-items:center;gap:12px;margin-top:4px;padding:14px 16px;border-radius:18px;background:var(--soft)}
+  .schoolcard div{flex:1;min-width:0}.schoolcard b{display:block;font-size:17px}.schoolcard span{font-size:13px;color:var(--muted)}
+  .pick.cls label span{height:auto;line-height:1.3;padding:8px 12px}
+  .pick.cls small{opacity:.7;margin-left:2px}
+  .kids{font-size:14px;margin-top:8px;color:var(--ink)}
+  .calc{margin-top:16px;padding:12px 16px;border-radius:18px;background:var(--soft);font-size:15px}
+  .calc:empty{display:none}
+  .calc .cr{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+  .calc .cr small{color:var(--muted);font-size:12px}
+  .calc .tot{border-top:1px solid #DADDE1;margin-top:4px;padding-top:9px}
+  .calc .tot b{font-size:18px;color:var(--blue)}
+  .calc .res{margin:8px 0 4px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:14px}
+  .calc .res.ok{background:#E8F6EE;color:#2E9E5B}.calc .res.short{background:#FFF1EC;color:#C2410C}
+  .calc .btn.sm{width:100%;margin-top:6px;height:44px}
+  .calc-note{display:block;text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+  .calc .after{border-top:1px dashed #DADDE1;margin-top:10px;padding-top:10px;font-size:14px}
+  .calc .after .ok{color:#2E9E5B}.calc .after .warn{color:#C2410C;white-space:nowrap}
+  .calc-hint{font-size:14px;color:var(--muted)}
+  /* ประวัติ */
+  .hbar{margin:0 -20px;padding:0 20px}
+  .fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchips button{flex:none;height:32px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--muted);border:1px solid var(--line)}
+  .fchips .on{border-color:var(--ink);color:var(--ink);font-weight:600}
+  .hrow{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid var(--line);text-align:left}
+  .hrow:active{background:var(--soft)}
+  .hico{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center}
+  .hico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .hrow .t{flex:1;min-width:0}
+  .hrow .t b{display:block;font-weight:600;font-size:15px;line-height:1.35}
+  .hrow .t span{display:block;font-size:13px;color:var(--muted)}
+  .hrow .t em{font-style:normal;color:var(--orange);font-weight:600}
+  .hrow .by{color:var(--ink)!important;opacity:.75}
+  .hq{font-size:20px;font-weight:700;white-space:nowrap;padding-top:2px}
+  .hq small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+  /* ตั้งค่า */
+  .as{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);padding:8px 0 4px}
+  .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+  .seg button,.seg label{flex:1;height:38px;border-radius:10px;font-size:14px;color:var(--muted);display:grid;place-items:center;cursor:pointer;text-align:center;padding:0 6px}
+  .seg .on,.seg input:checked+span{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .seg label{padding:0}.seg label span{display:grid;place-items:center;width:100%;height:100%;border-radius:10px;padding:0 4px;line-height:1.2}
+  .seg input{display:none}
+  .seg.roles{display:grid;grid-template-columns:1fr 1fr}
+  .grab:focus{outline:none}
+  .menu{margin-top:8px}
+  .menu .line{width:100%;text-align:left}
+  .lock{font-size:12px;color:var(--orange);background:#FFF1EC;border-radius:999px;padding:1px 8px;margin-left:6px;font-weight:500}
+  .add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:52px;margin:20px 0;border-radius:16px;
+       border:1.5px dashed #C9CDD3;color:var(--blue);font-weight:600}
+  .add:active{background:var(--soft)}
+  .tag{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+  .tag.super{background:#FFF1EC;color:var(--orange)} .tag.admin{background:#EEF1FA;color:var(--blue)}
+  .avatar{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:600;color:var(--muted)}
+  .off{opacity:.45}
+  .per{font-size:14px;color:var(--muted);white-space:nowrap}
+  .per b{font-size:20px;color:var(--ink);margin-right:2px}
+
+  dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:92vh;border-radius:24px 24px 0 0;background:#fff;color:var(--ink)}
+  dialog::backdrop{background:rgba(20,24,30,.4)}
+  dialog[open]{animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:.5}}
+  #sheetForm{padding:10px 20px calc(20px + env(safe-area-inset-bottom))}
+  .grab{width:40px;height:5px;border-radius:3px;background:#DADDE1;margin:0 auto 14px}
+  .sheet-h{font-size:20px;font-weight:700;margin-bottom:6px}
+  .fld{display:block;margin-top:16px}
+  .fld > span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+  .fld input[type=text],.fld input[type=number],.fld input[type=password]{width:100%;height:50px;border-radius:14px;border:0;background:var(--soft);
+       padding:0 16px;font:inherit;font-size:16px;outline:none}
+  .fld input:focus{box-shadow:0 0 0 2px var(--blue)}
+  .fld small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+  .pw{display:flex;gap:8px}.pw button{flex:none;padding:0 14px;border-radius:14px;background:var(--soft);font-size:14px;color:var(--blue);font-weight:500}
+  .stepper{display:flex;align-items:center;gap:12px}
+  .stepper button{width:50px;height:50px;border-radius:14px;background:var(--soft);font-size:24px}
+  .stepper input{text-align:center;width:90px!important;font-size:22px!important;font-weight:700}
+  .pick{display:flex;flex-wrap:wrap;gap:8px}
+  .pick label input{display:none}
+  .pick label span{display:inline-block;height:38px;line-height:38px;padding:0 14px;border-radius:999px;background:var(--soft);font-size:14px;color:var(--muted);cursor:pointer}
+  .pick label input:checked+span{background:var(--ink);color:#fff}
+  .switch{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:16px}
+  .switch input{width:48px;height:28px;appearance:none;border-radius:999px;background:#D5D8DD;position:relative;cursor:pointer;transition:.2s}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked{background:#2E9E5B}.switch input:checked::after{left:23px}
+  .acts{display:flex;gap:10px;margin-top:24px}
+  .btn{flex:1;height:52px;border-radius:16px;font-weight:600;font-size:16px}
+  .btn.main{background:var(--blue);color:#fff}
+  .btn.ghost{background:var(--soft)}
+  .del{display:block;width:100%;margin-top:12px;height:44px;color:#D33A2C;font-size:15px}
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
+         background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;transition:.25s;pointer-events:none;z-index:20;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .empty{color:var(--muted);text-align:center;padding:48px 0}
+
+  /* แถบล่าง */
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);
+      padding-bottom:env(safe-area-inset-bottom)}
+  nav .wrap{display:flex}
+  nav button{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+             font-size:13px;color:var(--muted)}
+  nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  nav button.on{color:var(--orange);font-weight:600}
+
+  .draft{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:12px;z-index:6;font-size:11px;
+         background:#FFF1EC;color:var(--orange);padding:2px 8px;border-radius:999px}
+  .brand{display:none}
+  /* ===== จอคอม (กว้าง 900px ขึ้นไป) ===== */
+  @media (min-width:900px){
+    body{padding-bottom:0;padding-left:232px}
+    .wrap{max-width:1080px;padding:0 32px}
+    nav{top:0;right:auto;width:232px;border-top:0;border-right:1px solid var(--line);padding:20px 12px}
+    nav .wrap{display:flex;flex-direction:column;gap:4px;padding:0}
+    .brand{display:flex;flex-direction:column;gap:6px;padding:4px 12px 24px}
+    .brand img{width:150px}.brand span{font-weight:700;font-size:17px}
+    nav button{flex:none;height:48px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;border-radius:12px;font-size:15px}
+    nav button:hover{background:var(--soft)}
+    nav button.on{background:#FFF1EC}
+    .bar img{display:none}
+    .bar{height:68px}.bar h1{font-size:22px}
+    .osel select{flex:none;width:280px}
+    .hero .big{font-size:72px}
+    .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    .card{min-height:190px;padding:20px}
+    button.card:hover{background:#ECEEF1}
+    .lower{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start;margin-top:8px}
+    .lower .colB{order:2}.lower .colA{order:1}
+    .lower .colA > .group:first-child{padding-top:18px}
+    .lower .go{margin-top:16px!important}
+    .row:hover,.line.tap:hover,.hrow:hover{background:var(--soft)}
+    .list,.lines,#results,.menu{max-width:none}
+    .savebar{left:232px;bottom:0}
+    .savebar .wrap{max-width:1080px}
+    dialog{margin:auto;border-radius:24px;max-width:480px}
+    dialog .grab{display:none}
+    .toast{bottom:32px;left:calc(50% + 116px)}
+    .draft{right:24px;top:22px}
+    .rpick{grid-template-columns:repeat(4,minmax(0,140px))}
+    .twin2{grid-template-columns:1fr 1fr}
+  }
+  /* หน้ากรอกข้อมูล: จอคอมไม่ต้องกว้างเต็ม อ่านง่ายกว่า */
+  @media (min-width:900px){
+    #view:has(.savebar) > *:not(.savebar){max-width:720px}
+    #view:has(.schoolcard) .calc{max-width:720px}
+  }
+</style>
+</head>
+<body>
+<button class="draft" data-href="#/settings">แบบร่าง · ข้อมูลสมมติ</button>
+
+<header id="hdr">
+  <div class="wrap">
+    <div class="bar">
+      <button class="back" id="back" aria-label="กลับ">‹</button>
+      <img src="../assets/school-robotics-logo.webp" alt="">
+      <h1 id="title">สต็อกหุ่นยนต์</h1>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><img src="../assets/school-robotics-logo.webp" alt="School Robotics"><span>สต็อกหุ่นยนต์</span></div>
+    <button data-tab="stock" id="tabStock">
+      <svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+      สต็อก
+    </button>
+    <button data-tab="schools" id="tabSchools">
+      <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/></svg>
+      โรงเรียน
+    </button>
+    <button data-tab="history" id="tabHistory">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      ประวัติ
+    </button>
+    <button data-tab="settings" id="tabSettings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      ตั้งค่า
+    </button>
+  </div>
+</nav>
+
+<!-- แผ่นแก้ไขที่เลื่อนขึ้นจากด้านล่าง -->
+<dialog id="sheet"><form method="dialog" id="sheetForm"></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- ข้อมูลสมมติ (ของจริงจะมาจากฐานข้อมูล) ---------- */
+const ROBOTS = [
+  { key:'cg',      name:'Code & Go', img:'code-and-go.svg', parts:[['cg_bat','ใส่ถ่าน'],['cg_chg','ชาร์จ']] },
+  { key:'botley',  name:'Botley',    img:'botley.svg' },
+  { key:'botzees', name:'Botzees',   img:'botzees.svg' },
+  { key:'mbot2',   name:'mBot2',     img:'mbot2.svg' },
+];
+const OFFICES = [
+  { id:'pattani', name:'ปัตตานี',   stock:{cg_bat:48, cg_chg:24, botley:30, botzees:12, mbot2:0} },
+  { id:'hatyai',  name:'หาดใหญ่',   stock:{cg_bat:36, cg_chg:0,  botley:40, botzees:20, mbot2:10} },
+  { id:'bkk',     name:'กรุงเทพ',   stock:{cg_bat:60, cg_chg:30, botley:25, botzees:30, mbot2:24} },
+  { id:'kkn',     name:'ขอนแก่น',   stock:{cg_bat:40, cg_chg:12, botley:18, botzees:0,  mbot2:6} },
+  { id:'cnx',     name:'เชียงใหม่', stock:{cg_bat:20, cg_chg:20, botley:10, botzees:8,  mbot2:0} },
+  { id:'surat',   name:'สุราษฎร์ธานี', stock:{cg_bat:24, cg_chg:0, botley:16, botzees:0, mbot2:0} },
+];
+const S = (name, office, students, r) => ({ name, office, students, robots:r });
+const SCHOOLS = [
+  S('โรงเรียนบ้านกะลาพอ','pattani',184,{cg_bat:20,botley:10}),
+  S('โรงเรียนอนุบาลปัตตานี','pattani',612,{cg_chg:30,botzees:12}),
+  S('โรงเรียนบ้านบานา','pattani',142,{cg_bat:15}),
+  S('โรงเรียนบ้านตะลุโบะ','pattani',230,{botley:20}),
+  S('โรงเรียนเทศบาล 1 (บ้านจะบังติกอ)','pattani',305,{cg_bat:25,botley:6}),
+  S('โรงเรียนบ้านปะกาฮะรัง','pattani',98,{}),
+  S('โรงเรียนเทศบาล 2 หาดใหญ่','hatyai',420,{cg_bat:30,mbot2:10}),
+  S('โรงเรียนบ้านคลองแห','hatyai',256,{botley:20,botzees:10}),
+  S('โรงเรียนวัดหัวป่า','hatyai',175,{cg_bat:18}),
+  S('โรงเรียนวัดดอนเมือง','bkk',530,{cg_bat:40,cg_chg:20,mbot2:12}),
+  S('โรงเรียนประถมนนทรี','bkk',480,{botzees:24}),
+  S('โรงเรียนบ้านโนนทัน','kkn',210,{cg_bat:22,botley:8}),
+  S('โรงเรียนบ้านหนองแวง','kkn',160,{cg_chg:12}),
+  S('โรงเรียนบ้านสันทราย','cnx',190,{cg_bat:16,botzees:8}),
+  S('โรงเรียนวัดท่าข้าม','surat',140,{botley:12}),
+];
+SCHOOLS.forEach((s,i)=>s.id=String(i+1));
+const UNKNOWN = {'โรงเรียนบ้านปะกาฮะรัง':null, 'โรงเรียนบ้านบานา':['Code & Go'], 'โรงเรียนวัดหัวป่า':['Code & Go'], 'โรงเรียนบ้านหนองแวง':null};
+SCHOOLS.forEach((s,i)=>{
+  if(s.name in UNKNOWN){ s.known=false; s.robots={}; s.eduHint=UNKNOWN[s.name]; }
+  else { s.known=true; s.recorded={by:['สุไลมาน','นิภา','ฟาริดา'][i%3], at:new Date(2026,11,11-(i%6)-1, 10)}; }
+});
+
+/* อุปกรณ์ย่อยของแต่ละชนิดหุ่น (ของจริงมาจากชุดอุปกรณ์ในฐานข้อมูล) */
+const ICON = {
+  robot:'<rect x="5" y="7" width="14" height="11" rx="3"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/><path d="M12 4v3"/>',
+  cable:'<path d="M7 3v4M11 3v4"/><rect x="5" y="7" width="8" height="5" rx="1.5"/><path d="M9 12v3a4 4 0 0 0 4 4h6"/>',
+  remote:'<rect x="7" y="3" width="10" height="18" rx="3"/><circle cx="12" cy="9" r="2"/><path d="M10 15h4"/>',
+  tablet:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/>',
+  field:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 12h18"/>',
+};
+const FIELD = { name:'สนาม', icon:'field', kinds:[['v','ไวนิล'],['m','แผ่นรองเมาส์']] };
+const PARTS = {
+  cg:      { robots:[['cg_bat','แบบใส่ถ่าน'],['cg_chg','แบบชาร์จ']],
+             acc:[{key:'cg_cable',name:'สายชาร์จหุ่น',icon:'cable',note:'สำหรับแบบชาร์จ'}, {key:'cg_field',...FIELD}] },
+  botley:  { robots:[['botley','หุ่น Botley']],
+             acc:[{key:'botley_remote',name:'รีโมท',icon:'remote'}, {key:'botley_field',...FIELD}] },
+  botzees: { robots:[['botzees','หุ่น Botzees']],
+             acc:[{key:'botzees_cable',name:'สายชาร์จหุ่น',icon:'cable'},{key:'botzees_tab',name:'แท็บเล็ต',icon:'tablet'},
+                  {key:'botzees_tabcable',name:'สายชาร์จแท็บเล็ต',icon:'cable'}, {key:'botzees_field',...FIELD}] },
+  mbot2:   { robots:[['mbot2','หุ่น mBot2']],
+             acc:[{key:'mbot2_cable',name:'สายชาร์จหุ่น',icon:'cable'},{key:'mbot2_tab',name:'แท็บเล็ต',icon:'tablet'},
+                  {key:'mbot2_tabcable',name:'สายชาร์จแท็บเล็ต',icon:'cable'}, {key:'mbot2_field',...FIELD}] },
+};
+/* สร้างจำนวนอุปกรณ์สมมติจากจำนวนหุ่น (บางอย่างขาดนิดหน่อยให้เห็นภาพ) */
+SCHOOLS.forEach((s,i)=> s.acc = makeAcc(s.robots,i));
+OFFICES.forEach((o,i)=> o.acc = makeAcc(o.stock,i));
+OFFICES.forEach(o=> o.broken = {});                  // ของเสีย (ยังนับรวมในยอด รอซ่อม)
+function makeAcc(r,i){
+  const a = {};
+  const field = (k,n)=>{ if(!n) return; a[k+'_v']=Math.ceil(n*.6); a[k+'_m']=n-Math.ceil(n*.6)-(i%3===0?1:0); };
+  if(r.cg_chg) a.cg_cable = r.cg_chg - (i%2);
+  field('cg_field', (r.cg_bat||0)+(r.cg_chg||0));
+  if(r.botley){ a.botley_remote = r.botley - (i%2); field('botley_field', r.botley); }
+  ['botzees','mbot2'].forEach(k=>{ const n=r[k]; if(!n) return;
+    a[k+'_cable']=n; a[k+'_tab']=n-(i%2); a[k+'_tabcable']=n-(i%2); field(k+'_field', n); });
+  return a;
+}
+
+/* ---------- ตัวช่วย ---------- */
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('th-TH');
+const officeName = id => id==='all' ? 'ทุกสำนักงาน' : 'สำนักงาน' + OFFICES.find(o=>o.id===id).name;
+const sumKeys = (obj, keys) => keys.reduce((a,k)=>a+(obj[k]||0),0);
+const robotKeys = r => r.parts ? r.parts.map(p=>p[0]) : [r.key];
+const total = obj => ROBOTS.reduce((a,r)=>a+sumKeys(obj,robotKeys(r)),0);
+function officeStock(id){
+  if(id!=='all') return OFFICES.find(o=>o.id===id).stock;
+  const t={}; OFFICES.forEach(o=>Object.entries(o.stock).forEach(([k,v])=>t[k]=(t[k]||0)+v)); return t;
+}
+function officeAcc(id){
+  if(id!=='all') return OFFICES.find(o=>o.id===id).acc;
+  const t={}; OFFICES.forEach(o=>Object.entries(o.acc).forEach(([k,v])=>t[k]=(t[k]||0)+v)); return t;
+}
+
+let office = localStorage.getItem('v2office') || 'all';
+let query = '';
+
+/* ---------- เลือกสำนักงาน ---------- */
+function renderChips(show, noAll){
+  const el = $('#chips');
+  el.style.display = show ? '' : 'none';
+  if(!show) return;
+  if(noAll && !canEdit(office)){ const m=myOffices()[0]; if(m){ office=m.id; } }
+  const items = noAll ? myOffices() : [{id:'all',name:'ทุกสำนักงาน'}, ...OFFICES];
+  const mine = id => role==='staff' && AS.staff.offices.includes(id);
+  /* มีให้เลือกที่เดียว → แสดงเป็นข้อความ ไม่ต้องมีดรอปดาวน์ */
+  if(items.length===1){ el.innerHTML = `<div class="osel one"><span>สำนักงาน</span><b>${mine(items[0].id)?'★ ':''}${items[0].name}</b></div>`; return; }
+  el.innerHTML = `<label class="osel"><span>สำนักงาน</span>
+    <select id="officeSel" aria-label="เลือกสำนักงาน">${items.map(o=>`<option value="${o.id}" ${o.id===office?'selected':''}>${mine(o.id)?'★ ':''}${o.name}</option>`).join('')}</select></label>`;
+}
+$('#chips').addEventListener('change', e=>{
+  if(e.target.id!=='officeSel') return;
+  office = e.target.value; localStorage.setItem('v2office', office); route();
+});
+
+/* ---------- หน้า 1: หุ่นในสำนักงาน ---------- */
+function officeBroken(id){
+  const t={}; OFFICES.filter(o=>id==='all'||o.id===id).forEach(o=>Object.entries(o.broken).forEach(([k,v])=>t[k]=(t[k]||0)+v)); return t;
+}
+function viewStock(){
+  const st = officeStock(office);
+  const out = {}; OFFICES.filter(o=>office==='all'||o.id===office).forEach(o=>Object.entries(o.out).forEach(([k,v])=>out[k]=(out[k]||0)+v));
+  const outOf = r => sumKeys(out, robotKeys(r)), outTotal = ROBOTS.reduce((a,r)=>a+outOf(r),0);
+  const trips = TRIPS.filter(t=>!t.back && (office==='all'||t.office===office)).sort((a,b)=>a.at-b.at);
+  const schools = SCHOOLS.filter(s=>office==='all'||s.office===office);
+  $('#view').innerHTML = `
+    <section class="hero">
+      <div class="label">หุ่นที่อยู่ที่${officeName(office)}</div>
+      <div class="big">${fmt(total(st))}<small>ตัว</small></div>
+      ${outTotal?`<div class="outnote">+ ไปทดสอบอยู่ ${fmt(outTotal)} ตัว</div>`:''}
+    </section>
+    <section class="grid">
+      ${ROBOTS.map(r=>{
+        const n = sumKeys(st, robotKeys(r));
+        const split = r.parts ? `<div class="split">${r.parts.map(([k,l])=>`<div><span>${l}</span><b>${fmt(st[k]||0)}</b></div>`).join('')}</div>` : '';
+        const inner = `<div class="top"><img src="../assets/robots/${r.img}" alt="">${n?'<i>›</i>':''}</div>
+          <div class="name">${r.name}</div>
+          <div class="num">${fmt(n)}<small>ตัว</small></div>${split}${outOf(r)?`<div class="outc">ไปทดสอบ ${outOf(r)}</div>`:''}`;
+        return n ? `<button class="card" data-href="#/office/${r.key}">${inner}</button>`
+                 : `<div class="card zero">${inner}</div>`;
+      }).join('')}
+    </section>
+    <div class="lower"><div class="colB">
+    ${office!=='all' && !canEdit(office) ? `<div class="ro">
+      <b>${role==='viewer'?'บัญชีนี้ดูได้อย่างเดียว':'คุณดูได้อย่างเดียวที่สำนักงานนี้'}</b>
+      <span>${role==='viewer'?'ถ้าต้องบันทึกของ ติดต่อแอดมิน':'บันทึกได้เฉพาะสำนักงานที่ดูแล'}</span>
+      ${role==='staff'?`<button class="link" data-o="${AS.staff.offices[0]}">ไปที่ สำนักงาน${offN(AS.staff.offices[0])} ›</button>`:''}</div>` : ''}
+    ${role!=='viewer' && (office==='all' || canEdit(office)) ? `
+    <button class="record" data-href="#/test" style="margin-top:16px">
+      <span class="plus"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round">${GO_ICON}</svg></span>
+      <div><b>ไปทดสอบ</b><span>เลือกโรงเรียน · ระบบใส่อุปกรณ์ให้ตามจำนวนหุ่น</span></div>
+    </button>` : ''}
+    ${role!=='viewer' && (office==='all' || canEdit(office)) ? `<div class="twin2">
+      <button data-href="#/count"><span class="hico" style="background:#F1F2F4;color:#1F2328"><svg viewBox="0 0 24 24">${EDIT_ICON}</svg></span><div><b>อัปเดตสต็อก</b><small>ได้ของใหม่ · หาย · เสีย · นับใหม่</small></div></button>
+      <button data-href="#/move"><span class="hico" style="background:#EEF1FA;color:#3F5AA8"><svg viewBox="0 0 24 24">${MOVE_ICON}</svg></span><div><b>โอนของ</b><small>ส่งให้สำนักงานอื่น</small></div></button>
+    </div>` : ''}
+    </div><div class="colA">
+    ${trips.length?`<div class="group">กำลังไปทดสอบ (${trips.length})</div>
+    <section>${trips.map(t=>{ const sc=schoolById(t.school), n=t.keys.filter(u=>u.robot).reduce((a,u)=>a+u.q,0);
+      return `<div class="trip">
+        <div class="t"><b>${esc(sc.name)}</b><span>${robotName(t.robot)} ${n} ตัว · ${esc(t.by)}${office==='all'?' · '+offN(t.office):''}</span>
+        <span class="due">ไปเมื่อ ${dayLabel(t.at)}</span></div>
+        ${canEdit(t.office)?`<button class="btn main sm" data-href="#/back/${t.id}">หุ่นกลับ</button>`:''}</div>`; }).join('')}</section>`:''}
+    <button class="go" data-href="#/schools" style="margin-top:12px">
+      <div><b>ดูโรงเรียน</b><span>${officeName(office)} · ${schools.length} โรงเรียน</span></div><i>›</i>
+    </button>
+    </div></div>`;
+}
+
+/* ---------- หน้า 2: รายชื่อโรงเรียน ---------- */
+let schoolFilter = 'all';
+function viewSchools(){
+  $('#view').innerHTML = `
+    <input class="search" id="q" type="search" placeholder="ค้นหาชื่อโรงเรียน" value="${query}">
+    <div class="fchips" id="sf"></div>
+    <div id="results"></div>`;
+  $('#q').addEventListener('input', e=>{ query=e.target.value; drawSchools(); });
+  $('#sf').onclick = e => { const b=e.target.closest('[data-f]'); if(!b) return; schoolFilter=b.dataset.f; drawSchools(); };
+  drawSchools();
+}
+function drawSchools(){
+  const q = query.trim();
+  const inOffice = SCHOOLS.filter(s=>(office==='all'||s.office===office));
+  const unknown = inOffice.filter(s=>!s.known).length;
+  $('#sf').innerHTML = `<button class="${schoolFilter==='all'?'on':''}" data-f="all">ทั้งหมด ${inOffice.length}</button>
+    <button class="${schoolFilter==='unknown'?'on':''} ${unknown?'warn':''}" data-f="unknown">ยังไม่ได้บันทึกหุ่น ${unknown}</button>`;
+  const list = inOffice.filter(s=>(!q || s.name.includes(q)) && (schoolFilter==='all' || !s.known));
+  const row = s => {
+    const n = total(s.robots);
+    const types = !s.known ? '<span class="unk">ยังไม่ได้บันทึกหุ่น</span>'
+      : ROBOTS.filter(r=>sumKeys(s.robots,robotKeys(r))>0).map(r=>r.name).join(' · ') || 'ไม่มีหุ่น';
+    return `<li><button class="row" data-href="#/school/${s.id}">
+      <div class="t"><b>${s.name}</b><span>${types}</span></div>
+      ${s.known?`<div class="n">${fmt(n)}<small>ตัว</small></div>`:'<div class="n" style="color:#C4C7CC">–</div>'}<div class="arrow">›</div>
+    </button></li>`;
+  };
+  let html = '';
+  if(!list.length) html += `<div class="empty">${schoolFilter==='unknown'?'บันทึกครบทุกโรงเรียนแล้ว ✓':'ไม่พบโรงเรียน'}</div>`;
+  else if(office==='all'){
+    OFFICES.forEach(o=>{
+      const g = list.filter(s=>s.office===o.id); if(!g.length) return;
+      html += `<div class="office-h">สำนักงาน${o.name}</div><ul class="list">${g.map(row).join('')}</ul>`;
+    });
+  } else html += `<ul class="list">${list.map(row).join('')}</ul>`;
+  $('#results').innerHTML = html;
+}
+
+/* ---------- หน้า 3: โรงเรียน 1 แห่ง ---------- */
+function viewSchool(id){
+  const s = SCHOOLS.find(x=>x.id===id); if(!s){ location.hash='#/schools'; return; }
+  const n = total(s.robots);
+  const head = `<section class="school-h">
+      <h2>${s.name}</h2>
+      <p>${officeName(s.office)} · นักเรียน ${fmt(s.students)} คน</p>
+    </section>`;
+  if(!s.known){
+    $('#view').innerHTML = `${head}
+      <div class="unknown-box">
+        <div class="q-ico">?</div>
+        <b>ยังไม่ได้บันทึกว่าโรงเรียนนี้มีหุ่นอะไร</b>
+        <span>${s.eduHint?`edu บอกว่าเคยทดสอบ ${s.eduHint.join(', ')}`:'โรงเรียนใหม่ ยังไม่เคยทดสอบ'}</span>
+        ${canEdit(s.office)?`<button class="btn main" data-href="#/schooledit/${s.id}">บันทึกหุ่นของโรงเรียน</button>`:'<small style="color:var(--muted)">เจ้าหน้าที่ของสำนักงานนี้หรือแอดมินเป็นคนบันทึก</small>'}
+      </div>
+      ${role!=='viewer'?`<button class="add" data-href="#/test/${s.id}">→ ไปทดสอบที่โรงเรียนนี้</button>`:''}`;
+    return;
+  }
+  $('#view').innerHTML = `${head}
+    <section class="hero" style="padding-top:12px">
+      <div class="label">หุ่นที่โรงเรียนมี</div>
+      <div class="big">${fmt(n)}<small>ตัว</small></div>
+      <div class="lastby" style="padding:0">บันทึกล่าสุดโดย ${esc(s.recorded.by)} · ${dayLabel(s.recorded.at)}</div>
+    </section>
+    <section class="lines">
+      ${ROBOTS.map(r=>{
+        const q = sumKeys(s.robots, robotKeys(r));
+        const sub = r.parts && q ? `<span>${r.parts.filter(([k])=>s.robots[k]).map(([k,l])=>`${l} ${s.robots[k]}`).join(' · ')}</span>` : '';
+        if(!q) return `<div class="line" style="opacity:.35">
+          <img src="../assets/robots/${r.img}" alt="">
+          <div class="nm">${r.name}</div>
+          <div class="q">0<small>ตัว</small></div><div class="arrow" style="visibility:hidden">›</div>
+        </div>`;
+        return `<button class="line tap" data-href="#/school/${s.id}/${r.key}">
+          <img src="../assets/robots/${r.img}" alt="">
+          <div class="nm">${r.name}${sub}</div>
+          <div class="q">${fmt(q)}<small>ตัว</small></div><div class="arrow">›</div>
+        </button>`;
+      }).join('')}
+    </section>
+    ${role!=='viewer'?`<button class="record" data-href="#/test/${s.id}"><span class="plus"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round">${GO_ICON}</svg></span><div><b>ไปทดสอบที่โรงเรียนนี้</b><span>พาหุ่นจากสต็อกสำนักงาน</span></div></button>`:''}
+    ${canEdit(s.office)?`<button class="add" data-href="#/schooledit/${s.id}">✎ แก้หุ่นของโรงเรียน</button>`:''}`;
+}
+
+
+/* ---------- หน้า 4: หุ่น 1 ชนิดของโรงเรียน + อุปกรณ์ย่อย ---------- */
+function viewSchoolRobot(id, key){
+  const s = SCHOOLS.find(x=>x.id===id);
+  if(!s||!PARTS[key]){ location.hash='#/schools'; return; }
+  viewRobotDetail(key, {name:s.name, robots:s.robots, acc:s.acc});
+}
+/* ---------- หน้า 5: หุ่น 1 ชนิดของสำนักงาน + อุปกรณ์ย่อย ---------- */
+function viewOfficeRobot(key){
+  if(!PARTS[key]){ location.hash='#/'; return; }
+  viewRobotDetail(key, {name:officeName(office), robots:officeStock(office), acc:officeAcc(office), isOffice:office!=='all'});
+}
+function viewRobotDetail(key, s){
+  const r = ROBOTS.find(x=>x.key===key);
+  const p = PARTS[key], n = sumKeys(s.robots, robotKeys(r));
+  const ico = k => `<span class="ico"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
+  const qty = (v,unit) => `<div class="q ${v?'':'nil'}">${fmt(v||0)}<small>${unit}</small></div>`;
+  const robotRows = p.robots.filter(([k])=>p.robots.length===1 || s.robots[k]).map(([k,l])=>`
+    <div class="line">${ico('robot')}<div class="nm">${l}</div>${qty(s.robots[k],'ตัว')}</div>`).join('');
+  const accRows = p.acc.map(a=>{
+    if(a.kinds){
+      const tot = a.kinds.reduce((t,[k])=>t+(s.acc[a.key+'_'+k]||0),0);
+      return `<div class="line">${ico(a.icon)}<div class="nm">${a.name}
+        <span>${a.kinds.map(([k,l])=>`${l} ${fmt(s.acc[a.key+'_'+k]||0)}`).join(' · ')}</span></div>${qty(tot,'แผ่น')}</div>`;
+    }
+    if(a.note && !s.acc[a.key] && !s.robots.cg_chg) return '';
+    return `<div class="line">${ico(a.icon)}<div class="nm">${a.name}${a.note?`<span>${a.note}</span>`:''}</div>${qty(s.acc[a.key],'ชิ้น')}</div>`;
+  }).join('');
+  $('#view').innerHTML = `
+    <section class="robot-h">
+      <img src="../assets/robots/${r.img}" alt="">
+      <div><h2>${r.name}</h2><p>${s.name}</p></div>
+    </section>
+    <div class="group">หุ่น · รวม ${fmt(n)} ตัว</div>
+    <section>${robotRows}</section>
+    <div class="group">อุปกรณ์ที่มากับหุ่น</div>
+    <section>${accRows}</section>
+    ${s.isOffice && canEdit(office) ? `<div class="twin2">
+      <button data-href="#/count/${key}"><span class="hico" style="background:#F1F2F4;color:#1F2328"><svg viewBox="0 0 24 24">${EDIT_ICON}</svg></span><div><b>อัปเดตสต็อก</b><small>ได้ของใหม่ · หาย · เสีย · นับใหม่</small></div></button>
+      <button data-href="#/move/${key}"><span class="hico" style="background:#EEF1FA;color:#3F5AA8"><svg viewBox="0 0 24 24">${MOVE_ICON}</svg></span><div><b>โอนของ</b><small>ส่งให้สำนักงานอื่น</small></div></button>
+    </div>` : ''}`;
+}
+
+/* ================= เพิ่มของ / โอนของ / นำออก (ใช้หน้าเดียวกัน) ================= */
+let moveTo = null;            // สำนักงานปลายทางที่เลือกไว้
+let removeReason = 'broken';  // เหตุผลที่นำออก
+const ADD_ICON   = '<path d="M12 5v14M5 12h14"/>';
+const MOVE_ICON  = '<path d="M4 8h13l-3-3M20 16H7l3 3"/>';
+const COUNT_ICON = '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>';
+const EDIT_ICON = '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/>';
+const REM_ICON   = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>';
+const REASONS = [
+  ['broken','เสีย','ยังเก็บไว้ในคลัง รอซ่อม · ยอดรวมไม่ลด'],
+  ['discard','ทิ้งของเสีย','ของที่เคยบันทึกว่าเสีย · ตัดออกจากยอดรวม'],
+  ['repaired','ซ่อมเสร็จแล้ว','ของเสียกลับมาใช้ได้'],
+];
+const reasonName = k => REASONS.find(r=>r[0]===k)[1];
+const ENTRY = {   // ข้อความของแต่ละโหมด
+  add:   {title:'ได้ของใหม่มา', which:'เพิ่มหุ่นชนิดไหน', verb:'ได้มาเพิ่ม', btn:'บันทึก', note:'เช่น ซื้อล็อตใหม่', pick:'ที่จะเพิ่มของ'},
+  move:  {title:'ส่งของให้สำนักงานอื่น', which:'โอนหุ่นชนิดไหน', verb:'โอน', btn:'โอนของ', note:'เช่น ให้ยืมไปใช้ช่วงสอบ', pick:'ต้นทาง (ที่จะส่งของออก)'},
+  remove:{title:'ของเสีย', which:'หุ่นชนิดไหน', verb:'เสีย / ทิ้ง / ซ่อม', btn:'บันทึก', note:'เช่น ล้อหัก', pick:'ที่จะบันทึกของเสีย'},
+};
+function viewEntry(mode, key){
+  const isMove = mode==='move', isRem = mode==='remove', limited = isMove||isRem, M = ENTRY[mode], base = '#/'+mode;
+  if(office==='all'){
+    $('#view').innerHTML = `<div class="empty" style="padding-top:32px">เลือกสำนักงาน${M.pick}<br>จากปุ่มด้านบน ↑</div>`; return;
+  }
+  const o = OFFICES.find(x=>x.id===office);
+  if(moveTo===office) moveTo = null;
+  const dest = isMove && moveTo ? OFFICES.find(x=>x.id===moveTo) : null;
+  const now = k => (o.stock[k] ?? o.acc[k] ?? 0);
+  const br  = k => o.broken[k] || 0;
+  /* จำนวนที่ใช้ได้ในโหมดนี้: โอน/เสีย/หาย = ของดี , ทิ้ง = ของเสีย */
+  const avail = k => isRem && removeReason!=='broken' ? br(k) : limited ? now(k)-br(k) : Infinity;
+
+  const top = isMove ? `
+    <div class="route">
+      <div><small>ส่งจาก</small><b>${o.name}</b></div><i>→</i>
+      <div><small>ไปที่</small><b class="${dest?'':'none'}">${dest?dest.name:'เลือกด้านล่าง'}</b></div>
+    </div>
+    <div class="group" style="padding-top:12px">โอนไปสำนักงานไหน</div>
+    <div class="pick" id="toPick">${OFFICES.filter(x=>x.id!==office).map(x=>`<label><input type="radio" name="to" value="${x.id}" ${x.id===moveTo?'checked':''}><span>${x.name}</span></label>`).join('')}</div>`
+  : isRem ? `
+    <div class="group" style="padding-top:4px">เกิดอะไรขึ้น</div>
+    <div class="reasons" id="rsn">${REASONS.map(([k,l,d])=>`<label><input type="radio" name="rsn" value="${k}" ${k===removeReason?'checked':''}><span><b>${l}</b><small>${d}</small></span></label>`).join('')}</div>` : '';
+  const picker = `<div class="group" style="padding-top:${limited?'18':'4'}px">${M.which}</div>
+    <div class="rpick">${ROBOTS.map(r=>{ const ks=robotKeys(r), n=sumKeys(o.stock,ks);
+      return `<button class="${r.key===key?'on':''}" data-href="${base}/${r.key}" ${limited&&!n?'disabled':''}>
+      <img src="../assets/robots/${r.img}" alt=""><span>${r.name}</span>${limited?`<em>มี ${n}</em>`:''}</button>`; }).join('')}</div>`;
+  const bindTop = () => {
+    const tp=$('#toPick'); if(tp) tp.onchange = e => { moveTo = e.target.value; viewEntry(mode, key); };
+    const rs=$('#rsn');    if(rs) rs.onchange = e => { removeReason = e.target.value; viewEntry(mode, key); };
+  };
+  if(!key || !PARTS[key]){
+    $('#view').innerHTML = top + picker + `<p class="hint">เลือกชนิดหุ่นก่อน แล้วกรอกจำนวนที่${M.verb}</p>`;
+    bindTop(); return;
+  }
+  const p = PARTS[key], r = ROBOTS.find(x=>x.key===key);
+  const rows = rowsOf(key);
+  const haveLabel = k => !limited ? `ตอนนี้มี ${fmt(now(k))}` : isRem && removeReason!=='broken' ? `เสียอยู่ ${fmt(br(k))}` : `ใช้ได้ ${fmt(avail(k))}${br(k)?` · เสีย ${br(k)}`:''}`;
+  const line = ([k,name,unit,icon,isRobot]) => `
+    <div class="line addrow ${limited&&!avail(k)?'off':''}">
+      <span class="ico"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span>
+      <div class="nm">${name}<span class="have">${haveLabel(k)} ${unit}</span></div>
+      <div class="mini">
+        <button type="button" data-d="-1" data-k="${k}">−</button>
+        <input type="number" inputmode="numeric" min="0" value="" placeholder="0" data-k="${k}" data-name="${name}" data-robot="${isRobot?1:''}" ${limited&&!avail(k)?'disabled':''}>
+        <button type="button" data-d="1" data-k="${k}">＋</button>
+      </div>
+    </div>`;
+  $('#view').innerHTML = `${top}${picker}
+    <div class="group">หุ่นที่${M.verb}</div>
+    <section>${rows.filter(x=>x[4]).map(line).join('')}</section>
+    <div class="group" style="display:flex;justify-content:space-between;align-items:center">อุปกรณ์ที่${M.verb}
+      ${isRem?'':'<button type="button" class="link" id="fillAcc">ใส่เท่าจำนวนหุ่น</button>'}</div>
+    <section>${rows.filter(x=>!x[4]).map(line).join('')}</section>
+    <label class="fld"><span>หมายเหตุ ${isRem?'(ช่วยบอกว่าเสีย/หายเพราะอะไร)':'(ไม่ใส่ก็ได้)'}</span><input type="text" id="addNote" placeholder="${M.note}"></label>
+    <div style="height:110px"></div>
+    <div class="savebar"><div class="wrap">
+      <div class="sum" id="addSum"></div>
+      <button class="btn main ${isRem?'danger':''}" id="addSave" disabled>${M.btn}</button>
+    </div></div>`;
+  bindTop();
+  const inputs = [...$('#view').querySelectorAll('.mini input')];
+  const val = i => Math.max(0, parseInt(i.value)||0);
+  const over = i => limited && val(i) > avail(i.dataset.k);
+  const update = () => {
+    const robots = inputs.filter(i=>i.dataset.robot).reduce((a,i)=>a+val(i),0);
+    const acc = inputs.filter(i=>!i.dataset.robot).reduce((a,i)=>a+val(i),0);
+    const bad = inputs.filter(over);
+    const parts = []; if(robots) parts.push(`หุ่น ${fmt(robots)} ตัว`); if(acc) parts.push(`อุปกรณ์ ${fmt(acc)} ชิ้น`);
+    let msg;
+    if(isMove && !dest) msg = '<b style="color:var(--orange)">ยังไม่ได้เลือกสำนักงานปลายทาง</b>';
+    else if(bad.length) msg = `<b style="color:#D33A2C">กรอกเกินที่มี ${bad.length} บรรทัด</b>แก้ตัวเลขสีแดงก่อน`;
+    else if(!parts.length) msg = 'ยังไม่ได้กรอกจำนวน';
+    else msg = isMove ? `<b>${o.name} → ${dest.name}</b>${parts.join(' · ')}`
+             : isRem  ? `<b>${reasonName(removeReason)} · สำนักงาน${o.name}</b>${parts.join(' · ')}`
+             : `เพิ่มเข้า<b>สำนักงาน${o.name}</b>${parts.join(' · ')}`;
+    $('#addSum').innerHTML = msg;
+    $('#addSave').disabled = !parts.length || bad.length>0 || (isMove && !dest);
+    inputs.forEach(i=>{ const row=i.closest('.addrow'); row.classList.toggle('has', val(i)>0); row.classList.toggle('bad', over(i)); });
+  };
+  $('#view').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+    const i = inputs.find(x=>x.dataset.k===b.dataset.k); if(i.disabled) return;
+    let v = Math.max(0, val(i)+(+b.dataset.d)); if(limited) v = Math.min(v, avail(i.dataset.k));
+    i.value = v || ''; update();
+  });
+  inputs.forEach(i=>i.addEventListener('input', update));
+  const fill = $('#fillAcc');
+  if(fill) fill.onclick = () => {
+    const n = inputs.filter(i=>i.dataset.robot).reduce((a,i)=>a+val(i),0);
+    if(!n){ toast('กรอกจำนวนหุ่นก่อน'); return; }
+    const cap = (k,v) => limited ? Math.min(v, avail(k)) : v;
+    const fieldLeft = {};
+    inputs.filter(i=>!i.dataset.robot).forEach(i=>{
+      const k=i.dataset.k, fk=k.replace(/_[vm]$/,'');
+      if(/_v$/.test(k)){ const v=cap(k,n); i.value=v||''; fieldLeft[fk]=n-v; }          // สนาม: ใส่ไวนิลก่อน
+      else if(/_m$/.test(k)){ const v=limited?cap(k,fieldLeft[fk]||0):0; i.value=v||''; } // ไวนิลไม่พอ เติมแผ่นรองเมาส์
+      else if(k==='cg_cable') i.value = cap(k, val(inputs.find(x=>x.dataset.k==='cg_chg'))) || '';
+      else i.value = cap(k,n) || '';
+    });
+    update();
+  };
+  $('#addSave').onclick = () => {
+    const used = inputs.filter(i=>val(i)).map(i=>({k:i.dataset.k, q:val(i), robot:!!i.dataset.robot, name:i.dataset.name}));
+    const note = $('#addNote').value.trim();
+    const entry = {type:mode, at:new Date(), office:o.id, robot:key, by:'ผู้ดูแลระบบ', note, items:used.map(u=>[u.name,u.q]), keys:used};
+    if(isMove) entry.to = dest.id;
+    if(isRem) entry.reason = removeReason;
+    applyEntry(entry, +1);
+    HISTORY.unshift(entry);
+    if(isMove){ toast(`โอนไป${dest.name}แล้ว`); location.replace('#/history'); }
+    else { toast(isRem ? `บันทึก${reasonName(removeReason)}แล้ว` : `เพิ่มเข้าสำนักงาน${o.name}แล้ว`); location.replace('#/office/'+key); }
+  };
+  update();
+}
+/* บรรทัดที่กรอกได้ของหุ่น 1 ชนิด: [คีย์ข้อมูล, ชื่อ, หน่วย, ไอคอน, เป็นหุ่นไหม] */
+function rowsOf(key){
+  const p = PARTS[key], r = ROBOTS.find(x=>x.key===key);
+  return [
+    ...p.robots.map(([k,l])=>[k, r.parts? 'หุ่น'+l : l, 'ตัว', 'robot', true]),
+    ...p.acc.flatMap(a=> a.kinds ? a.kinds.map(([k,l])=>[a.key+'_'+k, a.name+l, 'แผ่น', a.icon]) : [[a.key, a.name, 'ชิ้น', a.icon]]),
+  ];
+}
+/* ผลของรายการต่อสต็อก: dir=+1 ทำรายการ, dir=-1 ยกเลิก (ทำกลับด้าน) */
+function applyEntry(e, dir){
+  const o = OFFICES.find(x=>x.id===e.office);
+  const bag = (of,u) => u.robot ? of.stock : of.acc;
+  const add = (of,u,q) => { const b=bag(of,u); b[u.k]=(b[u.k]||0)+q; };
+  const addBr = (of,u,q) => { of.broken[u.k]=(of.broken[u.k]||0)+q; };
+  (e.keys||[]).forEach(u=>{
+    const q = u.q*dir;
+    if(e.type==='add') add(o,u,q);
+    if(e.type==='move'){ add(o,u,-q); add(OFFICES.find(x=>x.id===e.to),u,q); }   // ต้นทางลด ปลายทางเพิ่ม พร้อมกัน
+    if(e.type==='remove'){
+      if(e.reason==='broken') addBr(o,u,q);
+      if(e.reason==='repaired') addBr(o,u,-q);
+      if(e.reason==='discard'){ add(o,u,-q); addBr(o,u,-q); }
+    }
+    if(e.type==='count'){ const b=bag(o,u); b[u.k] = dir>0 ? u.counted : u.before; }
+  });
+}
+
+/* ================= แผ่นเลือกว่าจะบันทึกอะไร ================= */
+const ACTIONS = [
+  ['add',   ADD_ICON,   '#2E9E5B','#E8F6EE','ได้ของใหม่มา',          'ซื้อมาใหม่ หรือได้รับมา',              'เพิ่มของ'],
+  ['move',  MOVE_ICON,  '#3F5AA8','#EEF1FA','ส่งของให้สำนักงานอื่น',   'ปลายทางกดรับของอีกที',               'โอนของ'],
+  ['count', EDIT_ICON,  '#4B5563','#F1F2F4','แก้ตัวเลขให้ตรงของจริง',  'นับแล้วไม่ตรง หรือของหาย',            'แก้ตัวเลข'],
+  ['remove',REM_ICON,   '#D33A2C','#FDECEA','ของเสีย',               'ใช้ไม่ได้ · ทิ้ง · ซ่อมเสร็จแล้ว',        'ของเสีย'],
+];
+function actionSheet(key){
+  const where = office==='all' ? '' : 'สำนักงาน'+offN(office);
+  openSheet(`
+    <div class="sheet-h">เกิดอะไรขึ้นกับของ?</div>
+    ${where?`<p style="color:var(--muted);font-size:14px;margin-bottom:4px">${where}${key?' · '+robotName(key):''}</p>`:''}
+    <div class="acts-list">${ACTIONS.map(([m,ic,c,bg,t,d,tag])=>`
+      <button type="button" class="act" data-go="#/${m}${key?'/'+key:''}">
+        <span class="hico" style="background:${bg};color:${c}"><svg viewBox="0 0 24 24">${ic}</svg></span>
+        <div><b>${t}</b><span>${d}</span></div><i>›</i>
+      </button>`).join('')}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-cancel>ปิด</button><span data-save hidden></span></div>`, ()=>{});
+  $('#sheetForm').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ $('#sheet').close(); location.hash=b.dataset.go; });
+}
+
+
+/* ================= แก้ตัวเลขให้ตรงของจริง (สำนักงาน) ================= */
+/* แถวกรอกตัวเลข: ใส่ตัวเลขปัจจุบันไว้ให้ ถ้าแก้จะขึ้น "เดิม → ใหม่" */
+const adjRow = ([k,name,unit,icon], cur, known=true) => `
+  <div class="line addrow adj" data-row="${k}">
+    <span class="ico"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span>
+    <div class="nm">${name}<span class="was" data-cur="${cur}" data-unit="${unit}">${known?`ตอนนี้ ${fmt(cur)} ${unit}`:'ยังไม่ได้บันทึก'}</span></div>
+    <div class="mini">
+      <button type="button" data-d="-1" data-k="${k}">−</button>
+      <input type="number" inputmode="numeric" min="0" value="${known?cur:''}" placeholder="0" data-k="${k}" data-name="${name}" data-cur="${cur}" data-robot="${icon==='robot'?1:''}">
+      <button type="button" data-d="1" data-k="${k}">＋</button>
+    </div>
+  </div>`;
+/* ผูกปุ่ม −/＋ และไฮไลต์บรรทัดที่แก้ → คืนฟังก์ชันอ่านบรรทัดที่เปลี่ยน */
+function bindAdjust(root, onChange, known=true){
+  const inputs = [...root.querySelectorAll('.adj .mini input')];
+  const val = i => Math.max(0, parseInt(i.value)||0);
+  const changed = () => inputs.filter(i => known ? val(i)!==+i.dataset.cur : i.value!=='');
+  const update = () => {
+    inputs.forEach(i=>{
+      const row=i.closest('.adj'), was=row.querySelector('.was'), ch = changed().includes(i);
+      row.classList.toggle('has', ch);
+      if(known) was.innerHTML = ch ? `<s>${fmt(+i.dataset.cur)}</s> → <b>${fmt(val(i))}</b> ${was.dataset.unit}` : `ตอนนี้ ${fmt(+i.dataset.cur)} ${was.dataset.unit}`;
+    });
+    onChange(changed());
+  };
+  root.querySelectorAll('.adj [data-d]').forEach(b=>b.onclick=()=>{
+    const i = inputs.find(x=>x.dataset.k===b.dataset.k); i.value = Math.max(0, val(i)+(+b.dataset.d)); update();
+  });
+  inputs.forEach(i=>i.addEventListener('input', update));
+  update();
+  return { inputs, val, changed };
+}
+function viewCount(key){
+  if(office==='all'){ $('#view').innerHTML = `<div class="empty" style="padding-top:32px">เลือกสำนักงานที่จะอัปเดตสต็อก<br>จากปุ่มด้านบน ↑</div>`; return; }
+  const o = OFFICES.find(x=>x.id===office);
+  const now = k => (o.stock[k] ?? o.acc[k] ?? 0);
+  const last = HISTORY.find(e=>e.type==='count' && e.office===o.id && e.robot===key && !e.cancelled);
+  const picker = `<div class="group" style="padding-top:4px">หุ่นชนิดไหน</div>
+    <div class="rpick">${ROBOTS.map(r=>`<button class="${r.key===key?'on':''}" data-href="#/count/${r.key}">
+      <img src="../assets/robots/${r.img}" alt=""><span>${r.name}</span></button>`).join('')}</div>`;
+  if(!key || !PARTS[key]){ $('#view').innerHTML = picker + '<p class="hint">เลือกชนิดหุ่น แล้วแก้ตัวเลขเป็นจำนวนที่มีจริงตอนนี้</p>'; return; }
+  $('#view').innerHTML = `${picker}
+    ${last?`<p class="lastby">แก้ล่าสุด ${dayLabel(last.at)} โดย ${esc(last.by)}</p>`:''}
+    <div class="group">แก้เป็นจำนวนที่มีจริงตอนนี้ · กด ＋/− หรือพิมพ์เลข</div>
+    <section>${rowsOf(key).map(r=>adjRow(r, now(r[0]))).join('')}</section>
+    <label class="fld"><span>หมายเหตุ (ไม่ใส่ก็ได้)</span><input type="text" id="cNote" placeholder="เช่น ซื้อล็อตใหม่ / เสีย 2 ตัว / หาย 1 เส้น"></label>
+    <div style="height:110px"></div>
+    <div class="savebar"><div class="wrap">
+      <div class="sum" id="cSum"></div>
+      <button class="btn main" id="cSave" disabled>บันทึก</button>
+    </div></div>`;
+  const A = bindAdjust($('#view'), ch => {
+    $('#cSum').innerHTML = ch.length ? `<b>แก้ ${ch.length} บรรทัด</b>บันทึกในชื่อ ${ME}` : 'ยังไม่ได้แก้ตัวเลข';
+    $('#cSave').disabled = !ch.length;
+  });
+  $('#cSave').onclick = () => {
+    const keys = A.changed().map(i=>({k:i.dataset.k, robot:!!i.dataset.robot, before:+i.dataset.cur, counted:A.val(i), name:i.dataset.name}));
+    const e = {type:'count', at:new Date(), office:o.id, robot:key, by:ME, note:$('#cNote').value.trim(),
+               items:keys.map(u=>[u.name,u.counted,u.before]), keys};
+    applyEntry(e, +1); HISTORY.unshift(e);
+    toast(`บันทึกแล้ว ${keys.length} บรรทัด`);
+    location.replace('#/office/'+key);
+  };
+}
+
+/* ================= บันทึกหุ่นของโรงเรียน ================= */
+function viewSchoolEdit(id){
+  const s = SCHOOLS.find(x=>x.id===id); if(!s){ location.hash='#/schools'; return; }
+  const cur = k => (s.robots[k] ?? s.acc[k] ?? 0);
+  $('#view').innerHTML = `
+    <section class="school-h"><h2>${esc(s.name)}</h2><p>${officeName(s.office)}</p></section>
+    ${s.eduHint?`<div class="tip">ข้อมูลจาก edu: เคยทดสอบ <b>${s.eduHint.join(', ')}</b><br><small>ใช้เป็นตัวช่วยจำเท่านั้น จำนวนต้องกรอกเอง</small></div>`:''}
+    <p class="hint" style="text-align:left;padding:12px 0 0">กรอกจำนวนหุ่นที่โรงเรียนมี ชนิดที่ไม่มีเว้นว่างไว้</p>
+    ${ROBOTS.map(r=>{
+      const rows = rowsOf(r.key), robotRows = rows.filter(x=>x[4]), accRows = rows.filter(x=>!x[4]);
+      const hasAcc = accRows.some(x=>cur(x[0]));
+      return `<div class="sgroup">
+        <div class="sg-h"><img src="../assets/robots/${r.img}" alt=""><b>${r.name}</b></div>
+        ${robotRows.map(x=>adjRow(x, cur(x[0]), s.known)).join('')}
+        <details ${hasAcc?'open':''}><summary>อุปกรณ์ของ ${r.name} <small>(ไม่บังคับ)</small></summary>
+          ${accRows.map(x=>adjRow(x, cur(x[0]), s.known)).join('')}
+        </details>
+      </div>`;
+    }).join('')}
+    <div style="height:110px"></div>
+    <div class="savebar"><div class="wrap">
+      <div class="sum" id="sSum"></div>
+      <button class="btn main" id="sSave" disabled>บันทึก</button>
+    </div></div>`;
+  const A = bindAdjust($('#view'), ch => {
+    $('#sSum').innerHTML = ch.length ? `<b>${s.known?`แก้ ${ch.length} บรรทัด`:`กรอกแล้ว ${ch.length} บรรทัด`}</b>บันทึกในชื่อ ${ME}`
+                                     : (s.known ? 'ยังไม่ได้แก้ตัวเลข' : 'ยังไม่ได้กรอก');
+    $('#sSave').disabled = !ch.length && s.known;   // โรงเรียนใหม่ กดบันทึกได้เลย (= ไม่มีหุ่น)
+  }, s.known);
+  $('#sSave').onclick = () => {
+    const ch = A.changed();
+    ch.forEach(i=>{ const bag = i.dataset.robot ? s.robots : s.acc; bag[i.dataset.k] = A.val(i); });
+    const wasKnown = s.known;
+    s.known = true; s.recorded = {by:ME, at:new Date()};
+    HISTORY.unshift({type:'school', at:new Date(), office:s.office, school:s.name, robot:null, by:ME, first:!wasKnown,
+      items: ch.map(i=>[i.dataset.name, A.val(i), +i.dataset.cur])});
+    toast(wasKnown ? 'บันทึกการแก้แล้ว' : 'บันทึกหุ่นของโรงเรียนแล้ว');
+    location.replace('#/school/'+s.id);
+  };
+}
+
+
+/* ================= ประวัติ ================= */
+const T = {   // ชนิดรายการ
+  add:   {label:'เพิ่มของ',     color:'#2E9E5B', bg:'#E8F6EE', sign:'+', icon:ADD_ICON},
+  move:  {label:'โอนของ',      color:'#3F5AA8', bg:'#EEF1FA', sign:'',  icon:MOVE_ICON},
+  out:   {label:'ไปทดสอบ',     color:'#E8542A', bg:'#FFF1EC', sign:'−', icon:'<path d="M5 12h12M13 7l5 5-5 5"/>'},
+  back:  {label:'หุ่นกลับครบ',  color:'#0E8C8C', bg:'#E6F5F5', sign:'+', icon:'<path d="M19 12H7M11 7l-5 5 5 5"/>'},
+  remove:{label:'ของเสีย',       color:'#D33A2C', bg:'#FDECEA', sign:'−', icon:REM_ICON},
+  count: {label:'อัปเดตสต็อก',    color:'#6B7280', bg:'#F1F2F4', sign:'',  icon:EDIT_ICON},
+  school:{label:'บันทึกหุ่นโรงเรียน', color:'#8A5CF6', bg:'#F3EEFE', sign:'', icon:'<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/>'},
+  cancel:{label:'ยกเลิกรายการ', color:'#6B7280', bg:'#F1F2F4', sign:'',  icon:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'},
+};
+const ago = (d,h,m) => { const t=new Date(2026,11,11,h,m); t.setDate(t.getDate()-d); return t; };
+const HISTORY = [
+  {type:'count', at:ago(0,10,32), office:'hatyai',  robot:'cg', by:'ฟาริดา', note:'ซื้อล็อตใหม่ ธ.ค.',
+   items:[['หุ่นแบบใส่ถ่าน',36,16],['สนามไวนิล',22,7],['สนามแผ่นรองเมาส์',14,9]],
+   keys:[{k:'cg_bat',robot:true,before:16,counted:36},{k:'cg_field_v',before:7,counted:22},{k:'cg_field_m',before:9,counted:14}]},
+  {type:'move',  at:ago(0,9,5),   office:'hatyai', to:'pattani', robot:'botley', by:'นิภา',
+   items:[['หุ่น Botley',10],['รีโมท',10],['สนามไวนิล',10]]},
+  {type:'out',   at:ago(1,8,10),  office:'pattani', robot:'cg', school:'โรงเรียนบ้านบานา', by:'สุไลมาน',
+   items:[['หุ่นแบบใส่ถ่าน',17],['สนามไวนิล',17],['ถ่านชาร์จสำรอง',12]]},
+  {type:'back',  at:ago(1,16,45), office:'pattani', robot:'botley', school:'โรงเรียนบ้านตะลุโบะ', by:'สุไลมาน',
+   items:[['หุ่น Botley',22],['รีโมท',22],['สนามไวนิล',22]]},
+  {type:'count', at:ago(2,11,0),  office:'hatyai',  robot:'botzees', by:'นิภา', note:'เสีย 2 ตัว (ล้อหัก) ทิ้งแล้ว',
+   items:[['หุ่น Botzees',20,22]], keys:[{k:'botzees',robot:true,before:22,counted:20}]},
+  {type:'school',at:ago(1,13,30), office:'pattani', school:'โรงเรียนบ้านตะลุโบะ', robot:null, by:'สุไลมาน', items:[['หุ่น Botley',20,18]]},
+  {type:'count', at:ago(3,14,20), office:'pattani', robot:'cg', by:'สุไลมาน', note:'สายชาร์จหาย 1 เส้น',
+   items:[['หุ่นแบบใส่ถ่าน',48,48],['หุ่นแบบชาร์จ',24,24],['สายชาร์จหุ่น',23,24]]},
+  {type:'count', at:ago(4,9,0),   office:'bkk',     robot:'mbot2', by:'ฟาริดา', note:'ของใหม่',
+   items:[['หุ่น mBot2',24,12],['สายชาร์จหุ่น',24,12],['แท็บเล็ต',24,12]]},
+  {type:'move',  at:ago(5,13,15), office:'bkk', to:'kkn', robot:'cg', by:'ฟาริดา',
+   items:[['หุ่นแบบชาร์จ',12],['สายชาร์จหุ่น',12]], keys:[{k:'cg_chg',q:12,robot:true},{k:'cg_cable',q:12}]},
+];
+let hFilter = 'all';
+let ME = 'ผู้ดูแลระบบ';
+const WHY = {lost:'หาย', broken:'เสีย/ทิ้งไป', miscount:'ครั้งก่อนนับผิด'};
+const robotName = k => (ROBOTS.find(r=>r.key===k)||{name:'หุ่นของโรงเรียน'}).name;
+const offN = id => OFFICES.find(o=>o.id===id).name;
+const dayLabel = d => { const t=new Date(2026,11,11), x=new Date(d); x.setHours(0,0,0,0);
+  const diff=Math.round((t-x)/864e5); return diff<=0?'วันนี้':diff===1?'เมื่อวาน':d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}); };
+const hhmm = d => d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+const robotQty = e => e.items.filter(i=>/^หุ่น/.test(i[0])).reduce((a,i)=>a+i[1],0);
+/* เครื่องหมายบวก/ลบ ขึ้นกับว่ากำลังดูสำนักงานไหน (โอนออก = ลบ, รับโอน = บวก) */
+function signOf(e){
+  if(e.type==='move') return office===e.office ? '−' : office===e.to ? '+' : '';
+  if(e.type==='remove' && e.reason!=='discard') return '';
+  return T[e.type].sign;
+}
+function entryTitle(e){
+  if(e.type==='cancel') return `ยกเลิก: ${T[e.ref.type].label}${e.ref.reason?' ('+reasonName(e.ref.reason)+')':''}`;
+  if(e.type==='move') return `โอนของ ${offN(e.office)} → ${offN(e.to)}`;
+  if(e.type==='out'||e.type==='back') return `${T[e.type].label} · ${e.school}`;
+  if(e.type==='school') return `${e.first?'บันทึกหุ่นครั้งแรก':'แก้หุ่นโรงเรียน'} · ${e.school}`;
+  if(e.type==='remove') return `ของเสีย · ${reasonName(e.reason)}` + (office==='all' ? ` · ${offN(e.office)}` : '');
+  return T[e.type].label + (office==='all' ? ` · ${offN(e.office)}` : '');
+}
+/* ยกเลิกได้ไหม → คืนค่า null ถ้าได้ หรือข้อความบอกเหตุผลที่ไม่ได้ */
+function cantCancel(e){
+  if(role==='viewer') return 'บัญชีนี้ดูได้อย่างเดียว';
+  if(role==='staff' && !canEdit(e.office)) return 'รายการของสำนักงานอื่น ให้คนที่ดูแลหรือแอดมินยกเลิก';
+  if(role==='staff' && e.type!=='school' && (e.by!==ME || dayLabel(e.at)!=='วันนี้')) return 'เจ้าหน้าที่ยกเลิกได้เฉพาะรายการของตัวเองภายในวันเดียวกัน · ถ้าเก่ากว่านั้นให้แอดมินยกเลิก';
+  if(e.type==='school') return 'ถ้าบันทึกผิด แก้ใหม่ได้ที่หน้าโรงเรียน';
+  if(e.type==='out') return 'ถ้าไม่ได้ไปแล้ว กด "หุ่นกลับ" ในหน้าแรกได้เลย';
+  if(e.type==='back') return 'ถ้าบันทึกผิด ใช้ "อัปเดตสต็อก" แก้ตัวเลข';
+  if(!['add','move','remove','count'].includes(e.type)) return 'ยกเลิกรายการชนิดนี้ไม่ได้';
+  if(e.cancelled) return 'ยกเลิกไปแล้ว';
+  if(e.type==='move'){ const d=OFFICES.find(x=>x.id===e.to), dn=k=>(d.stock[k] ?? d.acc[k] ?? 0);
+    if((e.keys||[]).some(u=>dn(u.k)<u.q)) return `${offN(e.to)}ใช้หรือโอนของชุดนี้ต่อไปแล้ว ให้โอนกลับเท่าที่มีแทน`; }
+  const o = OFFICES.find(x=>x.id===e.office);
+  const now = k => (o.stock[k] ?? o.acc[k] ?? 0);
+  for(const u of (e.keys||[])){
+    if(e.type==='add' && now(u.k) - (o.broken[u.k]||0) < u.q) return 'ของชุดนี้ถูกโอน/นำออกไปแล้วบางส่วน ยกเลิกไม่ได้';
+    if(e.type==='remove' && e.reason==='broken' && (o.broken[u.k]||0) < u.q) return 'ของเสียชุดนี้ถูกทิ้งไปแล้ว';
+  }
+  if(e.type==='count' && HISTORY.some(x=>x!==e && x.office===e.office && x.robot===e.robot && x.at>e.at && !x.cancelled && x.type!=='cancel'))
+    return 'มีรายการใหม่กว่าการนับครั้งนี้แล้ว ให้ตรวจนับใหม่แทน';
+  return null;
+}
+function viewHistory(){
+  const types = [['all','ทั้งหมด'],['count','อัปเดตสต็อก'],['move','โอนของ'],['school','หุ่นโรงเรียน'],['out','ไปทดสอบ'],['back','หุ่นกลับครบ'],['cancel','ยกเลิก']];
+  const list = HISTORY.filter(e => (office==='all' || e.office===office || e.to===office) && (hFilter==='all' || e.type===hFilter))
+                      .sort((a,b)=>b.at-a.at);
+  let html = `<div class="hbar">
+      <div class="fchips">${types.map(([k,l])=>`<button class="${k===hFilter?'on':''}" data-f="${k}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="count-line" style="display:flex;justify-content:space-between;align-items:center">${list.length} รายการ
+      <button class="link" onclick="toast('(แบบร่าง) ดาวน์โหลดไฟล์ Excel')">⤓ ดาวน์โหลด Excel</button></div>`;
+  if(!list.length) html += '<div class="empty">ยังไม่มีรายการ</div>';
+  let day='';
+  list.forEach(e=>{
+    const d = dayLabel(e.at); if(d!==day){ day=d; html += `<div class="office-h">${d}</div>`; }
+    const t = T[e.type], sg = signOf(e), qty = robotQty(e);
+    let right = '';
+    if(e.cancelled) right = '<span class="tag">ยกเลิกแล้ว</span>';
+    else if(e.type==='count'||e.type==='school'){
+      const net = e.first ? 0 : e.items.filter(i=>/^หุ่น/.test(i[0])).reduce((a,i)=>a+i[1]-i[2],0);
+      right = net ? `<div class="hq" style="color:${net<0?'#D33A2C':'#2E9E5B'}">${net>0?'+':'−'}${Math.abs(net)}<small>ตัว</small></div>`
+                  : `<div class="hq" style="font-size:13px;color:var(--muted)">${e.first?'บันทึก':'แก้'} ${e.items.length} บรรทัด</div>`;
+    }
+    else if(e.type==='remove' && e.reason==='broken') right = `<div class="hq" style="color:var(--orange);font-size:16px">เสีย ${qty}<small>ตัว</small></div>`;
+    else if(e.type==='remove' && e.reason==='repaired') right = `<div class="hq" style="color:#2E9E5B;font-size:16px">ซ่อมแล้ว ${qty}</div>`;
+    else if(e.type!=='cancel' && qty) right = `<div class="hq" style="color:${sg==='−'?'#D33A2C':sg==='+'?'#2E9E5B':'var(--ink)'}">${sg}${qty}<small>ตัว</small></div>`;
+    html += `<button class="hrow ${e.cancelled?'struck':''}" data-h="${HISTORY.indexOf(e)}">
+      <span class="hico" style="background:${t.bg};color:${t.color}"><svg viewBox="0 0 24 24">${t.icon}</svg></span>
+      <div class="t"><b>${esc(entryTitle(e))}</b>
+        <span>${e.robot?robotName(e.robot)+' · ':''}${e.items.length} รายการ${e.type==='cancel'&&e.note?' · '+esc(e.note):''}</span>
+        <span class="by">โดย ${esc(e.by)} · ${hhmm(e.at)} น.</span></div>
+      ${right}
+    </button>`;
+  });
+  $('#view').innerHTML = html;
+  $('#view').querySelector('.fchips').onclick = ev => { const b=ev.target.closest('[data-f]'); if(!b) return; hFilter=b.dataset.f; viewHistory(); };
+  $('#view').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>historySheet(HISTORY[+b.dataset.h]));
+}
+function historySheet(e, after){
+  const t = T[e.type], src = e.type==='cancel' ? e.ref : e;
+  const sg = signOf(src) || (src.type==='move' ? '' : T[src.type].sign);
+  const person = (role,name,when) => `<div class="line"><div class="avatar">${name?esc(name[0]):'?'}</div>
+    <div class="nm">${name?esc(name):'<span style="color:var(--orange);font-size:15px">ยังไม่มีคนกดรับ</span>'}<span>${role}${when?' · '+when:''}</span></div></div>`;
+  const when = d => `${dayLabel(d)} ${hhmm(d)} น.`;
+  const items = src.items.map(([n,q,exp])=>`<div class="line"><div class="nm">${esc(n)}</div>
+    ${src.type==='count'||src.type==='school' ? `<div class="q" style="font-size:20px">${src.first?'':`<s style="color:var(--muted);font-weight:400">${exp}</s> → `}${q}</div>`
+                         : `<div class="q" style="font-size:22px">${src.type==='remove'&&src.reason==='broken'?'เสีย ':src.type==='remove'&&src.reason==='repaired'?'ซ่อมแล้ว ':sg}${q}</div>`}</div>`).join('');
+  const where = src.type==='school' ? `${src.school} · สำนักงาน${offN(src.office)}` : src.type==='move' ? `${offN(src.office)} → ${offN(src.to)}` : 'สำนักงาน'+offN(src.office) + (src.school?' · '+src.school:'');
+  let people = src.type==='move'
+    ? person('ผู้โอน', src.by, when(src.at))
+    : person({add:'ผู้เพิ่ม',out:'ผู้พาไปทดสอบ',back:'ผู้รับหุ่นกลับ',remove:'ผู้บันทึก',count:'ผู้อัปเดตสต็อก',school:'ผู้บันทึก'}[src.type], src.by, when(src.at));
+  if(src.cancelled) people += person('ผู้ยกเลิก', src.cancelled.by, when(src.cancelled.at));
+  const why = cantCancel(e);
+  openSheet(`
+    <div style="display:flex;gap:12px;align-items:center">
+      <span class="hico" style="background:${t.bg};color:${t.color};width:48px;height:48px"><svg viewBox="0 0 24 24">${t.icon}</svg></span>
+      <div><div class="sheet-h" style="margin:0">${esc(entryTitle(e).split(' · ')[0])}${e.robot?' · '+robotName(e.robot):''}</div><div style="color:var(--muted);font-size:14px">${esc(where)}</div></div>
+    </div>
+    ${src.cancelled?`<div class="cancelled">รายการนี้ถูกยกเลิกแล้ว · เหตุผล: ${esc(src.cancelled.reason)}<br><small>ยอดของถูกปรับกลับให้แล้ว</small></div>`:''}
+    <div class="group">ใครทำ</div>${people}
+    <div class="group">${src.type==='count'||src.type==='school'?(src.first?'ที่บันทึก':'เดิม → ใหม่'):'รายการ'}</div>${items}
+    ${src.note?`<div class="group">หมายเหตุ</div><p style="padding:8px 0">${esc(src.note)}</p>`:''}
+    <div class="acts"><button type="button" class="btn ghost" data-cancel>ปิด</button>
+      <span data-save hidden></span></div>
+    ${e.type==='cancel' ? '' : !why ? `<button type="button" class="del" id="undoBtn">ยกเลิกรายการนี้</button>`
+       : `<p class="nocancel">ยกเลิกไม่ได้: ${why}</p>`}`,
+  () => {});
+  const ub = $('#undoBtn'); if(ub) ub.onclick = () => { $('#sheet').close(); setTimeout(()=>undoSheet(e, after), 50); };
+}
+/* ยืนยันการยกเลิก: ต้องใส่เหตุผล แล้วระบบทำรายการกลับด้านให้ */
+function undoSheet(e, after){
+  const sg = e.type==='add' ? '−' : e.type==='remove' && e.reason==='discard' ? '+' : e.type==='move' ? '+' : '';
+  const effect = e.type==='add' ? `หักของที่เพิ่มออกจากสำนักงาน${offN(e.office)}`
+    : e.type==='move' ? `ของกลับเข้าสำนักงาน${offN(e.office)} และหักออกจาก${offN(e.to)}`
+    : e.type==='remove' ? (e.reason==='broken' ? 'ของกลับเป็น "ใช้ได้" เหมือนเดิม' : e.reason==='repaired' ? 'ของกลับเป็น "เสีย" เหมือนเดิม' : `ของกลับเข้ายอดของสำนักงาน${offN(e.office)} (เป็นของเสีย)`)
+    : 'ยอดกลับเป็นตัวเลขก่อนตรวจนับ';
+  openSheet(`
+    <div class="sheet-h">ยกเลิกรายการนี้?</div>
+    <p style="color:var(--muted);font-size:15px">${esc(entryTitle(e))} · ${robotName(e.robot)} · โดย ${esc(e.by)}</p>
+    <div class="effect"><b>สิ่งที่จะเกิดขึ้น</b>
+      <span>• ${effect}</span>
+      ${e.type!=='count' ? e.items.map(([n,q])=>`<span>• ${esc(n)} ${sg}${q}</span>`).join('') : ''}
+      <span>• รายการเดิมยังอยู่ในประวัติ (มีขีดฆ่า) และบันทึกว่าใครยกเลิก</span></div>
+    <label class="fld"><span>เหตุผลที่ยกเลิก (ต้องใส่)</span><input type="text" id="undoWhy" placeholder="เช่น กรอกผิด พิมพ์ 200 แทน 20"></label>
+    <div class="acts"><button type="button" class="btn ghost" data-cancel>ไม่ยกเลิก</button>
+      <button type="button" class="btn main danger" data-save>ยืนยันยกเลิก</button></div>
+    <p class="nocancel" style="color:var(--muted)">ยกเลิกได้: คนที่ทำรายการ ภายในวันเดียวกัน หรือแอดมิน</p>`,
+  f => {
+    const reason = f.querySelector('#undoWhy').value.trim();
+    if(!reason){ toast('กรุณาใส่เหตุผล'); return false; }
+    applyEntry(e, -1);
+    e.cancelled = {by:ME, at:new Date(), reason};
+    HISTORY.unshift({type:'cancel', at:new Date(), office:e.office, to:e.to, robot:e.robot, by:ME, note:reason, ref:e, items:e.items});
+    toast('ยกเลิกรายการแล้ว');
+    (after||viewHistory)();
+  });
+}
+
+
+/* ================= ไปทดสอบ / หุ่นกลับ ================= */
+const GO_ICON = '<path d="M5 12h12M13 7l5 5-5 5"/>';
+/* ห้องเรียนสมมติ (ของจริงมาจาก edu) */
+function classesOf(s){
+  if(s._cls) return s._cls;
+  const per = Math.max(1, Math.round(s.students/6/26)); let seed = s.students; const out = [];
+  for(let g=1; g<=6; g++) for(let r=1; r<=per; r++){ seed=(seed*9301+49297)%233280; out.push([`ป.${g}/${r}`, 16+Math.floor(seed/233280*14)]); }
+  return s._cls = out;
+}
+const schoolById = id => SCHOOLS.find(x=>x.id===id);
+OFFICES.forEach(o=> o.out = {});            // ของที่ "ไปทดสอบอยู่" (ไม่นับในสต็อกสำนักงาน)
+const TRIPS = [
+  {id:'t1', office:'pattani', school:'3', robot:'cg', by:'สุไลมาน', at:ago(1,8,10), classes:['ป.2/1','ป.2/2'],
+   keys:[{k:'cg_bat',q:17,robot:true,name:'หุ่นแบบใส่ถ่าน'},{k:'cg_field_v',q:17,name:'สนามไวนิล'}]},
+  {id:'t2', office:'hatyai', school:'8', robot:'botley', by:'นิภา', at:ago(3,8,0), classes:['ป.1/1'],
+   keys:[{k:'botley',q:12,robot:true,name:'หุ่น Botley'},{k:'botley_remote',q:12,name:'รีโมท'},{k:'botley_field_v',q:12,name:'สนามไวนิล'}]},
+];
+TRIPS.forEach(t=>{ const o=OFFICES.find(x=>x.id===t.office); t.keys.forEach(u=>o.out[u.k]=(o.out[u.k]||0)+u.q); });
+const fmtDay = d => d.toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+
+/* หน้าไปทดสอบ: #/test/<โรงเรียน>/<หุ่น> */
+let testQuery = '';
+const testCls = {};   // ห้องที่ติ๊กไว้ของแต่ละโรงเรียน (จำไว้ตอนเปลี่ยนชนิดหุ่น)
+function viewTest(sid, key){
+  if(office==='all'){ $('#view').innerHTML = `<div class="empty" style="padding-top:32px">เลือกสำนักงานที่จะพาหุ่นออกไป<br>จากปุ่มด้านบน ↑</div>`; return; }
+  const o = OFFICES.find(x=>x.id===office);
+  const s = sid ? schoolById(sid) : null;
+  /* ขั้น 1: เลือกโรงเรียน */
+  if(!s){
+    $('#view').innerHTML = `
+      <div class="group" style="padding-top:4px">พาหุ่นจากสำนักงาน${o.name} ไปโรงเรียนไหน</div>
+      <input class="search" id="tq" type="search" placeholder="ค้นหาชื่อโรงเรียน" value="${esc(testQuery)}">
+      <div id="tlist"></div>`;
+    const draw = () => {
+      const q = testQuery.trim();
+      const mine = SCHOOLS.filter(x=>x.office===office && (!q||x.name.includes(q)));
+      const other = q ? SCHOOLS.filter(x=>x.office!==office && x.name.includes(q)) : [];
+      const row = x => `<li><button class="row" data-href="#/test/${x.id}"><div class="t"><b>${x.name}</b>
+        <span>${x.office!==office?'สำนักงาน'+offN(x.office)+' · ':''}นักเรียน ${fmt(x.students)} คน</span></div><div class="arrow">›</div></button></li>`;
+      $('#tlist').innerHTML = `<ul class="list">${mine.map(row).join('')}</ul>`
+        + (other.length ? `<div class="office-h">โรงเรียนของสำนักงานอื่น</div><ul class="list">${other.map(row).join('')}</ul>` : '')
+        + (!mine.length && !other.length ? '<div class="empty">ไม่พบโรงเรียน</div>' : '')
+        + (q ? '' : '<p class="hint">โรงเรียนของสำนักงานอื่น พิมพ์ค้นหาชื่อได้เลย</p>');
+    };
+    $('#tq').addEventListener('input', e=>{ testQuery=e.target.value; draw(); });
+    draw(); return;
+  }
+  /* เลือกหุ่นให้เองถ้าโรงเรียนมีชนิดเดียว */
+  if(!key){ const has = ROBOTS.filter(r=>sumKeys(s.robots,robotKeys(r))>0); if(has.length===1) key = has[0].key; }
+  const avail = k => o.stock[k] ?? o.acc[k] ?? 0;
+  const cls = classesOf(s);
+  const head = `
+    <div class="schoolcard"><div><b>${esc(s.name)}</b><span>${s.office!==office?'สำนักงาน'+offN(s.office)+' · ':''}นักเรียน ${fmt(s.students)} คน
+      ${s.known ? ' · มีหุ่น '+(ROBOTS.filter(r=>sumKeys(s.robots,robotKeys(r))).map(r=>r.name).join(', ')||'ไม่มี') : ' · ยังไม่ได้บันทึกหุ่น'}</span></div>
+      <button class="link" data-href="#/test">เปลี่ยน</button></div>
+    <div class="group">ห้องที่ทดสอบรอบนี้ <small style="font-weight:400">(ไม่ต้องเลือกก็ได้)</small></div>
+    <div class="pick cls" id="cls">${cls.map(([n,c])=>`<label><input type="checkbox" value="${n}" data-c="${c}" ${(testCls[s.id]||[]).includes(n)?'checked':''}><span>${n} <small>${c}</small></span></label>`).join('')}</div>
+    <div class="kids" id="kids"></div>
+    <div class="group">พาหุ่นชนิดไหน</div>
+    <div class="rpick">${ROBOTS.map(r=>{ const n=sumKeys(o.stock,robotKeys(r));
+      return `<button class="${r.key===key?'on':''}" data-href="#/test/${s.id}/${r.key}" ${!n?'disabled':''}>
+      <img src="../assets/robots/${r.img}" alt=""><span>${r.name}</span><em>มี ${n}</em></button>`; }).join('')}</div>`;
+  if(!key || !PARTS[key]){
+    $('#view').innerHTML = head + '<p class="hint">เลือกชนิดหุ่นที่จะพาไป</p>';
+    bindKids(); return;
+  }
+  const rows = rowsOf(key), spareN = KIT[key].spare;
+  const line = ([k,name,unit,icon,isRobot]) => `
+    <div class="line addrow ${!avail(k)?'off':''}">
+      <span class="ico"><svg viewBox="0 0 24 24">${ICON[icon]}</svg></span>
+      <div class="nm">${name}<span class="have">มีที่สำนักงาน ${fmt(avail(k))} ${unit}</span></div>
+      <div class="mini">
+        <button type="button" data-d="-1" data-k="${k}">−</button>
+        <input type="number" inputmode="numeric" min="0" value="" placeholder="0" data-k="${k}" data-name="${name}" data-robot="${isRobot?1:''}" ${!avail(k)?'disabled':''}>
+        <button type="button" data-d="1" data-k="${k}">＋</button>
+      </div>
+    </div>`;
+  $('#view').innerHTML = `${head}
+    <div class="calc" id="calc"></div>
+    <div class="group">พาหุ่นไปกี่ตัว</div>
+    <section>${rows.filter(x=>x[4]).map(line).join('')}</section>
+    <label class="switch" style="margin-top:6px"><span>พาชุดสำรองไปด้วย ${spareN} ชุด<br><small style="color:var(--muted);font-size:12px">เผื่อหุ่นเสียหน้างาน (ตั้งค่าจำนวนได้ในหน้าตั้งค่า)</small></span><input type="checkbox" id="spare" checked></label>
+    <div class="group">อุปกรณ์ที่พาไป <small style="font-weight:400">· ระบบใส่ให้ตามจำนวนหุ่น แก้ได้</small></div>
+    <section>${rows.filter(x=>!x[4]).map(line).join('')}</section>
+    <label class="fld"><span>หมายเหตุ (ไม่ใส่ก็ได้)</span><input type="text" id="tNote" placeholder="เช่น แบ่ง 2 รอบ เช้า-บ่าย"></label>
+    <div style="height:110px"></div>
+    <div class="savebar"><div class="wrap">
+      <div class="sum" id="tSum"></div>
+      <button class="btn main" id="tSave" disabled>ออกเดินทาง</button>
+    </div></div>`;
+  const inputs = [...$('#view').querySelectorAll('.mini input')];
+  const robotIn = inputs.filter(i=>i.dataset.robot), accIn = inputs.filter(i=>!i.dataset.robot);
+  const val = i => Math.max(0, parseInt(i.value)||0);
+  const touched = new Set();               // บรรทัดอุปกรณ์ที่ผู้ใช้แก้เอง ไม่เติมทับ
+  const kids = () => [...$('#cls').querySelectorAll('input:checked')].reduce((a,c)=>a+(+c.dataset.c),0);
+  const spare = () => $('#spare').checked ? spareN : 0;
+  const robotsTotal = () => robotIn.reduce((a,i)=>a+val(i),0);
+  /* เติมอุปกรณ์ = จำนวนหุ่น + สำรอง (สนาม: ไวนิลก่อน ไม่พอเติมแผ่นรองเมาส์) */
+  const autofill = () => {
+    const n = robotsTotal() + (robotsTotal()?spare():0), left = {};
+    accIn.forEach(i=>{
+      if(touched.has(i)) return;
+      const k=i.dataset.k, fk=k.replace(/_[vm]$/,'');
+      let v;
+      if(/_v$/.test(k)){ v=Math.min(n,avail(k)); left[fk]=n-v; }
+      else if(/_m$/.test(k)) v=Math.min(left[fk]||0, avail(k));
+      else if(k==='cg_cable'){ const c=val(robotIn.find(x=>x.dataset.k==='cg_chg')||{value:0}); v=Math.min(c?c+spare():0, avail(k)); }
+      else v=Math.min(n, avail(k));
+      i.value = v || '';
+    });
+  };
+  const update = () => {
+    const kd = kids(), rt = robotsTotal(), sp = rt?spare():0;
+    const robotRoom = robotIn.reduce((a,i)=>a+avail(i.dataset.k),0);
+    const r = ROBOTS.find(x=>x.key===key);
+    const schoolHas = s.known ? sumKeys(s.robots, robotKeys(r)) : 0;
+    const need = Math.max(0, kd - schoolHas);
+    const canTake = Math.max(0, Math.min(need, robotRoom - spare()));
+    if(!kd){ $('#calc').innerHTML = rt ? '' : '<div class="calc-hint">ติ๊กห้องด้านบน ระบบจะคำนวณให้ว่าต้องพาหุ่นไปกี่ตัว</div>'; }
+    else {
+      const after = rt ? (() => { const tot = rt + schoolHas, rounds = Math.ceil(kd/tot);
+        return `<div class="cr after"><span>พาไป ${rt} + โรงเรียนมี ${schoolHas} = <b>${tot} ตัว</b> · เด็ก ${kd} คน</span>
+          <b class="${rounds>1?'warn':'ok'}">${rounds>1?`แบ่ง ${rounds} รอบ`:'✓ รอบเดียว'}</b></div>`; })() : '';
+      $('#calc').innerHTML = `
+        <div class="cr"><span>เด็กที่ทดสอบรอบนี้</span><b>${kd} คน</b></div>
+        <div class="cr"><span>${r.name}ที่โรงเรียนมี${s.known?'':' <small>(ยังไม่ได้บันทึก คิดเป็น 0)</small>'}</span><b>− ${schoolHas} ตัว</b></div>
+        <div class="cr tot"><span>ต้องพาไป</span><b>${need} ตัว</b></div>
+        <div class="cr"><span>สต็อกสำนักงาน${o.name}มี</span><b>${robotRoom} ตัว</b></div>
+        ${need===0 ? '<div class="res ok">✓ โรงเรียนมีหุ่นพอแล้ว ไม่ต้องพาไป (พาเฉพาะชุดสำรองได้)</div>'
+          : robotRoom>=need ? `<div class="res ok">✓ พอ · พาไปแล้วสำนักงานเหลือ ${robotRoom-need} ตัว</div>`
+          : `<div class="res short">⚠ ขาด ${need-robotRoom} ตัว → พาไปได้ทั้งหมด ${robotRoom} ตัว</div>`}
+        ${need && rt!==canTake ? `<button type="button" class="btn main sm" id="useNum">ใช้ตัวเลขนี้ · พาไป ${canTake} ตัว</button>${canTake<Math.min(need,robotRoom)?`<small class="calc-note">เว้นไว้ ${spare()} ตัวสำหรับชุดสำรอง</small>`:''}` : ''}
+        ${after}`;
+      const un = $('#useNum'); if(un) un.onclick = () => {
+        let left = canTake; robotIn.forEach(i=>{ const v=Math.min(left, avail(i.dataset.k)); i.value=v||''; left-=v; });
+        autofill(); update();
+      };
+    }
+    const bad = inputs.filter(i=>val(i)>avail(i.dataset.k));
+    const spareShort = !bad.length && rt + sp > robotRoom;   // สำรองต้องมีหุ่นเหลือพอ
+    inputs.forEach(i=>{ const row=i.closest('.addrow'); row.classList.toggle('has', val(i)>0); row.classList.toggle('bad', bad.includes(i)); });
+    if(spareShort){ $('#tSum').innerHTML = `<b style="color:#D33A2C">หุ่นไม่พอสำหรับชุดสำรอง</b>ลดจำนวนหุ่น ${rt+sp-robotRoom} ตัว หรือปิดชุดสำรอง`; $('#tSave').disabled = true; return; }
+    const acc = accIn.reduce((a,i)=>a+val(i),0);
+    $('#tSum').innerHTML = bad.length ? `<b style="color:#D33A2C">ของที่สำนักงานไม่พอ ${bad.length} บรรทัด</b>ลดจำนวนหรือปิดชุดสำรอง`
+      : rt ? `<b>${esc(s.name)}</b>หุ่น ${rt}${sp?` + สำรอง ${sp}`:''} ตัว · อุปกรณ์ ${acc} ชิ้น` : 'ยังไม่ได้กรอกจำนวนหุ่น';
+    $('#tSave').disabled = !rt || bad.length>0;
+  };
+  bindKids(update);
+  $('#view').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+    const i = inputs.find(x=>x.dataset.k===b.dataset.k); if(i.disabled) return;
+    i.value = Math.max(0, val(i)+(+b.dataset.d)) || '';
+    if(i.dataset.robot) autofill(); else touched.add(i);
+    update();
+  });
+  inputs.forEach(i=>i.addEventListener('input', ()=>{ if(i.dataset.robot) autofill(); else touched.add(i); update(); }));
+  $('#spare').onchange = () => { autofill(); update(); };
+  $('#tSave').onclick = () => {
+    const sp = spare(); let spLeft = sp;
+    const keys = inputs.filter(i=>val(i)).map(i=>{
+      let q = val(i);
+      if(i.dataset.robot && spLeft){ const add=Math.min(spLeft, avail(i.dataset.k)-q); q+=add; spLeft-=add; }
+      return {k:i.dataset.k, q, robot:!!i.dataset.robot, name:i.dataset.name};
+    });
+    keys.forEach(u=>{ const bag=u.robot?o.stock:o.acc; bag[u.k]-=u.q; o.out[u.k]=(o.out[u.k]||0)+u.q; });
+    const t = {id:'t'+Date.now(), office:o.id, school:s.id, robot:key, by:ME, at:new Date(),
+               classes:[...$('#cls').querySelectorAll('input:checked')].map(c=>c.value), keys, note:$('#tNote').value.trim()};
+    TRIPS.unshift(t);
+    HISTORY.unshift({type:'out', at:t.at, office:o.id, robot:key, school:s.name, by:ME, note:t.note, items:keys.map(u=>[u.name,u.q])});
+    toast(`ออกเดินทางแล้ว · พาหุ่นไป ${keys.filter(u=>u.robot).reduce((a,u)=>a+u.q,0)} ตัว`);
+    location.replace('#/');
+  };
+  update();
+}
+function bindKids(after){
+  const box = $('#cls'); if(!box) return;
+  const show = () => {
+    const ch = [...box.querySelectorAll('input:checked')];
+    const sid = (location.hash.match(/^#\/test\/([^/]+)/)||[])[1]; if(sid) testCls[sid] = ch.map(c=>c.value);
+    $('#kids').innerHTML = ch.length ? `เลือก ${ch.length} ห้อง · รวม <b>${ch.reduce((a,c)=>a+(+c.dataset.c),0)} คน</b>` : '';
+    after && after();
+  };
+  box.onchange = show; show();
+}
+
+/* หน้าหุ่นกลับ: #/back/<รอบ> */
+function viewBack(id){
+  const t = TRIPS.find(x=>x.id===id); if(!t || t.back){ location.hash='#/'; return; }
+  const o = OFFICES.find(x=>x.id===t.office), s = schoolById(t.school);
+  $('#view').innerHTML = `
+    <div class="schoolcard"><div><b>${esc(s.name)}</b><span>${robotName(t.robot)} · พาไปโดย ${esc(t.by)} · ${dayLabel(t.at)}</span></div></div>
+    <div class="group">ของที่กลับมา · ใส่ตัวเลขที่พาไปไว้ให้แล้ว แก้เฉพาะที่ไม่ครบ</div>
+    <section>${t.keys.map(u=>`
+      <div class="line addrow adj" data-row="${u.k}">
+        <span class="ico"><svg viewBox="0 0 24 24">${ICON[u.robot?'robot':/field/.test(u.k)?'field':/remote/.test(u.k)?'remote':/tab$/.test(u.k)?'tablet':'cable']}</svg></span>
+        <div class="nm">${u.name}<span class="was">พาไป ${u.q}</span></div>
+        <div class="mini">
+          <button type="button" data-d="-1" data-k="${u.k}">−</button>
+          <input type="number" inputmode="numeric" min="0" max="${u.q}" value="${u.q}" data-k="${u.k}">
+          <button type="button" data-d="1" data-k="${u.k}">＋</button>
+        </div>
+      </div>`).join('')}</section>
+    <label class="fld" id="whyBox" hidden><span>ของที่ขาดไปไหน</span><input type="text" id="bNote" placeholder="เช่น ลืมไว้ที่โรงเรียน / เสีย 1 ตัว"></label>
+    <div style="height:110px"></div>
+    <div class="savebar"><div class="wrap">
+      <div class="sum" id="bSum"></div>
+      <button class="btn main" id="bSave">หุ่นกลับครบ</button>
+    </div></div>`;
+  const inputs = [...$('#view').querySelectorAll('.mini input')];
+  const val = i => Math.min(+i.max, Math.max(0, parseInt(i.value)||0));
+  const update = () => {
+    let miss = 0;
+    inputs.forEach(i=>{ const u=t.keys.find(x=>x.k===i.dataset.k), d=u.q-val(i), row=i.closest('.adj');
+      miss += d; row.classList.toggle('bad', d>0);
+      row.querySelector('.was').innerHTML = d>0 ? `พาไป ${u.q} · <b style="color:#D33A2C">ขาด ${d}</b>` : `พาไป ${u.q} · ✓ ครบ`; });
+    $('#whyBox').hidden = !miss;
+    $('#bSum').innerHTML = miss ? `<b style="color:#D33A2C">กลับไม่ครบ · ขาด ${miss} ชิ้น</b>ของที่ขาดจะไม่ถูกบวกกลับเข้าสต็อก` : '<b>ครบทุกอย่าง</b>ของจะกลับเข้าสต็อกสำนักงานทันที';
+    $('#bSave').textContent = miss ? 'บันทึก (ไม่ครบ)' : 'หุ่นกลับครบ';
+  };
+  $('#view').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ const i=inputs.find(x=>x.dataset.k===b.dataset.k); i.value=Math.min(+i.max,Math.max(0,val(i)+(+b.dataset.d))); update(); });
+  inputs.forEach(i=>i.addEventListener('input', update));
+  $('#bSave').onclick = () => {
+    const back = t.keys.map(u=>({...u, back: val(inputs.find(i=>i.dataset.k===u.k))}));
+    back.forEach(u=>{ const bag=u.robot?o.stock:o.acc; bag[u.k]=(bag[u.k]||0)+u.back; o.out[u.k]-=u.q; });
+    const miss = back.reduce((a,u)=>a+u.q-u.back,0);
+    t.back = {by:ME, at:new Date()};
+    HISTORY.unshift({type:'back', at:new Date(), office:o.id, robot:t.robot, school:s.name, by:ME,
+      note: miss ? `ขาด ${miss} ชิ้น · ${$('#bNote').value.trim()||'ไม่ได้ระบุ'}` : '', items: back.map(u=>[u.name,u.back,u.q])});
+    toast(miss ? `บันทึกแล้ว · ขาด ${miss} ชิ้น` : 'หุ่นกลับครบ · เข้าสต็อกแล้ว');
+    location.replace('#/');
+  };
+  update();
+}
+
+/* ================= ตั้งค่า ================= */
+const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let role = localStorage.getItem('v2role') || 'super';   // ในแบบร่างให้สลับดูได้
+const AS = {   // คนตัวอย่างของแต่ละระดับ
+  super: {name:'ผู้ดูแลระบบ', offices:null},
+  admin: {name:'ฟาริดา', offices:null},
+  staff: {name:'สุไลมาน', offices:['pattani']},
+  viewer:{name:'กิตติ', offices:[]},
+};
+if(!AS[role]) role='super';
+ME = AS[role].name;
+/* แก้ไขของสำนักงานนี้ได้ไหม */
+const canEdit = id => role==='super'||role==='admin' ? true : role==='staff' ? AS.staff.offices.includes(id) : false;
+const myOffices = () => OFFICES.filter(o=>canEdit(o.id));
+const isAdmin = () => role==='super'||role==='admin';
+function setRole(r){
+  role=r; localStorage.setItem('v2role',r); ME=AS[r].name;
+  if(r==='staff'){ office=AS.staff.offices[0]; localStorage.setItem('v2office',office); }
+  drawRolePill();
+}
+function drawRolePill(){ const d=$('.draft'); if(d) d.innerHTML = `ร่าง · <b>${roleName(role)}</b> ▾`; }
+const USE = { both:'ใช้ทั้งไปทดสอบและให้โรงเรียน', test:'ไปทดสอบเท่านั้น', give:'ให้โรงเรียนเท่านั้น' };
+const USE_SHORT = { both:'ทั้งสองแบบ', test:'ไปทดสอบ', give:'ให้โรงเรียน' };
+const KIT = {
+  cg:      { spare:2, items:[ {name:'หุ่น Code & Go',per:1,use:'both',icon:'robot',fixed:true},
+                              {name:'สายชาร์จหุ่น',per:1,use:'both',icon:'cable',note:'เฉพาะแบบชาร์จ'},
+                              {name:'สนาม',per:1,use:'both',icon:'field',note:'ไวนิล / แผ่นรองเมาส์'},
+                              {name:'ถ่านชาร์จสำรอง',per:12,use:'give',icon:'cable',note:'ต่อการให้ 1 ครั้ง · แบบใส่ถ่าน'} ] },
+  botley:  { spare:2, items:[ {name:'หุ่น Botley',per:1,use:'both',icon:'robot',fixed:true},
+                              {name:'รีโมท',per:1,use:'both',icon:'remote'},
+                              {name:'สนาม',per:1,use:'both',icon:'field',note:'ไวนิล / แผ่นรองเมาส์'} ] },
+  botzees: { spare:2, items:[ {name:'หุ่น Botzees',per:1,use:'both',icon:'robot',fixed:true},
+                              {name:'สายชาร์จหุ่น',per:1,use:'both',icon:'cable'},
+                              {name:'แท็บเล็ต',per:1,use:'both',icon:'tablet'},
+                              {name:'สายชาร์จแท็บเล็ต',per:1,use:'both',icon:'cable'},
+                              {name:'สนาม',per:1,use:'both',icon:'field',note:'ไวนิล / แผ่นรองเมาส์'} ] },
+  mbot2:   { spare:2, items:[ {name:'หุ่น mBot2',per:1,use:'both',icon:'robot',fixed:true},
+                              {name:'สายชาร์จหุ่น',per:1,use:'both',icon:'cable'},
+                              {name:'แท็บเล็ต',per:1,use:'both',icon:'tablet'},
+                              {name:'สายชาร์จแท็บเล็ต',per:1,use:'both',icon:'cable'},
+                              {name:'สนาม',per:1,use:'both',icon:'field',note:'ไวนิล / แผ่นรองเมาส์'} ] },
+};
+const ROLES = [
+  ['super','แอดมินสูงสุด','ทำได้ทุกอย่าง รวมถึงสร้างบัญชี ตั้งไอดีและรหัสผ่าน'],
+  ['admin','แอดมิน','แก้อุปกรณ์และข้อมูลได้ทุกสำนักงาน แต่จัดการบัญชีไม่ได้'],
+  ['staff','เจ้าหน้าที่','ดูได้ทุกสำนักงาน บันทึกได้เฉพาะสำนักงานที่ดูแล'],
+  ['viewer','ดูอย่างเดียว','ดูข้อมูลได้ แก้ไขอะไรไม่ได้'],
+];
+const roleName = k => ROLES.find(r=>r[0]===k)[1];
+const USERS = [
+  {name:'ผู้ดูแลระบบ', id:'admin', role:'super', offices:[], active:true},
+  {name:'ฟาริดา', id:'farida.pn', role:'admin', offices:[], active:true},
+  {name:'สุไลมาน', id:'sulaiman.pn', role:'staff', offices:['pattani'], active:true},
+  {name:'นิภา', id:'nipa.hy', role:'staff', offices:['hatyai','surat'], active:true},
+  {name:'กิตติ', id:'kitti.bkk', role:'viewer', offices:[], active:true},
+  {name:'มานพ', id:'manop.kk', role:'staff', offices:['kkn'], active:false},
+];
+const ico = k => `<span class="ico"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),1800); }
+
+/* หน้าตั้งค่าหลัก */
+function viewSettings(){
+  const me = AS[role];
+  $('#view').innerHTML = `
+    <div class="as">ในแบบร่าง: ลองดูหน้าในฐานะ (ของจริงไม่มีส่วนนี้)</div>
+    <div class="seg roles" id="roleSeg">${ROLES.map(([k,n])=>`<button class="${k===role?'on':''}" data-role="${k}">${n}</button>`).join('')}</div>
+    <div class="tip" style="margin-top:10px">${ROLES.find(r=>r[0]===role)[2]}</div>
+    ${isAdmin() ? `<section class="menu">
+      <button class="line tap" data-href="#/settings/items">
+        ${ico('robot')}<div class="nm">อุปกรณ์ของหุ่นแต่ละชนิด<span>หุ่น 1 ตัวใช้อะไรบ้าง · ชุดสำรอง</span></div><div class="arrow">›</div>
+      </button>
+      ${role==='super' ? `
+      <button class="line tap" data-href="#/settings/users">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg></span>
+        <div class="nm">ผู้ใช้และรหัสผ่าน<span>สร้างบัญชี · ตั้งไอดี/รหัสผ่าน · กำหนดสิทธิ์</span></div><div class="arrow">›</div>
+      </button>` : `
+      <div class="line" style="opacity:.45">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        <div class="nm">ผู้ใช้และรหัสผ่าน<span>เฉพาะแอดมินสูงสุด</span></div>
+      </div>`}
+    </section>` : ''}
+    <div class="group">บัญชีของฉัน</div>
+    <section>
+      <div class="line"><div class="avatar">${esc(me.name[0])}</div><div class="nm">${esc(me.name)}<span>${roleName(role)}</span></div></div>
+      ${role==='staff' ? `<div class="line"><div class="nm">สำนักงานที่ดูแล<span>${me.offices.map(offN).join(', ')} · เปลี่ยนได้โดยแอดมินสูงสุด</span></div></div>` : ''}
+      <button class="line tap" style="color:#D33A2C" onclick="toast('(แบบร่าง) ออกจากระบบ')"><div class="nm">ออกจากระบบ</div></button>
+    </section>`;
+  $('#roleSeg').addEventListener('click', e=>{
+    const b=e.target.closest('[data-role]'); if(!b) return;
+    setRole(b.dataset.role); toast('ตอนนี้ดูในฐานะ '+roleName(role)); viewSettings();
+  });
+}
+
+/* เลือกชนิดหุ่นที่จะตั้งค่าอุปกรณ์ */
+function viewSetItems(){
+  $('#view').innerHTML = `
+    <div class="group" style="padding-top:8px">เลือกชนิดหุ่น</div>
+    <section>${ROBOTS.map(r=>`
+      <button class="line tap" data-href="#/settings/items/${r.key}">
+        <img src="../assets/robots/${r.img}" alt=""><div class="nm">${r.name}<span>${KIT[r.key].items.length} รายการ · สำรอง ${KIT[r.key].spare} ชุด</span></div><div class="arrow">›</div>
+      </button>`).join('')}
+    </section>`;
+}
+
+/* รายการอุปกรณ์ของหุ่น 1 ชนิด */
+function viewSetKit(key){
+  const r = ROBOTS.find(x=>x.key===key), k = KIT[key];
+  if(!r){ location.hash='#/settings/items'; return; }
+  $('#view').innerHTML = `
+    <section class="robot-h">
+      <img src="../assets/robots/${r.img}" alt="">
+      <div><h2>${r.name}</h2><p>หุ่น 1 ตัว ใช้อุปกรณ์อะไรบ้าง</p></div>
+    </section>
+    <div class="group">อุปกรณ์ต่อหุ่น 1 ตัว · กดเพื่อแก้</div>
+    <section>${k.items.map((it,i)=>`
+      <button class="line tap" data-item="${i}">
+        ${ico(it.icon)}<div class="nm">${esc(it.name)}<span>${USE_SHORT[it.use]}${it.note?' · '+esc(it.note):''}</span></div>
+        <div class="per"><b>${it.per}</b>${it.fixed?'ตัว':'ชิ้น'}</div><div class="arrow">›</div>
+      </button>`).join('')}
+    </section>
+    <button class="add" data-item="new">＋ เพิ่มอุปกรณ์</button>
+    <div class="group" style="padding-top:4px">ตอนไปทดสอบ</div>
+    <section>
+      <button class="line tap" data-spare>
+        ${ico('robot')}<div class="nm">ชุดสำรอง<span>พาไปเผื่อเสีย นอกจากที่คำนวณได้</span></div>
+        <div class="per"><b>${k.spare}</b>ชุด</div><div class="arrow">›</div>
+      </button>
+    </section>`;
+  $('#view').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>itemSheet(key, b.dataset.item));
+  $('#view').querySelector('[data-spare]').onclick=()=>spareSheet(key);
+}
+
+function openSheet(html, onSave){
+  const f = $('#sheetForm'), d = $('#sheet');
+  f.innerHTML = `<div class="grab" tabindex="-1" autofocus></div>${html}`;
+  f.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+    const inp=f.querySelector(b.dataset.target); inp.value=Math.max(+inp.min||0,(+inp.value||0)+(+b.dataset.step));
+  });
+  f.querySelector('[data-cancel]').onclick=()=>d.close();
+  f.querySelector('[data-save]').onclick=()=>{ if(onSave(f)!==false) d.close(); };
+  d.showModal();
+}
+$('#sheet').addEventListener('click', e=>{ if(e.target.id==='sheet') e.target.close(); });  // แตะพื้นหลังเพื่อปิด
+
+const stepper = (id,val,unit) => `<div class="stepper">
+  <button type="button" data-step="-1" data-target="#${id}">−</button>
+  <input type="number" id="${id}" min="0" value="${val}" inputmode="numeric"><span>${unit}</span>
+  <button type="button" data-step="1" data-target="#${id}">＋</button></div>`;
+const acts = (del) => `<div class="acts"><button type="button" class="btn ghost" data-cancel>ยกเลิก</button>
+  <button type="button" class="btn main" data-save>บันทึก</button></div>${del?`<button type="button" class="del" data-del>${del}</button>`:''}`;
+
+function itemSheet(key, idx){
+  const isNew = idx==='new', items = KIT[key].items;
+  const it = isNew ? {name:'',per:1,use:'both',icon:'cable'} : items[idx];
+  openSheet(`
+    <div class="sheet-h">${isNew?'เพิ่มอุปกรณ์':'แก้อุปกรณ์'}</div>
+    <label class="fld"><span>ชื่ออุปกรณ์</span>
+      <input type="text" id="fName" value="${esc(it.name)}" placeholder="เช่น สายชาร์จหุ่น" ${it.fixed?'readonly':''}>
+      ${it.fixed?'<small>ตัวหุ่นแก้ชื่อหรือลบไม่ได้</small>':''}</label>
+    <div class="fld"><span>จำนวนต่อหุ่น 1 ตัว</span>${stepper('fPer',it.per,it.fixed?'ตัว':'ชิ้น')}</div>
+    <div class="fld"><span>ใช้ตอนไหน</span>
+      <div class="seg">${Object.keys(USE_SHORT).map(u=>`<label><input type="radio" name="use" value="${u}" ${it.use===u?'checked':''}><span>${USE_SHORT[u]}</span></label>`).join('')}</div></div>
+    <label class="fld"><span>หมายเหตุ (ไม่ใส่ก็ได้)</span><input type="text" id="fNote" value="${esc(it.note||'')}" placeholder="เช่น เฉพาะแบบชาร์จ"></label>
+    ${acts(!isNew && !it.fixed ? 'ลบอุปกรณ์นี้' : '')}`,
+  f=>{
+    const name=f.querySelector('#fName').value.trim();
+    if(!name){ toast('กรุณาใส่ชื่ออุปกรณ์'); return false; }
+    const v={...it, name, per:+f.querySelector('#fPer').value||0, use:f.querySelector('[name=use]:checked').value, note:f.querySelector('#fNote').value.trim()};
+    if(isNew) items.push(v); else items[idx]=v;
+    toast('บันทึกแล้ว'); viewSetKit(key);
+  });
+  const del = $('#sheetForm [data-del]');
+  if(del) del.onclick=()=>{ if(confirm(`ลบ "${it.name}" ออกจากชุด ${ROBOTS.find(r=>r.key===key).name}?`)){ items.splice(idx,1); $('#sheet').close(); toast('ลบแล้ว'); viewSetKit(key); } };
+}
+function spareSheet(key){
+  openSheet(`<div class="sheet-h">ชุดสำรองตอนไปทดสอบ</div>
+    <div class="fld"><span>พาไปเผื่อกี่ชุด (แก้อีกครั้งได้ตอนนัดไปทดสอบ)</span>${stepper('fSpare',KIT[key].spare,'ชุด')}</div>${acts()}`,
+  f=>{ KIT[key].spare=+f.querySelector('#fSpare').value||0; toast('บันทึกแล้ว'); viewSetKit(key); });
+}
+
+/* ผู้ใช้ */
+function viewUsers(){
+  if(role!=='super'){ location.hash='#/settings'; return; }
+  const offName = id => OFFICES.find(o=>o.id===id).name;
+  $('#view').innerHTML = `
+    <button class="add" data-user="new" style="margin-top:8px">＋ เพิ่มผู้ใช้</button>
+    <div class="count-line">${USERS.length} บัญชี</div>
+    <section>${USERS.map((u,i)=>`
+      <button class="line tap ${u.active?'':'off'}" data-user="${i}">
+        <div class="avatar">${esc(u.name[0])}</div>
+        <div class="nm">${esc(u.name)}<span>ไอดี ${esc(u.id)}${u.role==='staff'?' · ดูแล '+u.offices.map(offName).join(', '):''}${u.active?'':' · ปิดใช้งาน'}</span></div>
+        <span class="tag ${u.role}">${roleName(u.role)}</span>
+      </button>`).join('')}
+    </section>`;
+  $('#view').querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>userSheet(b.dataset.user));
+}
+function userSheet(idx){
+  const isNew = idx==='new';
+  const u = isNew ? {name:'',id:'',role:'staff',offices:[],active:true} : USERS[idx];
+  openSheet(`
+    <div class="sheet-h">${isNew?'เพิ่มผู้ใช้':'แก้ผู้ใช้'}</div>
+    <label class="fld"><span>ชื่อที่แสดง</span><input type="text" id="uName" value="${esc(u.name)}" placeholder="เช่น สมหญิง"><small>ชื่อนี้จะขึ้นในประวัติว่าใครเป็นคนบันทึก</small></label>
+    <label class="fld"><span>ไอดี (ใช้ตอนเข้าสู่ระบบ)</span><input type="text" id="uId" value="${esc(u.id)}" placeholder="เช่น somying.pn" autocapitalize="off" autocomplete="off"><small>ภาษาอังกฤษหรือตัวเลข ไม่มีเว้นวรรค</small></label>
+    <div class="fld"><span>${isNew?'รหัสผ่าน':'ตั้งรหัสผ่านใหม่'}</span>
+      <div class="pw"><input type="password" id="uPw" placeholder="${isNew?'อย่างน้อย 8 ตัว':'เว้นว่างถ้าไม่เปลี่ยน'}" autocomplete="new-password">
+        <button type="button" id="pwShow">แสดง</button><button type="button" id="pwGen">สุ่ม</button></div>
+      <small>${isNew?'ส่งไอดีและรหัสผ่านนี้ให้ผู้ใช้เอง':'ผู้ใช้ลืมรหัสผ่าน ตั้งใหม่ตรงนี้แล้วแจ้งเขา'}</small></div>
+    <div class="fld"><span>ระดับสิทธิ์</span>
+      <div class="seg roles" id="uRole">${ROLES.map(([k,n])=>`<label><input type="radio" name="role" value="${k}" ${u.role===k?'checked':''}><span>${n}</span></label>`).join('')}</div>
+      <small id="roleDesc"></small></div>
+    <div class="fld" id="offBox"><span>สำนักงานที่ดูแล (เลือกได้หลายที่)</span>
+      <div class="pick">${OFFICES.map(o=>`<label><input type="checkbox" value="${o.id}" ${u.offices.includes(o.id)?'checked':''}><span>${o.name}</span></label>`).join('')}</div></div>
+    <label class="switch"><span>เปิดใช้งาน<br><small style="color:var(--muted);font-size:12px">ปิดแล้วเข้าสู่ระบบไม่ได้ แต่ประวัติยังอยู่</small></span><input type="checkbox" id="uActive" ${u.active?'checked':''}></label>
+    ${acts()}`,
+  f=>{
+    const name=f.querySelector('#uName').value.trim(), id=f.querySelector('#uId').value.trim(), pw=f.querySelector('#uPw').value;
+    const r=f.querySelector('[name=role]:checked').value, offices=[...f.querySelectorAll('.pick input:checked')].map(x=>x.value);
+    if(!name||!id) { toast('กรุณาใส่ชื่อและไอดี'); return false; }
+    if(/\s/.test(id)) { toast('ไอดีห้ามมีเว้นวรรค'); return false; }
+    if((isNew||pw) && pw.length<8) { toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัว'); return false; }
+    if(r==='staff' && !offices.length) { toast('เลือกสำนักงานที่ดูแลอย่างน้อย 1 ที่'); return false; }
+    const v={name,id,role:r,offices:r==='staff'?offices:[],active:f.querySelector('#uActive').checked};
+    if(isNew) USERS.push(v); else USERS[idx]=v;
+    toast(isNew?'สร้างบัญชีแล้ว':(pw?'บันทึกและเปลี่ยนรหัสผ่านแล้ว':'บันทึกแล้ว')); viewUsers();
+  });
+  const f=$('#sheetForm'), pw=f.querySelector('#uPw');
+  f.querySelector('#pwShow').onclick=e=>{ const s=pw.type==='password'; pw.type=s?'text':'password'; e.target.textContent=s?'ซ่อน':'แสดง'; };
+  f.querySelector('#pwGen').onclick=()=>{ const c='abcdefghjkmnpqrstuvwxyz23456789'; pw.value=Array.from(crypto.getRandomValues(new Uint32Array(10)),n=>c[n%c.length]).join(''); pw.type='text'; f.querySelector('#pwShow').textContent='ซ่อน'; };
+  const sync=()=>{ const r=f.querySelector('[name=role]:checked').value;
+    f.querySelector('#roleDesc').textContent=ROLES.find(x=>x[0]===r)[2];
+    f.querySelector('#offBox').style.display = r==='staff'?'':'none'; };
+  f.querySelector('#uRole').addEventListener('change', sync); sync();
+}
+
+/* ---------- เปลี่ยนหน้า ---------- */
+function route(){
+  const h = location.hash || '#/';
+  const editPage = /^#\/(test|back|move|count|schooledit)/.test(h);
+  if(editPage && role==='viewer'){ toast('บัญชีนี้ดูได้อย่างเดียว'); location.replace('#/'); return; }
+  const school = h.match(/^#\/school\/([^/]+)/);
+  const robot = h.match(/^#\/school\/([^/]+)\/(.+)/);
+  const offRobot = h.match(/^#\/office\/(.+)/);
+  const set = h.match(/^#\/settings(?:\/(items|users)(?:\/(.+))?)?/);
+  const tab = set ? 'settings' : h.startsWith('#/history') ? 'history' : h.startsWith('#/school') ? 'schools' : 'stock';
+  $('#tabHistory').classList.toggle('on', tab==='history');
+  $('#tabStock').classList.toggle('on', tab==='stock');
+  $('#tabSchools').classList.toggle('on', tab==='schools');
+  $('#tabSettings').classList.toggle('on', tab==='settings');
+  $('#hdr').classList.toggle('sub', !!(school||offRobot||(set&&set[1])));
+  const add = h.match(/^#\/(move|count)(?:\/(.+))?/);
+  if(add){
+    $('#hdr').classList.add('sub'); $('#title').textContent = add[1]==='count' ? 'อัปเดตสต็อก' : ENTRY[add[1]].title;
+    renderChips(true, true);
+    if(add[1]==='count') viewCount(add[2]); else viewEntry(add[1], add[2]);
+    window.scrollTo(0,0); return;
+  }
+  const test = h.match(/^#\/test(?:\/([^/]+))?(?:\/(.+))?/);
+  if(test){ $('#hdr').classList.add('sub'); $('#title').textContent='ไปทดสอบ'; renderChips(true,true); viewTest(test[1], test[2]); window.scrollTo(0,0); return; }
+  const bk = h.match(/^#\/back\/(.+)/);
+  if(bk){ $('#hdr').classList.add('sub'); $('#title').textContent='หุ่นกลับ'; renderChips(false); viewBack(bk[1]); window.scrollTo(0,0); return; }
+  const sedit = h.match(/^#\/schooledit\/(.+)/);
+  if(sedit){ $('#hdr').classList.add('sub'); $('#title').textContent='บันทึกหุ่นของโรงเรียน'; renderChips(false); viewSchoolEdit(sedit[1]); window.scrollTo(0,0); return; }
+  if(tab==='history'){ $('#title').textContent='ประวัติ'; renderChips(true); viewHistory(); window.scrollTo(0,0); return; }
+  if(set){
+    renderChips(false);
+    if(set[1] && !isAdmin()){ location.replace('#/settings'); return; }
+    if(set[1]==='users'){ $('#title').textContent='ผู้ใช้และรหัสผ่าน'; viewUsers(); }
+    else if(set[1]==='items' && set[2]){ $('#title').textContent='อุปกรณ์ของหุ่น'; viewSetKit(set[2]); }
+    else if(set[1]==='items'){ $('#title').textContent='อุปกรณ์ของหุ่น'; viewSetItems(); }
+    else { $('#title').textContent='ตั้งค่า'; viewSettings(); }
+  }
+  else if(offRobot){ $('#title').textContent='สต็อก'; renderChips(false); viewOfficeRobot(offRobot[1]); }
+  else if(robot){ $('#title').textContent='อุปกรณ์ของโรงเรียน'; renderChips(false); viewSchoolRobot(robot[1], robot[2]); }
+  else if(school){ $('#title').textContent='โรงเรียน'; renderChips(false); viewSchool(school[1]); }
+  else if(tab==='schools'){ $('#title').textContent='โรงเรียน'; renderChips(true); viewSchools(); }
+  else { $('#title').textContent='สต็อกหุ่นยนต์'; renderChips(true); viewStock(); }
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', e=>{
+  const oc = e.target.closest('.ro [data-o]'); if(oc){ office=oc.dataset.o; localStorage.setItem('v2office',office); route(); return; }
+  const a = e.target.closest('[data-href]'); if(a){ location.hash = a.dataset.href; return; }
+  const t = e.target.closest('[data-tab]'); if(t){ location.hash = {schools:'#/schools', history:'#/history', settings:'#/settings'}[t.dataset.tab] || '#/'; }
+});
+$('#back').addEventListener('click', ()=> history.length>1 ? history.back() : (location.hash='#/schools'));
+window.addEventListener('hashchange', route);
+drawRolePill();
+route();
+</script>
+</body>
+</html>
