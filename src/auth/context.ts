@@ -9,7 +9,10 @@ export interface AuthValue {
   user: User | null
   profile: Profile | null
   role: Role | null
+  /** แอดมิน หรือ แอดมินสูงสุด */
   isAdmin: boolean
+  /** แอดมินสูงสุด (จัดการบัญชีได้) */
+  isSuper: boolean
   /** รหัสสำนักงานที่ดูแล (จาก profile_offices) */
   officeIds: string[]
   /** ข้อความภาษาไทยที่ต้องแสดงในหน้าเข้าสู่ระบบ (เช่น บัญชีถูกปิด) หรือเมื่อโหลดข้อมูลบัญชีไม่ได้ */

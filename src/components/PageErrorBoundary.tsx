@@ -1,5 +1,4 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { Icon } from './Icon'
 
 /** ไฟล์ของหน้าโหลดไม่ได้ (มักเกิดหลังอัปเดตเว็บ แล้วแท็บเก่าขอไฟล์ที่ไม่มีแล้ว) */
 export function isChunkLoadError(e: unknown): boolean {
@@ -42,20 +41,16 @@ export class PageErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children
     const chunk = isChunkLoadError(this.state.error)
     return (
-      <div className="card" role="alert">
-        <div className="empty">
-          <Icon name={chunk ? 'refresh' : 'alert'} />
-          <h1>{chunk ? 'มีเวอร์ชันใหม่ — โหลดหน้าใหม่' : 'หน้านี้มีปัญหา'}</h1>
-          <p>
-            {chunk
-              ? 'เว็บเพิ่งอัปเดต หน้านี้ต้องโหลดใหม่เพื่อใช้เวอร์ชันล่าสุด'
-              : 'เกิดข้อผิดพลาดระหว่างแสดงหน้านี้ ลองโหลดใหม่ หรือเลือกเมนูอื่นได้ตามปกติ'}
-          </p>
-          <button className="btn btn-primary" type="button" onClick={() => window.location.reload()}>
-            <Icon name="refresh" />
-            {chunk ? 'โหลดหน้าใหม่' : 'โหลดใหม่'}
-          </button>
-        </div>
+      <div className="page-error" role="alert">
+        <b>{chunk ? 'มีเวอร์ชันใหม่ — โหลดหน้าใหม่' : 'หน้านี้มีปัญหา'}</b>
+        <p>
+          {chunk
+            ? 'เว็บเพิ่งอัปเดต หน้านี้ต้องโหลดใหม่เพื่อใช้เวอร์ชันล่าสุด'
+            : 'เกิดข้อผิดพลาดระหว่างแสดงหน้านี้ ลองโหลดใหม่ หรือเลือกเมนูอื่นได้ตามปกติ'}
+        </p>
+        <button className="btn main" type="button" onClick={() => window.location.reload()}>
+          โหลดหน้าใหม่
+        </button>
       </div>
     )
   }

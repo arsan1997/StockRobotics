@@ -3,7 +3,7 @@
    - หน้า (navigation): ลองเน็ตก่อน ไม่ได้ค่อยใช้ index.html ที่เก็บไว้
    - ไฟล์ของเว็บ (/assets, ไอคอน, รูปหุ่น) และฟอนต์ Google: ใช้ของที่เก็บไว้ก่อน แล้วอัปเดตเบื้องหลัง
    - ไม่เก็บ Supabase (โดเมนอื่น) และไม่เก็บคำขอที่ไม่ใช่ GET เด็ดขาด */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `stockhub-shell-${VERSION}`
 const STATIC = `stockhub-static-${VERSION}`
 const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']

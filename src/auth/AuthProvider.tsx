@@ -165,13 +165,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthValue>(() => {
     const role = state.profile?.role ?? null
-    const isAdmin = role === 'admin'
+    const isAdmin = role === 'admin' || role === 'super'
     return {
       status: state.status,
       user: state.user,
       profile: state.profile,
       role,
       isAdmin,
+      isSuper: role === 'super',
       officeIds: state.officeIds,
       message: state.message,
       manualSignOut: state.status === 'signedOut' && Boolean(state.manualSignOut),

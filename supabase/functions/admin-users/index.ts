@@ -1,4 +1,4 @@
-// Edge Function: จัดการบัญชีผู้ใช้ (เฉพาะแอดมิน) — สร้างบัญชี / แก้สิทธิ์ / รีเซ็ตรหัสผ่าน / ปิด-เปิดใช้งาน / ดูเข้าใช้ล่าสุด
+// Edge Function: จัดการบัญชีผู้ใช้ (เฉพาะแอดมินสูงสุด) — สร้างบัญชี / แก้สิทธิ์ / รีเซ็ตรหัสผ่าน / ปิด-เปิดใช้งาน / ดูเข้าใช้ล่าสุด
 // ใช้ service role ฝั่งเซิร์ฟเวอร์เท่านั้น (หน้าเว็บห้ามถือ service role)
 // deploy: supabase functions deploy admin-users --no-verify-jwt   (ตรวจสิทธิ์เองในโค้ดนี้)
 // Secrets ที่ใช้: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (มีให้อัตโนมัติ), ALLOWED_ORIGINS (ไม่บังคับ)
@@ -20,7 +20,7 @@ const json = (req: Request, status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } })
 
 const USERNAME_RE = /^[a-z0-9._-]{3,32}$/
-const ROLES = ['admin', 'staff', 'viewer'] as const
+const ROLES = ['super', 'admin', 'staff', 'viewer'] as const
 type Role = (typeof ROLES)[number]
 const emailFor = (username: string) => `${username}@stockhub.local`
 
@@ -67,11 +67,11 @@ async function setOffices(db: SupabaseClient, userId: string, ids: string[]) {
   }
 }
 
-// กันแอดมินคนสุดท้ายหายไป (ลดสิทธิ์ / ปิดใช้งาน)
+// กันแอดมินสูงสุดคนสุดท้ายหายไป (ลดสิทธิ์ / ปิดใช้งาน)
 async function ensureAnotherAdmin(db: SupabaseClient, exceptId: string) {
   const { count } = await db.from('profiles').select('id', { count: 'exact', head: true })
-    .eq('role', 'admin').eq('active', true).neq('id', exceptId)
-  if (!count) throw new HttpError(400, 'ต้องมีแอดมินที่ใช้งานได้อย่างน้อย 1 คน')
+    .eq('role', 'super').eq('active', true).neq('id', exceptId)
+  if (!count) throw new HttpError(400, 'ต้องมีแอดมินสูงสุดที่ใช้งานได้อย่างน้อย 1 คน')
 }
 
 Deno.serve(async (req) => {
@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
     if (userError || !userData.user) throw new HttpError(401, 'กรุณาเข้าสู่ระบบใหม่')
     const me = userData.user.id
     const { data: myProfile } = await db.from('profiles').select('role, active').eq('id', me).maybeSingle()
-    if (!myProfile?.active || myProfile.role !== 'admin') throw new HttpError(403, 'เฉพาะแอดมินเท่านั้น')
+    if (!myProfile?.active || myProfile.role !== 'super') throw new HttpError(403, 'เฉพาะแอดมินสูงสุดเท่านั้น')
 
     let body: Record<string, unknown>
     try { body = await req.json() } catch { throw new HttpError(400, 'ข้อมูลที่ส่งมาไม่ถูกต้อง') }
@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       const displayName = cleanName(body.display_name)
       const role = cleanRole(body.role)
       const offices = await cleanOffices(db, role, body.all_offices, body.office_ids)
-      if (target.role === 'admin' && role !== 'admin' && target.active) await ensureAnotherAdmin(db, userId)
+      if (target.role === 'super' && role !== 'super' && target.active) await ensureAnotherAdmin(db, userId)
       const { error } = await db.from('profiles')
         .update({ display_name: displayName, role, all_offices: offices.all }).eq('id', userId)
       if (error) throw new HttpError(500, 'บันทึกไม่สำเร็จ')
@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
     if (action === 'set_active') {
       const active = body.active === true
       if (!active && userId === me) throw new HttpError(400, 'ปิดใช้งานบัญชีของตัวเองไม่ได้')
-      if (!active && target.role === 'admin' && target.active) await ensureAnotherAdmin(db, userId)
+      if (!active && target.role === 'super' && target.active) await ensureAnotherAdmin(db, userId)
       const { error } = await db.from('profiles').update({ active }).eq('id', userId)
       if (error) throw new HttpError(500, 'บันทึกไม่สำเร็จ')
       // ปิดใช้งาน = ออกจากระบบทุกเครื่องทันที (ban) / เปิดใหม่ = ยกเลิก ban

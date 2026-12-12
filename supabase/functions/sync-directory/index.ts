@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     const { data: userData, error: userError } = await db.auth.getUser(token)
     if (userError || !userData.user) return json(req, 401, { error: 'กรุณาเข้าสู่ระบบใหม่' })
     const { data: profile } = await db.from('profiles').select('role, active').eq('id', userData.user.id).maybeSingle()
-    if (!profile?.active || !['admin', 'staff'].includes(profile.role)) {
+    if (!profile?.active || !['super', 'admin', 'staff'].includes(profile.role)) {
       return json(req, 403, { error: 'บัญชีนี้ไม่มีสิทธิ์ดึงข้อมูล' })
     }
     triggeredBy = userData.user.id
