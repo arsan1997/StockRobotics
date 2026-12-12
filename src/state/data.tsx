@@ -74,7 +74,7 @@ async function loadAll(): Promise<Raw> {
       db.from('schools')
         .select('id, name, office_id, student_count, robot_types, active, robots_recorded_at, robots_recorded_by')
         .order('name').range(a, b)),
-    all<Person>((a, b) => db.from('profiles').select('id, display_name').range(a, b)),
+    all<Person>((a, b) => db.rpc('people_names').range(a, b) as unknown as PromiseLike<{ data: Person[] | null; error: unknown }>),
     all<OfficeStock>((a, b) => db.from('office_stock').select('office_id, item_id, qty, out_qty').range(a, b)),
     all<SchoolStock>((a, b) => db.from('school_stock').select('school_id, item_id, qty').gt('qty', 0).range(a, b)),
     all<Trip>((a, b) =>
@@ -89,19 +89,36 @@ async function loadAll(): Promise<Raw> {
 }
 
 const OFFICE_KEY = 'sr.office'
+const MSG_OFFLINE = 'ไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วระบบจะโหลดข้อมูลให้เอง'
+
+// เก็บข้อมูลล่าสุดไว้นอก component: หน้าโหลดใหม่/เปลี่ยนหน้าแล้วไม่ต้องดึงซ้ำทันที
+// และกันการดึงซ้อนกันหลายรอบ (เช่น ตอนเน็ตหลุดแล้วระบบล็อกอินพยายามต่อใหม่)
+let lastGood: Raw | null = null
+let inflight: Promise<Raw> | null = null
+const fetchOnce = () => {
+  if (!inflight) inflight = loadAll().finally(() => { inflight = null })
+  return inflight
+}
 
 export function DataProvider({ children }: { children: ReactNode }) {
   const { officeIds, role } = useAuth()
-  const [raw, setRaw] = useState<Raw>(EMPTY)
-  const [status, setStatus] = useState<DataValue['status']>('loading')
+  const [raw, setRaw] = useState<Raw>(() => lastGood ?? EMPTY)
+  const [status, setStatus] = useState<DataValue['status']>(() => (lastGood ? 'ready' : 'loading'))
   const [error, setError] = useState<string | null>(null)
   const [office, setOfficeState] = useState<string>(() => {
     try { return localStorage.getItem(OFFICE_KEY) || '' } catch { return '' }
   })
 
   const reload = useCallback(async () => {
+    // ไม่มีเน็ต: ไม่ยิงคำขอ (ใช้ข้อมูลเดิมถ้ามี) แล้วรอเน็ตกลับมาค่อยโหลด
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setError(MSG_OFFLINE)
+      setStatus((s) => (s === 'ready' ? 'ready' : 'error'))
+      return
+    }
     try {
-      const r = await loadAll()
+      const r = await fetchOnce()
+      lastGood = r
       setRaw(r)
       setStatus('ready')
       setError(null)
@@ -111,7 +128,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => { void reload() }, [reload])
+  useEffect(() => {
+    void reload()
+    const onOnline = () => void reload()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [reload])
 
   const setOffice = useCallback((id: string) => {
     setOfficeState(id)

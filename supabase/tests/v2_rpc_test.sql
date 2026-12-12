@@ -25,6 +25,7 @@ begin
   select id into o1 from public.offices where active order by id limit 1;
   select id into o2 from public.offices where active and id <> o1 order by id limit 1;
   perform set_config('t.o1', o1, true); perform set_config('t.o2', o2, true);
+  perform set_config('t.super', (select id::text from public.profiles where username = 'system.call'), true);
   update public.profiles set role = 'staff', all_offices = false where username = 'tester';
   insert into public.profile_offices (user_id, office_id) select id, o1 from public.profiles where username = 'tester';
 end $$;
@@ -162,7 +163,7 @@ begin
     exception when others then perform pg_temp.chk('staff blocked other office school', true, sqlerrm); end;
   end if;
   -- เจ้าหน้าที่ยกเลิกรายการของคนอื่นไม่ได้
-  select id into lg from public.logs where kind = 'count' and created_by = (select id from public.profiles where username = 'system.call') order by id limit 1;
+  select id into lg from public.logs where kind = 'count' and created_by = current_setting('t.super')::uuid order by id limit 1;
   begin
     perform public.log_cancel(lg, 'ลอง');
     perform pg_temp.chk('staff cannot cancel others log', false);
@@ -270,6 +271,28 @@ begin
   exception when insufficient_privilege then perform pg_temp.chk('anon cannot call rpc', true); end;
   begin perform count(*) from public.items; perform pg_temp.chk('anon cannot read', false);
   exception when insufficient_privilege then perform pg_temp.chk('anon cannot read', true); end;
+  reset role;
+end $$;
+
+-- ===== ความเป็นส่วนตัวของบัญชี =====
+do $$
+declare n_all int;
+begin
+  reset role; update public.profiles set role = 'viewer', active = true where username = 'tester';
+  select count(*) into n_all from public.profiles;
+  perform pg_temp.as_user('tester');
+  perform pg_temp.chk('viewer sees only own profile', (select count(*) = 1 from public.profiles));
+  perform pg_temp.chk('viewer sees no other profile_offices', (select count(*) = 0 from public.profile_offices po where po.user_id <> auth.uid()));
+  perform pg_temp.chk('people_names lists everyone', (select count(*) = n_all from public.people_names()));
+  perform pg_temp.chk('people_names has no username column', not exists (
+    select 1 from information_schema.columns where table_schema = 'public' and table_name = 'people_names'));
+  perform pg_temp.as_user('system.call');
+  perform pg_temp.chk('super sees all profiles', (select count(*) = n_all from public.profiles));
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('role', 'anon', true);
+  begin perform count(*) from public.people_names(); perform pg_temp.chk('anon cannot list names', false);
+  exception when insufficient_privilege then perform pg_temp.chk('anon cannot list names', true); end;
   reset role;
 end $$;
 
