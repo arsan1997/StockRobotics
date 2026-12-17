@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../auth/context'
 import { useData, type DataValue } from '../state/data'
+import { SHOW_TRIPS } from '../lib/features'
 import { useOnline, usePageHead, useToast } from '../state/ui'
 import { supabase } from '../lib/supabase'
 import { errMsg, rpc } from '../lib/errors'
@@ -21,10 +22,12 @@ const KIND: Record<LogKind, { label: string; color: string; bg: string; icon: st
   back: { label: 'หุ่นกลับครบ', color: '#0E8C8C', bg: '#E6F5F5', icon: 'back' },
   cancel: { label: 'ยกเลิกรายการ', color: '#6B7280', bg: '#F1F2F4', icon: 'undo' },
 }
-const FILTERS: [string, string][] = [
+const TRIP_KINDS = ['out', 'tripedit', 'back']
+const ALL_FILTERS: [string, string][] = [
   ['all', 'ทั้งหมด'], ['count', 'อัปเดตสต็อก'], ['move', 'โอนของ'], ['give', 'ให้โรงเรียน'], ['school', 'หุ่นโรงเรียน'],
   ['out', 'ไปทดสอบ'], ['tripedit', 'แก้รอบ'], ['back', 'หุ่นกลับครบ'], ['cancel', 'ยกเลิก'],
 ]
+const FILTERS = ALL_FILTERS.filter(([k]) => SHOW_TRIPS || !TRIP_KINDS.includes(k))
 const PAGE = 200
 
 function titleOf(e: Log, d: DataValue, refKind?: LogKind) {

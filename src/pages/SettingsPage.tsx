@@ -5,6 +5,7 @@ import { useAuth } from '../auth/context'
 import { ROLE_DESC, ROLE_LABEL } from '../auth/types'
 import { useData } from '../state/data'
 import { useOnline, usePageHead, useToast } from '../state/ui'
+import { SHOW_TRIPS } from '../lib/features'
 import { rpc } from '../lib/errors'
 import { fmt, shortOffice } from '../lib/format'
 import { canPromptInstall, isIos, isStandalone, onInstallChange, promptInstall } from '../lib/pwa'
@@ -55,7 +56,7 @@ export default function SettingsPage() {
           <button className="line tap" type="button" onClick={() => nav('/settings/items')}>
             <Ico name="robot" />
             <div className="nm">
-              อุปกรณ์ของหุ่นแต่ละชนิด<span>หุ่น 1 ตัวใช้อะไรบ้าง · ชุดสำรอง</span>
+              อุปกรณ์ของหุ่นแต่ละชนิด<span>หุ่น 1 ตัวใช้อะไรบ้าง{SHOW_TRIPS && ' · ชุดสำรอง'}</span>
             </div>
             <div className="arrow">›</div>
           </button>
@@ -166,7 +167,7 @@ export function KitPage() {
           <p>หุ่น 1 ตัว ใช้อุปกรณ์อะไรบ้าง</p>
         </div>
       </section>
-      <div className="kit-tip">เพิ่ม แก้ หรือลบอุปกรณ์ที่นี่ที่เดียว แล้วจะเปลี่ยนตามทุกหน้า — สต็อกทุกสำนักงาน, หุ่นของทุกโรงเรียน, ไปทดสอบ, โอนของ</div>
+      <div className="kit-tip">เพิ่ม แก้ หรือลบอุปกรณ์ที่นี่ที่เดียว แล้วจะเปลี่ยนตามทุกหน้า — สต็อกทุกสำนักงาน, หุ่นของทุกโรงเรียน, {SHOW_TRIPS && 'ไปทดสอบ, '}โอนของ</div>
       {(['robot', 'trip'] as const).map((m) => {
         const list = lines.filter((l) => l.mode === m)
         if (m === 'trip' && !list.length) return null
@@ -222,21 +223,25 @@ export function KitPage() {
       <button className="add" type="button" onClick={() => setEdit('new')}>
         ＋ เพิ่มอุปกรณ์
       </button>
-      <div className="group" style={{ paddingTop: 4 }}>
-        ตอนไปทดสอบ
-      </div>
-      <section>
-        <button className="line tap" type="button" onClick={() => setSpareOpen(true)}>
-          <Ico name="robot" />
-          <div className="nm">
-            ชุดสำรอง<span>พาไปเผื่อเสีย นอกจากที่คำนวณได้</span>
+      {SHOW_TRIPS && (
+        <>
+          <div className="group" style={{ paddingTop: 4 }}>
+            ตอนไปทดสอบ
           </div>
-          <div className="per">
-            <b>{g.spare}</b>ชุด
-          </div>
-          <div className="arrow">›</div>
-        </button>
-      </section>
+          <section>
+            <button className="line tap" type="button" onClick={() => setSpareOpen(true)}>
+              <Ico name="robot" />
+              <div className="nm">
+                ชุดสำรอง<span>พาไปเผื่อเสีย นอกจากที่คำนวณได้</span>
+              </div>
+              <div className="per">
+                <b>{g.spare}</b>ชุด
+              </div>
+              <div className="arrow">›</div>
+            </button>
+          </section>
+        </>
+      )}
       <KitLineSheet group={g.key} line={edit} onClose={() => setEdit(null)} />
       <SpareSheet group={g.key} open={spareOpen} onClose={() => setSpareOpen(false)} />
     </>

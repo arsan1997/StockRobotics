@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/context'
 import { useData } from '../state/data'
+import { SHOW_TRIPS } from '../lib/features'
 import { useDirty, useOnline, usePageHead, useToast, useUi } from '../state/ui'
 import { supabase } from '../lib/supabase'
 import { errMsg, rpc } from '../lib/errors'
@@ -81,7 +82,7 @@ export default function TestPage() {
           })}
         </section>
       )}
-      {role !== 'viewer' && <NewTrip />}
+      {SHOW_TRIPS && role !== 'viewer' && <NewTrip />}
       <TripSheet tripId={open} onClose={() => setOpen(null)} />
     </>
   )

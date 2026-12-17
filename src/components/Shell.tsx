@@ -7,6 +7,7 @@ import { useUi } from '../state/ui'
 import { PageErrorBoundary } from './PageErrorBoundary'
 import { Svg } from './Icon'
 import { errMsg } from '../lib/errors'
+import { SHOW_TRIPS } from '../lib/features'
 import { hhmm, shortOffice } from '../lib/format'
 
 const TABS = [
@@ -158,7 +159,7 @@ export function Shell() {
             <img src="/school-robotics-logo.webp" alt="School Robotics" />
             <span>สต็อกหุ่นยนต์</span>
           </div>
-          {TABS.map((t) => (
+          {TABS.filter((t) => SHOW_TRIPS || t.key !== 'test').map((t) => (
             <button
               key={t.key}
               type="button"
