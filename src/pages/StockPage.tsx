@@ -1,9 +1,11 @@
 // หน้าแรก: หุ่นที่อยู่ที่สำนักงาน + การ์ดหุ่น 4 ชนิด + ปุ่มอัปเดตสต็อก / โอนของ
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/context'
 import { useData } from '../state/data'
-import { usePageHead } from '../state/ui'
-import { fmt } from '../lib/format'
+import { usePageHead, useToast } from '../state/ui'
+import { errMsg } from '../lib/errors'
+import { fmt, whenLabel } from '../lib/format'
 import { groupItems, kitRows, variantLabel } from '../lib/kit'
 import { Ico, RobotImg, Svg } from '../components/Icon'
 
@@ -52,6 +54,52 @@ function ActionButtons({ group }: { group?: string }) {
   )
 }
 
+/** ดาวน์โหลดสต็อกเป็น Excel: ได้ทุกสำนักงาน + โรงเรียนเสมอ ไม่ขึ้นกับสำนักงานที่เลือกอยู่ */
+function ExcelButton() {
+  const { latest } = useData()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const download = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const excel = await import('../lib/stockExcelFile').catch(() => null)
+      if (!excel) {
+        toast(navigator.onLine ? 'โหลดตัวสร้างไฟล์ไม่สำเร็จ ปิดแล้วเปิดเว็บใหม่อีกครั้ง' : 'ไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วกดดาวน์โหลดใหม่')
+        return
+      }
+      const { raw, fresh } = await latest()
+      // ได้ข้อมูลว่าง (เช่น บัญชีเพิ่งถูกปิด) → ไม่ทำไฟล์ที่เป็น 0 ทั้งหมดให้เข้าใจผิด
+      if (!raw.groups.length || !raw.items.length || !raw.offices.length) {
+        toast('ไม่พบข้อมูลสต็อก ลองออกจากระบบแล้วเข้าใหม่')
+        return
+      }
+      const loadedAt = new Date(raw.loadedAt)
+      const url = URL.createObjectURL(await excel.stockExcelBlob({ ...raw, downloadedAt: new Date(), loadedAt, fresh }))
+      const a = document.createElement('a')
+      a.href = url
+      a.download = excel.stockFileName(loadedAt)
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 10000)
+      if (!fresh) toast(`ดึงข้อมูลล่าสุดไม่ได้ — ไฟล์ใช้ข้อมูลเมื่อ ${whenLabel(loadedAt.toISOString())}`)
+    } catch (e) {
+      toast(errMsg(e, 'ทำไฟล์ Excel ไม่สำเร็จ ลองใหม่อีกครั้ง'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="count-line" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+      ไฟล์รวมทุกสำนักงานและโรงเรียน
+      <button className="link" type="button" style={{ flex: 'none', minHeight: 44 }} onClick={() => void download()} disabled={busy}>
+        {busy ? 'กำลังเตรียมไฟล์…' : '⤓ ดาวน์โหลด Excel'}
+      </button>
+    </div>
+  )
+}
+
 export default function StockPage() {
   usePageHead('สต็อกหุ่นยนต์', { offices: 'all' })
   const d = useData()
@@ -86,6 +134,7 @@ export default function StockPage() {
           </button>
         )}
       </section>
+      <ExcelButton />
       <section className="grid">
         {groups.map(({ g, robots, n, out }) => {
           const inner = (

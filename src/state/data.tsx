@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { supabase } from '../lib/supabase'
 import { errMsg } from '../lib/errors'
 import { useAuth } from '../auth/context'
+import { isNetworkError } from '../auth/messages'
 import type { Group, Item, KitLine, Office, OfficeStock, Person, School, SchoolStock, Trip } from '../lib/types'
 
 interface Raw {
@@ -17,12 +18,16 @@ interface Raw {
   schoolStock: SchoolStock[]
   trips: Trip[]
   lastSync: string | null
+  /** เวลาที่เริ่มดึงข้อมูลชุดนี้ (ms) */
+  loadedAt: number
 }
 
 export interface DataValue extends Raw {
   status: 'loading' | 'ready' | 'error'
   error: string | null
   reload: () => Promise<void>
+  /** ข้อมูลใหม่ที่สุดสำหรับทำไฟล์ (คืนค่าตรงๆ ไม่ต้องรอ state) · เน็ตหลุด → ชุดล่าสุดที่มี (fresh = false) · ผิดพลาดอย่างอื่น → โยน Error */
+  latest: () => Promise<{ raw: Raw; fresh: boolean }>
   /** 'all' หรือรหัสสำนักงาน */
   office: string
   setOffice: (id: string) => void
@@ -48,7 +53,7 @@ export function useData(): DataValue {
 
 const EMPTY: Raw = {
   groups: [], items: [], lines: [], offices: [], schools: [], people: [],
-  officeStock: [], schoolStock: [], trips: [], lastSync: null,
+  officeStock: [], schoolStock: [], trips: [], lastSync: null, loadedAt: 0,
 }
 
 /** อ่านทุกแถว (Supabase ส่งได้ทีละ 1000) */
@@ -65,6 +70,7 @@ async function all<T>(build: (from: number, to: number) => PromiseLike<{ data: T
 
 async function loadAll(): Promise<Raw> {
   const db = supabase!
+  const loadedAt = Date.now()
   const [groups, items, lines, offices, schools, people, officeStock, schoolStock, trips, sync] = await Promise.all([
     all<Group>((a, b) => db.from('robot_groups').select('*').order('sort').range(a, b)),
     all<Item>((a, b) => db.from('items').select('*').order('sort').range(a, b)),
@@ -75,15 +81,18 @@ async function loadAll(): Promise<Raw> {
         .select('id, name, office_id, student_count, robot_types, active, robots_recorded_at, robots_recorded_by')
         .order('name').range(a, b)),
     all<Person>((a, b) => db.rpc('people_names').range(a, b) as unknown as PromiseLike<{ data: Person[] | null; error: unknown }>),
-    all<OfficeStock>((a, b) => db.from('office_stock').select('office_id, item_id, qty, out_qty').range(a, b)),
-    all<SchoolStock>((a, b) => db.from('school_stock').select('school_id, item_id, qty').gt('qty', 0).range(a, b)),
+    // ต้องเรียงแถวให้แน่นอน ไม่งั้นเกิน 1000 แถวแล้วแบ่งหน้าอาจได้แถวซ้ำ/ตกหล่น
+    all<OfficeStock>((a, b) =>
+      db.from('office_stock').select('office_id, item_id, qty, out_qty').order('office_id').order('item_id').range(a, b)),
+    all<SchoolStock>((a, b) =>
+      db.from('school_stock').select('school_id, item_id, qty').gt('qty', 0).order('school_id').order('item_id').range(a, b)),
     all<Trip>((a, b) =>
       db.from('trips').select('*, trip_lines(item_id, side, qty)').eq('status', 'out').order('created_at').range(a, b)),
     db.from('sync_runs').select('finished_at').eq('status', 'success').order('finished_at', { ascending: false }).limit(1),
   ])
   if (sync.error) throw sync.error
   return {
-    groups, items, lines, offices, schools, people, officeStock, schoolStock, trips,
+    groups, items, lines, offices, schools, people, officeStock, schoolStock, trips, loadedAt,
     lastSync: (sync.data?.[0] as { finished_at: string } | undefined)?.finished_at ?? null,
   }
 }
@@ -109,6 +118,26 @@ export function DataProvider({ children }: { children: ReactNode }) {
     try { return localStorage.getItem(OFFICE_KEY) || '' } catch { return '' }
   })
 
+  /** ดึงใหม่ + อัปเดตหน้าจอ แล้วคืนข้อมูลชุดนั้น (ไม่สำเร็จ = โยน error) */
+  const refresh = useCallback(async () => {
+    const r = await fetchOnce()
+    lastGood = r
+    setRaw(r)
+    setStatus('ready')
+    setError(null)
+    return r
+  }, [])
+
+  const latest = useCallback(async () => {
+    try {
+      if (navigator.onLine === false) throw new Error(MSG_OFFLINE)
+      return { raw: await refresh(), fresh: true }
+    } catch (e) {
+      if (isNetworkError(e) && lastGood) return { raw: lastGood, fresh: false }
+      throw e
+    }
+  }, [refresh])
+
   const reload = useCallback(async () => {
     // ไม่มีเน็ต: ไม่ยิงคำขอ (ใช้ข้อมูลเดิมถ้ามี) แล้วรอเน็ตกลับมาค่อยโหลด
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -117,16 +146,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return
     }
     try {
-      const r = await fetchOnce()
-      lastGood = r
-      setRaw(r)
-      setStatus('ready')
-      setError(null)
+      await refresh()
     } catch (e) {
       setError(errMsg(e, 'โหลดข้อมูลไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'))
       setStatus((s) => (s === 'ready' ? 'ready' : 'error'))
     }
-  }, [])
+  }, [refresh])
 
   useEffect(() => {
     void reload()
@@ -167,6 +192,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       status,
       error,
       reload,
+      latest,
       office: effectiveOffice,
       setOffice,
       activeOffices,
@@ -179,7 +205,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       schoolQty: (sid, item) => schoolMap.get(`${sid}|${item}`) ?? 0,
       schoolById: new Map(raw.schools.map((s) => [s.id, s])),
     }
-  }, [raw, status, error, reload, effectiveOffice, setOffice, activeOffices])
+  }, [raw, status, error, reload, latest, effectiveOffice, setOffice, activeOffices])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }
