@@ -415,7 +415,7 @@ function SpareSheet({ group, open, onClose }: { group: string; open: boolean; on
       setErr(null)
       setBusy(false)
     }
-  }, [open, g?.spare])
+  }, [open]) // ตั้งค่าเริ่มต้นเฉพาะตอนเปิดแผ่น: ข้อมูลที่ดึงอัตโนมัติต้องไม่ทับเลขที่กำลังแก้
   const save = async () => {
     setBusy(true)
     try {

@@ -6,7 +6,7 @@ import { useData } from '../state/data'
 import { useOnline, usePageHead, useToast } from '../state/ui'
 import { supabase } from '../lib/supabase'
 import { errMsg } from '../lib/errors'
-import { dayLabel, fmt, hhmm } from '../lib/format'
+import { dayLabel, fullWhen, fmt, hhmm } from '../lib/format'
 import { groupItems } from '../lib/kit'
 import type { School } from '../lib/types'
 import { RobotImg, Svg } from '../components/Icon'
@@ -203,7 +203,7 @@ export function SchoolPage() {
           <small>ตัว</small>
         </div>
         <div className="lastby" style={{ padding: 0 }}>
-          อัปเดตล่าสุดโดย {d.personName(s.robots_recorded_by)} · {dayLabel(s.robots_recorded_at)}
+          อัปเดตล่าสุด {fullWhen(s.robots_recorded_at)} โดย {d.personName(s.robots_recorded_by)}
         </div>
         {canEdit && (
           <button className="upd" type="button" onClick={() => nav(`/schooledit/${s.id}`)}>

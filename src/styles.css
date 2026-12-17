@@ -472,8 +472,15 @@
   .edu button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .edu button.busy svg{animation:spin .9s linear infinite}
   .edu button:disabled{color:var(--muted)}
+  .bar h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .refresh{flex:none;width:44px;height:44px;margin-right:-10px;border-radius:50%;display:grid;place-items:center;color:var(--blue)}
+  .refresh:active{background:var(--soft)}
+  .refresh:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .refresh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .refresh.busy svg{animation:spin .9s linear infinite}
+  .lastby.upd-at{min-height:30px}
   @keyframes spin{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){ .edu button.busy svg{animation:none} dialog[open]{animation:none} }
+  @media (prefers-reduced-motion:reduce){ .edu button.busy svg,.refresh.busy svg{animation:none} dialog[open]{animation:none} }
   @media (min-width:900px){
     body.offline .offline-bar .wrap{max-width:1080px}
     .login-box{padding-left:0;padding-right:0}

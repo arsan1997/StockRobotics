@@ -1,5 +1,5 @@
 // หน้าแรก: หุ่นที่อยู่ที่สำนักงาน + การ์ดหุ่น 4 ชนิด + ปุ่มอัปเดตสต็อก / โอนของ
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/context'
 import { useData } from '../state/data'
@@ -8,6 +8,7 @@ import { errMsg } from '../lib/errors'
 import { fmt, whenLabel } from '../lib/format'
 import { groupItems, kitRows, variantLabel } from '../lib/kit'
 import { Ico, RobotImg, Svg } from '../components/Icon'
+import { LastUpdated } from '../components/LastUpdated'
 
 export const officeTitle = (office: string, name: (id: string) => string) => (office === 'all' ? 'ทุกสำนักงาน' : name(office))
 
@@ -133,6 +134,7 @@ export default function StockPage() {
             + ไปทดสอบอยู่ {fmt(outTotal)} ตัว ›
           </button>
         )}
+        <LastUpdated office={office} />
       </section>
       <ExcelButton />
       <section className="grid">
@@ -206,6 +208,7 @@ export function OfficeGroupPage() {
         title={officeTitle(office, d.officeName)}
         qty={(id) => d.officeQty(office, id)}
         out={(id) => d.officeOut(office, id)}
+        updated={<LastUpdated office={office} group={g.key} />}
       />
       {office !== 'all' && role !== 'viewer' && canEditOffice(office) && <ActionButtons group={g.key} />}
     </>
@@ -214,12 +217,13 @@ export function OfficeGroupPage() {
 
 /** รายละเอียดหุ่น 1 ชนิด (ใช้ทั้งสำนักงานและโรงเรียน) */
 export function GroupDetail({
-  group, title, qty, out,
+  group, title, qty, out, updated,
 }: {
   group: string
   title: string
   qty: (itemId: string) => number
   out?: (itemId: string) => number
+  updated?: ReactNode
 }) {
   const d = useData()
   const g = d.groupByKey.get(group)!
@@ -241,6 +245,7 @@ export function GroupDetail({
           <p>{title}</p>
         </div>
       </section>
+      {updated}
       <div className="group">หุ่น · รวม {fmt(n)} ตัว</div>
       <section>
         {robots.map((r) => (

@@ -1,5 +1,5 @@
 // ประวัติทุกการบันทึก: กรองชนิด · ดูใครทำ เดิม→ใหม่ · ยกเลิกรายการ (ทำกลับด้าน) · ดาวน์โหลด Excel
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../auth/context'
 import { useData, type DataValue } from '../state/data'
 import { useOnline, usePageHead, useToast } from '../state/ui'
@@ -91,8 +91,8 @@ export default function HistoryPage() {
 
   /** อ่านประวัติตามตัวกรอง 1 หน้า (ใหม่ → เก่า) */
   const fetchPage = useCallback(
-    async (before?: string) => {
-      let q = supabase!.from('logs').select('*, log_lines(item_id, side, qty, before)').order('created_at', { ascending: false }).limit(PAGE)
+    async (before?: string, size = PAGE) => {
+      let q = supabase!.from('logs').select('*, log_lines(item_id, side, qty, before)').order('created_at', { ascending: false }).limit(size)
       if (office !== 'all') q = q.or(`office_id.eq.${office},to_office_id.eq.${office}`)
       if (filter !== 'all') q = q.eq('kind', filter)
       if (before) q = q.lt('created_at', before)
@@ -103,11 +103,19 @@ export default function HistoryPage() {
     [office, filter],
   )
 
+  // เลขคำขอล่าสุด: ผลของคำขอเก่า (เช่น ตัวกรองก่อนหน้า) ไม่เอามาแสดงทับ
+  const req = useRef(0)
+  const loading = useRef(false)
   const load = useCallback(
-    async (before?: string) => {
+    /** keep = จำนวนแถวที่แสดงอยู่ (อัปเดตเบื้องหลัง: ไม่หุบรายการ ไม่แสดง error) */
+    async (before?: string, keep = 0) => {
       if (!supabase) return
+      const id = ++req.current
+      const size = Math.min(Math.max(PAGE, keep), 1000)
+      loading.current = true
       try {
-        const rows = await fetchPage(before)
+        const rows = await fetchPage(before, size)
+        if (id !== req.current) return
         // ชนิดของรายการที่ถูกยกเลิก (ไว้แสดงหัวข้อ "ยกเลิก: …") — โหลดก่อนแสดง
         const ids = rows.filter((r) => r.ref_log_id).map((r) => r.ref_log_id!)
         if (ids.length) {
@@ -118,11 +126,20 @@ export default function HistoryPage() {
             return n
           })
         }
+        if (id !== req.current) return
         setErr(null)
-        setMore(rows.length === PAGE)
-        setLogs((old) => (before && old ? [...old, ...rows] : rows))
+        // แสดงอยู่เกิน 1,000 แถว: อัปเดตแถวใหม่สุด 1,000 แถว แล้วต่อด้วยแถวเก่าที่โหลดไว้แล้ว
+        const partial = keep > size && rows.length === size
+        if (!partial) setMore(rows.length === size)
+        setLogs((old) => {
+          if (before && old) return [...old, ...rows]
+          if (partial && old) return [...rows, ...old.filter((o) => o.created_at < rows[rows.length - 1].created_at)]
+          return rows
+        })
       } catch (e) {
-        setErr(errMsg(e, 'โหลดประวัติไม่สำเร็จ'))
+        if (id === req.current && !keep) setErr(errMsg(e, 'โหลดประวัติไม่สำเร็จ'))
+      } finally {
+        if (id === req.current) loading.current = false
       }
     },
     [fetchPage],
@@ -132,6 +149,14 @@ export default function HistoryPage() {
     setLogs(null)
     void load()
   }, [load])
+
+  // ข้อมูลกลางเพิ่งอัปเดต (อัตโนมัติ/ปุ่มรีเฟรช) → อัปเดตประวัติตาม
+  const seen = useRef(d.loadedAt)
+  useEffect(() => {
+    if (seen.current === d.loadedAt) return
+    seen.current = d.loadedAt
+    if (!loading.current) void load(undefined, logs?.length)
+  }, [d.loadedAt, load, logs?.length])
 
   const [dl, setDl] = useState(false)
   const download = async () => {

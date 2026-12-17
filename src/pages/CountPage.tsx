@@ -1,14 +1,13 @@
 // อัปเดตสต็อก: แก้ตัวเลขเป็นจำนวนที่มีจริง (แทน ตรวจนับ / ได้ของใหม่ / ของเสีย)
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/context'
 import { useData } from '../state/data'
 import { useDirty, useOnline, usePageHead, useToast, useUi } from '../state/ui'
-import { supabase } from '../lib/supabase'
 import { rpc } from '../lib/errors'
-import { dayLabel } from '../lib/format'
 import { groupItems } from '../lib/kit'
 import { AdjRow, GroupPick, NoteField, SaveBar } from '../components/parts'
+import { LastUpdated } from '../components/LastUpdated'
 
 export function NeedOffice({ what }: { what: string }) {
   return (
@@ -57,27 +56,6 @@ function CountForm({ office, group }: { office: string; group: string }) {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
-  const [last, setLast] = useState<{ at: string; by: string } | null>(null)
-
-  useEffect(() => {
-    let alive = true
-    supabase
-      ?.from('logs')
-      .select('created_at, created_by')
-      .eq('kind', 'count')
-      .eq('office_id', office)
-      .eq('group_key', group)
-      .is('cancelled_at', null)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .then(({ data }) => {
-        const r = data?.[0] as { created_at: string; created_by: string } | undefined
-        if (alive && r) setLast({ at: r.created_at, by: r.created_by })
-      })
-    return () => {
-      alive = false
-    }
-  }, [office, group])
 
   const num = (v: number | '') => (v === '' ? 0 : v)
   const changed = rows.filter((i) => num(vals[i.id]) !== d.officeQty(office, i.id))
@@ -103,11 +81,7 @@ function CountForm({ office, group }: { office: string; group: string }) {
 
   return (
     <>
-      {last && (
-        <p className="lastby">
-          แก้ล่าสุด {dayLabel(last.at)} โดย {d.personName(last.by)}
-        </p>
-      )}
+      <LastUpdated office={office} group={group} />
       <div className="group">แก้เป็นจำนวนที่มีจริงตอนนี้ · กด ＋/− หรือพิมพ์เลข</div>
       <section>
         {rows.map((i) => (

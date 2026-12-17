@@ -1,6 +1,8 @@
 // ข้อมูลกลางของทั้งเว็บ: ชนิดหุ่น/อุปกรณ์/สำนักงาน/โรงเรียน/สต็อก/รอบที่กำลังไป + สำนักงานที่เลือก
-// ข้อมูลมีขนาดเล็ก (สำนักงานไม่กี่แห่ง โรงเรียนหลักสิบ–ร้อย) จึงโหลดครั้งเดียวแล้วโหลดใหม่หลังบันทึก
+// ข้อมูลมีขนาดเล็ก (สำนักงานไม่กี่แห่ง โรงเรียนหลักสิบ–ร้อย) จึงโหลดทั้งชุด: ตอนเปิด, หลังบันทึก,
+// ตอนกลับมาที่แอป และทุก 1 นาทีระหว่างเปิดค้าง (ยกเว้นหน้ากรอกตัวเลข)
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { errMsg } from '../lib/errors'
 import { useAuth } from '../auth/context'
@@ -83,7 +85,7 @@ async function loadAll(): Promise<Raw> {
     all<Person>((a, b) => db.rpc('people_names').range(a, b) as unknown as PromiseLike<{ data: Person[] | null; error: unknown }>),
     // ต้องเรียงแถวให้แน่นอน ไม่งั้นเกิน 1000 แถวแล้วแบ่งหน้าอาจได้แถวซ้ำ/ตกหล่น
     all<OfficeStock>((a, b) =>
-      db.from('office_stock').select('office_id, item_id, qty, out_qty').order('office_id').order('item_id').range(a, b)),
+      db.from('office_stock').select('office_id, item_id, qty, out_qty, updated_at').order('office_id').order('item_id').range(a, b)),
     all<SchoolStock>((a, b) =>
       db.from('school_stock').select('school_id, item_id, qty').gt('qty', 0).order('school_id').order('item_id').range(a, b)),
     all<Trip>((a, b) =>
@@ -102,11 +104,38 @@ const MSG_OFFLINE = 'ไม่มีอินเทอร์เน็ต — ต
 
 // เก็บข้อมูลล่าสุดไว้นอก component: หน้าโหลดใหม่/เปลี่ยนหน้าแล้วไม่ต้องดึงซ้ำทันที
 // และกันการดึงซ้อนกันหลายรอบ (เช่น ตอนเน็ตหลุดแล้วระบบล็อกอินพยายามต่อใหม่)
+const TIMEOUT_MS = 30_000
 let lastGood: Raw | null = null
 let inflight: Promise<Raw> | null = null
 const fetchOnce = () => {
-  if (!inflight) inflight = loadAll().finally(() => { inflight = null })
+  if (!inflight) {
+    let timer: number | undefined
+    // คำขอค้าง → เลิกรอ ไม่ให้ปุ่มหมุนค้างและรอบถัดไปติดไปด้วย
+    const timeout = new Promise<never>((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS)
+    })
+    inflight = Promise.race([loadAll(), timeout]).finally(() => {
+      window.clearTimeout(timer)
+      inflight = null
+    })
+  }
   return inflight
+}
+
+const AUTO_MS = 60_000
+/** กลับมาที่แอป: ไม่ดึงซ้ำถ้าเพิ่งดึงมาไม่เกินนี้ */
+const FRESH_MS = 5_000
+
+/** หน้าที่กรอกข้อมูล: ห้ามเปลี่ยนตัวเลขใต้มือผู้ใช้ — ฟอร์มจำเลขไว้ตั้งแต่เปิดหน้า ถ้าเลขเดิมเปลี่ยนตาม
+ *  ระบบกันบันทึกทับกัน (before) จะจับไม่ได้ */
+export const isFormPath = (path: string) => /^\/(count|move|schooledit|tripedit|back)(\/|$)|^\/test\/./i.test(path)
+
+/** ใช้ข้อมูลชุดนี้กับหน้าจอได้ไหม (startPath = หน้าที่อยู่ตอนเริ่มดึง) */
+function canApply(r: Raw, startPath: string, force: boolean) {
+  if (!lastGood) return true
+  if (r.loadedAt < lastGood.loadedAt) return false // ชุดเก่ากว่ามาถึงทีหลัง
+  const now = window.location.pathname
+  return !isFormPath(now) || (force && now === startPath) // ในหน้ากรอก รับเฉพาะผลหลังบันทึกของหน้านั้นเอง
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
@@ -119,12 +148,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
   })
 
   /** ดึงใหม่ + อัปเดตหน้าจอ แล้วคืนข้อมูลชุดนั้น (ไม่สำเร็จ = โยน error) */
-  const refresh = useCallback(async () => {
-    const r = await fetchOnce()
-    lastGood = r
-    setRaw(r)
-    setStatus('ready')
-    setError(null)
+  const refresh = useCallback(async (force = false) => {
+    const startPath = window.location.pathname
+    // force = หลังบันทึก: ต้องดึงใหม่จริง ห้ามใช้ผลของคำขอที่เริ่มก่อนบันทึก
+    const r = await (force ? loadAll() : fetchOnce())
+    if (canApply(r, startPath, force)) {
+      lastGood = r
+      setRaw(r)
+      setStatus('ready')
+      setError(null)
+    }
     return r
   }, [])
 
@@ -138,7 +171,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh])
 
-  const reload = useCallback(async () => {
+  const load = useCallback(async (force: boolean) => {
     // ไม่มีเน็ต: ไม่ยิงคำขอ (ใช้ข้อมูลเดิมถ้ามี) แล้วรอเน็ตกลับมาค่อยโหลด
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       setError(MSG_OFFLINE)
@@ -146,19 +179,43 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return
     }
     try {
-      await refresh()
+      await refresh(force)
     } catch (e) {
       setError(errMsg(e, 'โหลดข้อมูลไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'))
       setStatus((s) => (s === 'ready' ? 'ready' : 'error'))
     }
   }, [refresh])
 
+  const reload = useCallback(() => load(true), [load])
+
   useEffect(() => {
-    void reload()
-    const onOnline = () => void reload()
+    void load(false)
+    const onOnline = () => {
+      if (!lastGood || !isFormPath(window.location.pathname)) void load(false)
+    }
     window.addEventListener('online', onOnline)
     return () => window.removeEventListener('online', onOnline)
-  }, [reload])
+  }, [load])
+
+  // อัปเดตเอง: ทุก 1 นาทีที่เปิดหน้าจออยู่ + ตอนกลับมาที่แอป + ตอนออกจากหน้ากรอก
+  const onForm = isFormPath(useLocation().pathname)
+  useEffect(() => {
+    if (onForm) return
+    const auto = () => {
+      if (document.visibilityState !== 'visible' || navigator.onLine === false) return
+      refresh().catch(() => undefined) // ไม่สำเร็จ = ใช้ชุดเดิมไปก่อน รอบหน้าลองใหม่
+    }
+    const onVisible = () => {
+      if (!lastGood || Date.now() - lastGood.loadedAt >= FRESH_MS) auto()
+    }
+    if (lastGood) auto() // เพิ่งออกจากหน้ากรอก: ดึงเสมอ (เช่น ตัวเลขชนกันแล้วจะกลับเข้าไปกรอกใหม่)
+    const timer = window.setInterval(auto, AUTO_MS)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [onForm, refresh])
 
   const setOffice = useCallback((id: string) => {
     setOfficeState(id)

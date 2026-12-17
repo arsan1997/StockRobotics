@@ -19,6 +19,10 @@ export const hhmm = (iso: string | Date) =>
 
 export const whenLabel = (iso: string) => `${dayLabel(iso)} ${hhmm(iso)} น.`
 
+/** วันเวลาเต็มเสมอ: "17 ธ.ค. 2569 · 14:30 น." */
+export const fullWhen = (iso: string) =>
+  `${new Date(iso).toLocaleDateString('th-TH', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' })} · ${hhmm(iso)} น.`
+
 export const isToday = (iso: string) => dayKey(new Date(iso)) === dayKey(new Date())
 
 /** ตัด "สำนักงาน" นำหน้าออก */

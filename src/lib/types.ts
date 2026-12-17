@@ -72,6 +72,7 @@ export interface OfficeStock {
   item_id: string
   qty: number
   out_qty: number
+  updated_at: string
 }
 
 export interface SchoolStock {

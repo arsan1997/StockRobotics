@@ -1,12 +1,13 @@
 // โครงหน้าจอ: หัว (โลโก้/ชื่อ/ปุ่มกลับ + เลือกสำนักงาน) · แถบไม่มีเน็ต · เนื้อหา · เมนู 5 ปุ่ม
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/context'
-import { useData } from '../state/data'
+import { isFormPath, useData } from '../state/data'
 import { useUi } from '../state/ui'
 import { PageErrorBoundary } from './PageErrorBoundary'
 import { Svg } from './Icon'
-import { shortOffice } from '../lib/format'
+import { errMsg } from '../lib/errors'
+import { hhmm, shortOffice } from '../lib/format'
 
 const TABS = [
   { key: 'stock', label: 'สต็อก', icon: 'stock', to: '/' },
@@ -66,6 +67,31 @@ function OfficeSelect() {
   )
 }
 
+/** ดึงข้อมูลล่าสุดทันที (ไม่แสดงในหน้ากรอกข้อมูลและตั้งค่า) */
+function RefreshButton() {
+  const { latest } = useData()
+  const { toast } = useUi()
+  const [busy, setBusy] = useState(false)
+  const refresh = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      const { raw, fresh } = await latest()
+      if (isFormPath(window.location.pathname)) return // เข้าหน้ากรอกไปแล้ว: ข้อมูลชุดนี้ไม่ได้ใช้
+      toast(fresh ? `ข้อมูลล่าสุดแล้ว · ${hhmm(new Date(raw.loadedAt))} น.` : `ดึงไม่ได้ ตรวจสอบอินเทอร์เน็ต · ยังเป็นข้อมูลเมื่อ ${hhmm(new Date(raw.loadedAt))} น.`)
+    } catch (e) {
+      toast(errMsg(e, 'ดึงข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <button className={`refresh${busy ? ' busy' : ''}`} type="button" aria-label="ดึงข้อมูลล่าสุด" title="ดึงข้อมูลล่าสุด" aria-busy={busy} onClick={() => void refresh()}>
+      <Svg name="sync" />
+    </button>
+  )
+}
+
 export function Shell() {
   const { head, online, confirmLeave } = useUi()
   const data = useData()
@@ -90,6 +116,7 @@ export function Shell() {
             </button>
             <img src="/school-robotics-logo.webp" alt="" />
             <h1>{head.title}</h1>
+            {data.status === 'ready' && tab !== 'settings' && !isFormPath(loc.pathname) && <RefreshButton />}
           </div>
           <OfficeSelect />
         </div>
